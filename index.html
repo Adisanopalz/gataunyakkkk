@@ -37,11 +37,23 @@
 
         /* Efek kaca (Glassmorphism) untuk kotak dialog */
         .vn-dialog-box {
-            background: rgba(15, 23, 42, 0.82);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
             border: 1px solid rgba(255, 255, 255, 0.15);
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+        }
+
+        /* Scrollbar kustom untuk Backlog & Galeri */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.5);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(251, 191, 36, 0.4);
+            border-radius: 9999px;
         }
 
         /* Kursor berkedip untuk teks ketikan */
@@ -102,20 +114,52 @@
 
         <!-- Lokasi & Waktu Cerita -->
         <div class="pointer-events-auto bg-slate-900/80 backdrop-blur-md border border-slate-700/70 rounded-full px-4 py-1.5 text-xs sm:text-sm text-amber-200 font-medium shadow-lg hidden md:flex items-center gap-2">
-            <span>📍 Bandung, September 1990</span>
+            <span id="weather-icon">☀️</span>
+            <span>Bandung, Sept 1990</span>
             <span class="text-slate-500">•</span>
             <span id="scene-location" class="text-slate-300">Gerbang SMA</span>
         </div>
 
-        <!-- Tombol Audio & Kredit -->
-        <div class="pointer-events-auto flex items-center gap-2">
-            <button id="btn-audio" onclick="toggleAudio()" class="bg-slate-900/80 hover:bg-slate-800 backdrop-blur-md border border-slate-700 rounded-full p-2.5 text-amber-300 transition shadow-lg" title="Suara / Musik">
+        <!-- Tombol Kontrol Fitur Lengkap -->
+        <div class="pointer-events-auto flex items-center gap-1.5 sm:gap-2">
+            <!-- Fitur 1: Auto-Play -->
+            <button id="btn-auto" onclick="toggleAutoPlay()" class="bg-slate-900/80 hover:bg-slate-800 backdrop-blur-md border border-slate-700 rounded-full px-3 py-2 text-xs font-semibold text-slate-300 transition shadow-lg" title="Mode Baca Otomatis">
+                ▶ Auto
+            </button>
+            <!-- Fitur 2: Riwayat Dialog (Backlog) -->
+            <button onclick="openHistoryModal()" class="bg-slate-900/80 hover:bg-slate-800 backdrop-blur-md border border-slate-700 rounded-full p-2 text-xs sm:text-sm text-sky-300 transition shadow-lg" title="Riwayat Percakapan">
+                📜
+            </button>
+            <!-- Fitur 3: Save / Load Progress -->
+            <button onclick="saveGame()" class="bg-slate-900/80 hover:bg-slate-800 backdrop-blur-md border border-slate-700 rounded-full p-2 text-xs sm:text-sm text-emerald-300 transition shadow-lg" title="Simpan Cerita">
+                💾
+            </button>
+            <!-- Fitur 4: Buku Harian & Quotes Wattpad -->
+            <button onclick="openDiaryModal()" class="bg-slate-900/80 hover:bg-slate-800 backdrop-blur-md border border-slate-700 rounded-full p-2 text-xs sm:text-sm text-rose-300 transition shadow-lg" title="Buku Harian & Quotes">
+                📔
+            </button>
+            <!-- Fitur 5: Mode Foto (Sembunyikan UI) -->
+            <button onclick="togglePhotoMode()" class="bg-slate-900/80 hover:bg-slate-800 backdrop-blur-md border border-slate-700 rounded-full p-2 text-xs sm:text-sm text-purple-300 transition shadow-lg" title="Mode Foto 3D">
+                📷
+            </button>
+            <button id="btn-audio" onclick="toggleAudio()" class="bg-slate-900/80 hover:bg-slate-800 backdrop-blur-md border border-slate-700 rounded-full p-2 text-xs sm:text-sm text-amber-300 transition shadow-lg" title="Suara / Musik">
                 🔊
             </button>
-            <button onclick="openCreditsModal()" class="bg-slate-900/80 hover:bg-slate-800 backdrop-blur-md border border-slate-700 rounded-full px-3.5 py-2 text-xs font-semibold text-slate-200 transition shadow-lg">
-                ℹ️ Kredit
+            <button onclick="openCreditsModal()" class="bg-slate-900/80 hover:bg-slate-800 backdrop-blur-md border border-slate-700 rounded-full px-3 py-2 text-xs font-semibold text-slate-200 transition shadow-lg">
+                ℹ️
             </button>
         </div>
+    </div>
+
+    <!-- Tombol Keluar dari Mode Foto -->
+    <button id="exit-photo-btn" onclick="togglePhotoMode()" class="fixed bottom-6 right-6 z-40 bg-slate-900/85 hover:bg-amber-500 hover:text-slate-950 text-white border border-amber-400/50 rounded-full px-4 py-2 text-xs font-bold shadow-xl transition hidden">
+        👁️ Tampilkan UI
+    </button>
+
+    <!-- Notifikasi Toast (Save / Item / Pencapaian) -->
+    <div id="toast-notification" class="fixed top-20 right-4 z-50 bg-slate-900/95 border border-amber-400/60 text-amber-200 px-4 py-2.5 rounded-2xl shadow-2xl text-xs sm:text-sm font-semibold flex items-center gap-2 transform translate-x-full opacity-0 transition-all duration-300 pointer-events-none">
+        <span id="toast-icon">✨</span>
+        <span id="toast-message">Notifikasi</span>
     </div>
 
     <!-- Petunjuk Kamera 3D -->
@@ -142,10 +186,23 @@
 
             <div class="pt-4 flex flex-col sm:flex-row items-center justify-center gap-3">
                 <button onclick="startGame()" class="w-full sm:w-auto px-8 py-3.5 rounded-full bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-bold text-base shadow-[0_0_30px_rgba(245,158,11,0.4)] transition transform hover:scale-105 active:scale-95">
-                    ▶ Mulai Cerita
+                    ▶ Mulai Cerita Baru
+                </button>
+                <button id="btn-continue" onclick="loadSavedGame()" class="w-full sm:w-auto px-6 py-3.5 rounded-full bg-emerald-600/90 hover:bg-emerald-500 text-white font-bold text-sm shadow-lg transition hidden">
+                    📂 Lanjutkan Save
                 </button>
                 <button onclick="openCreditsModal()" class="w-full sm:w-auto px-6 py-3.5 rounded-full bg-slate-800/80 hover:bg-slate-700/80 border border-slate-600 text-slate-200 font-semibold text-sm transition">
-                    📜 Kredit & Info Novel
+                    📜 Kredit & Info
+                </button>
+            </div>
+
+            <!-- Menu Cepat di Layar Awal (Suasana 3D & Quotes) -->
+            <div class="pt-2 flex flex-wrap justify-center gap-2 text-xs">
+                <button onclick="cycleTimeOfDay()" class="px-3.5 py-1.5 rounded-full bg-slate-900/80 hover:bg-slate-800 border border-slate-700 text-amber-300 transition">
+                    🌅 Ubah Suasana 3D: <span id="menu-weather-label">Senja Bandung</span>
+                </button>
+                <button onclick="openDiaryModal()" class="px-3.5 py-1.5 rounded-full bg-slate-900/80 hover:bg-slate-800 border border-slate-700 text-rose-300 transition">
+                    📔 Koleksi Quotes & Hadiah (<span id="menu-quotes-count">0</span>/5)
                 </button>
             </div>
         </div>
@@ -167,14 +224,14 @@
         <!-- Container Pilihan Cabang Cerita -->
         <div id="choices-container" class="w-full max-w-2xl mb-4 flex flex-col gap-2.5 pointer-events-auto hidden">
             <!-- Tombol pilihan diisi lewat JavaScript -->
-        </div>
-
-        <!-- Kotak Dialog Utama -->
-        <div id="dialog-box" onclick="handleDialogClick()" class="w-full max-w-3xl vn-dialog-box rounded-2xl p-5 sm:p-6 pointer-events-auto cursor-pointer relative transition-all hover:border-amber-400/40">
-            
-            <!-- Tag Nama Karakter -->
-            <div id="speaker-badge" class="inline-block px-4 py-1 rounded-full text-xs sm:text-sm font-bold tracking-wide mb-2.5 shadow-md bg-amber-500 text-slate-950">
-                Dilan
+            <!-- Tag Nama Karakter & Ekspresi -->
+            <div class="flex items-center justify-between mb-2.5">
+                <div id="speaker-badge" class="inline-block px-4 py-1 rounded-full text-xs sm:text-sm font-bold tracking-wide shadow-md bg-amber-500 text-slate-950">
+                    Dilan
+                </div>
+                <span id="expression-badge" class="text-xs text-slate-300 bg-slate-800/80 px-3 py-1 rounded-full border border-slate-700">
+                    😊 Tersenyum
+                </span>
             </div>
 
             <!-- Teks Dialog -->
@@ -204,6 +261,7 @@
             </p>
             <div class="bg-slate-900/70 rounded-xl p-4 border border-slate-700/60 text-xs text-slate-400 space-y-1">
                 <p>Skor Baper Milea: <strong id="final-score" class="text-amber-400">100%</strong></p>
+                <p>Hadiah & Quotes Terkumpul: <strong id="final-collectibles" class="text-rose-400">0/5</strong></p>
                 <p>Karya Asli Wattpad: <strong class="text-slate-200">Dilan: Dia adalah Dilanku Tahun 1990 (Pidi Baiq)</strong></p>
                 <p class="text-amber-300 pt-1">Made with love by <strong>sanopalz</strong></p>
             </div>
@@ -211,9 +269,61 @@
                 <button onclick="restartGame()" class="px-6 py-3 rounded-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm transition shadow-lg">
                     🔄 Mainkan Ulang Cerita
                 </button>
-                <button onclick="openCreditsModal()" class="px-6 py-3 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm border border-slate-600 transition">
-                    📜 Lihat Kredit
+                <button onclick="openDiaryModal()" class="px-6 py-3 rounded-full bg-rose-600/90 hover:bg-rose-500 text-white font-semibold text-sm transition">
+                    📔 Buka Buku Harian
                 </button>
+                <button onclick="openCreditsModal()" class="px-6 py-3 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm border border-slate-600 transition">
+                    📜 Kredit
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Riwayat Percakapan (Backlog) -->
+    <div id="history-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm hidden">
+        <div class="max-w-xl w-full bg-slate-900 border border-slate-700 rounded-3xl p-6 space-y-4 shadow-2xl relative flex flex-col max-h-[80vh]">
+            <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+                <h3 class="text-lg font-bold text-sky-300 flex items-center gap-2">📜 Riwayat Percakapan (Backlog)</h3>
+                <button onclick="closeModal('history-modal')" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center text-sm font-bold">✕</button>
+            </div>
+            <div id="history-list" class="overflow-y-auto space-y-3 pr-2 text-sm">
+                <p class="text-slate-500 text-center py-6">Belum ada percakapan yang tercatat.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Buku Harian Milea (Koleksi Quotes Wattpad & Hadiah Unik Dilan) -->
+    <div id="diary-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm hidden">
+        <div class="max-w-xl w-full bg-slate-900 border border-slate-700 rounded-3xl p-6 space-y-4 shadow-2xl relative flex flex-col max-h-[85vh]">
+            <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+                <div>
+                    <h3 class="text-lg font-bold text-rose-300 flex items-center gap-2">📔 Buku Harian & Kenangan 1990</h3>
+                    <p class="text-[11px] text-slate-400">Kumpulkan kutipan ikonik Wattpad & hadiah unik dari Dilan!</p>
+                </div>
+                <button onclick="closeModal('diary-modal')" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center text-sm font-bold">✕</button>
+            </div>
+            <div id="diary-list" class="overflow-y-auto space-y-3 pr-2 text-xs sm:text-sm">
+                <!-- Diisi melalui JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Mini-Game Tebak TTS Dilan -->
+    <div id="minigame-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md hidden">
+        <div class="max-w-md w-full bg-slate-900 border-2 border-amber-400/50 rounded-3xl p-6 space-y-4 shadow-2xl text-center">
+            <span class="inline-block px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 text-xs font-bold">🎁 Tantangan TTS Dilan</span>
+            <h3 class="text-xl font-bold text-white">Teka-Teki Silang Spesial</h3>
+            <p class="text-slate-300 text-sm leading-relaxed">
+                "Aku sudah mengisi semua kotak TTS ini untukmu, Milea. Tinggal satu pertanyaan terakhir yang harus kamu jawab..."
+            </p>
+            <div class="bg-slate-950 p-4 rounded-2xl border border-slate-800 text-amber-200 font-semibold text-sm">
+                Pertanyaan: Apa yang paling berat menurut Dilan? (1 Kata)
+            </div>
+            <div class="grid grid-cols-2 gap-2.5 pt-1">
+                <button onclick="answerMiniGame('Rindu')" class="py-2.5 rounded-xl bg-slate-800 hover:bg-amber-500 hover:text-slate-950 font-bold text-sm transition border border-slate-700">RINDU</button>
+                <button onclick="answerMiniGame('Tugas')" class="py-2.5 rounded-xl bg-slate-800 hover:bg-amber-500 hover:text-slate-950 font-bold text-sm transition border border-slate-700">TUGAS</button>
+                <button onclick="answerMiniGame('Motor')" class="py-2.5 rounded-xl bg-slate-800 hover:bg-amber-500 hover:text-slate-950 font-bold text-sm transition border border-slate-700">MOTOR</button>
+                <button onclick="answerMiniGame('Hujan')" class="py-2.5 rounded-xl bg-slate-800 hover:bg-amber-500 hover:text-slate-950 font-bold text-sm transition border border-slate-700">HUJAN</button>
             </div>
         </div>
     </div>
@@ -257,32 +367,91 @@
     <script>
         /**
          * ============================================================================
-         * 1. SISTEM AUDIO PROSEDURAL (TONE.JS)
-         * Tanpa URL eksternal, menghasilkan efek suara ketikan, klik, & nada romantis
+         * 2. DUNIA 3D VISUAL NOVEL (THREE.JS) + SISTEM CUACA & WAKTU BANDUNG
          * ============================================================================
          */
-        let audioEnabled = true;
-        let synth, bgmLoop;
-        let audioInitialized = false;
+        let scene, camera, renderer;
+        let dilanGroup, mileaGroup, motorcycleGroup;
+        let dilanHead, mileaHead, dilanRightArm, mileaRightArm;
+        let particlesMesh, rainMesh;
+        let ambientLight, sunLight, rimLight;
+        let targetCameraPos = { x: 0, y: 2.3, z: 5.8 };
+        let currentCameraAngle = { theta: 0, phi: 0.15 };
+        let isDragging = false;
+        let prevMouse = { x: 0, y: 0 };
+        let clock = new THREE.Clock();
 
-        async function initAudio() {
-            if (audioInitialized) return;
-            try {
-                await Tone.start();
-                synth = new Tone.PolySynth(Tone.Synth, {
-                    oscillator: { type: "triangle" },
-                    envelope: { attack: 0.05, decay: 0.2, sustain: 0.2, release: 0.8 }
-                }).toDestination();
-                synth.volume.value = -14;
+        // Status Suasana 3D (Senja, Pagi Cerah, Hujan Rintik Bandung)
+        const weatherModes = [
+            { id: 'sunset', name: 'Senja Bandung', icon: '🌅', bg: 0x1e293b, fog: 0x1e293b, sunColor: 0xfbbf24, sunIntensity: 1.2, ambColor: 0xffe4e6, rain: false },
+            { id: 'morning', name: 'Pagi Cerah 1990', icon: '☀️', bg: 0x0284c7, fog: 0x38bdf8, sunColor: 0xffffff, sunIntensity: 1.4, ambColor: 0xe0f2fe, rain: false },
+            { id: 'rain', name: 'Hujan Romantis', icon: '🌧️', bg: 0x0f172a, fog: 0x0f172a, sunColor: 0x94a3b8, sunIntensity: 0.6, ambColor: 0x64748b, rain: true }
+        ];
+        let currentWeatherIdx = 0;
 
-                // Melodi nostalgia lembut ala Bandung 1990
-                const notes = ["C4", "E4", "G4", "B4", "A4", "G4", "E4", "D4"];
-                let idx = 0;
-                bgmLoop = new Tone.Loop((time) => {
-                    if (audioEnabled && synth) {
-                        synth.triggerAttackRelease(notes[idx % notes.length], "4n", time);
-                        idx++;
-                    }
+        function init3DScene() {
+            const container = document.getElementById('canvas-container');
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x1e293b);
+            scene.fog = new THREE.FogExp2(0x1e293b, 0.035);
+
+            camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
+            camera.position.set(0, 2.3, 5.8);
+
+            renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            container.appendChild(renderer.domElement);
+
+            // Pencahayaan Hangat Senja Bandung
+            ambientLight = new THREE.AmbientLight(0xffe4e6, 0.65);
+            scene.add(ambientLight);
+
+            sunLight = new THREE.DirectionalLight(0xfbbf24, 1.2);
+            sunLight.position.set(6, 10, 7);
+            sunLight.castShadow = true;
+            sunLight.shadow.mapSize.width = 1024;
+            sunLight.shadow.mapSize.height = 1024;
+            scene.add(sunLight);
+
+            rimLight = new THREE.PointLight(0x38bdf8, 0.8, 15);
+            rimLight.position.set(-4, 3, -3);
+            scene.add(rimLight);
+
+            buildEnvironment();
+            buildCharacters();
+            buildMotorcycle();
+            buildFloatingLeaves();
+            buildRainSystem();
+            setupCameraControls();
+        }
+
+        function setWeather(weatherId) {
+            const idx = weatherModes.findIndex(w => w.id === weatherId);
+            if (idx === -1) return;
+            currentWeatherIdx = idx;
+            const w = weatherModes[idx];
+
+            scene.background.setHex(w.bg);
+            scene.fog.color.setHex(w.fog);
+            sunLight.color.setHex(w.sunColor);
+            sunLight.intensity = w.sunIntensity;
+            ambientLight.color.setHex(w.ambColor);
+            if (rainMesh) rainMesh.visible = w.rain;
+
+            const iconEl = document.getElementById('weather-icon');
+            const labelEl = document.getElementById('menu-weather-label');
+            if (iconEl) iconEl.textContent = w.icon;
+            if (labelEl) labelEl.textContent = w.name;
+        }
+
+        function cycleTimeOfDay() {
+            currentWeatherIdx = (currentWeatherIdx + 1) % weatherModes.length;
+            setWeather(weatherModes[currentWeatherIdx].id);
+            playChoiceSound();
+        }
                 }, "2n");
 
                 Tone.Transport.bpm.value = 72;
@@ -468,6 +637,7 @@
             head.position.y = 2.12;
             head.castShadow = true;
             group.add(head);
+            group.userData.head = head;
 
             // Rambut
             const hairMat = new THREE.MeshStandardMaterial({ color: 0x1e1b18, roughness: 0.9 });
@@ -499,6 +669,7 @@
             rightArm.position.set(0.38, 1.35, 0);
             rightArm.rotation.z = -0.15;
             group.add(leftArm, rightArm);
+            group.userData.rightArm = rightArm;
 
             return group;
         }
@@ -560,52 +731,41 @@
             scene.add(particlesMesh);
         }
 
-        function setupCameraControls() {
-            const canvas = renderer.domElement;
-
-            const onDown = (x, y) => {
-                isDragging = true;
-                prevMouse = { x, y };
-            };
-
-            const onMove = (x, y) => {
-                if (!isDragging) return;
-                const dx = x - prevMouse.x;
-                const dy = y - prevMouse.y;
-                currentCameraAngle.theta -= dx * 0.005;
-                currentCameraAngle.phi = Math.max(0.05, Math.min(0.65, currentCameraAngle.phi + dy * 0.004));
-                prevMouse = { x, y };
-            };
-
-            const onUp = () => { isDragging = false; };
-
-            canvas.addEventListener('mousedown', (e) => onDown(e.clientX, e.clientY));
-            window.addEventListener('mousemove', (e) => onMove(e.clientX, e.clientY));
-            window.addEventListener('mouseup', onUp);
-
-            canvas.addEventListener('touchstart', (e) => {
-                if (e.touches.length === 1) onDown(e.touches[0].clientX, e.touches[0].clientY);
-            }, { passive: true });
-            window.addEventListener('touchmove', (e) => {
-                if (e.touches.length === 1) onMove(e.touches[0].clientX, e.touches[0].clientY);
-            }, { passive: true });
-            window.addEventListener('touchend', onUp);
-
-            window.addEventListener('resize', () => {
-                camera.aspect = window.innerWidth / window.innerHeight;
-                camera.updateProjectionMatrix();
-                renderer.setSize(window.innerWidth, window.innerHeight);
-            });
+        function buildRainSystem() {
+            const count = 350;
+            const geo = new THREE.BufferGeometry();
+            const positions = new Float32Array(count * 3);
+            for (let i = 0; i < count * 3; i += 3) {
+                positions[i] = (Math.random() - 0.5) * 16;
+                positions[i + 1] = Math.random() * 8;
+                positions[i + 2] = (Math.random() - 0.5) * 12;
+            }
+            geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+            const mat = new THREE.PointsMaterial({ color: 0xbae6fd, size: 0.06, transparent: true, opacity: 0.65 });
+            rainMesh = new THREE.Points(geo, mat);
+            rainMesh.visible = false;
+            scene.add(rainMesh);
         }
 
         /**
          * ============================================================================
-         * 3. NASKAH CERITA VISUAL NOVEL (ADAPTASI ADEGAN IKONIK DILAN 1990)
+         * 3. NASKAH CERITA VISUAL NOVEL (LEBIH PANJANG + 5 BAB + COLLECTIBLES)
          * ============================================================================
          */
+        const collectiblesData = [
+            { id: 'quote_ramal', title: 'Ramalan Kantin', type: 'Quote Wattpad', desc: '"Aku ramal, nanti kita akan bertemu di kantin."' },
+            { id: 'quote_rindu', title: 'Teori Rindu Berat', type: 'Quote Wattpad', desc: '"Jangan rindu. Berat. Kamu gak akan kuat, biar aku saja."' },
+            { id: 'item_tts', title: 'Buku TTS Terisi Penuh', type: 'Hadiah Unik Dilan', desc: 'Hadiah ulang tahun paling antimainstream: TTS yang sudah diisi semua jawabannya agar Milea tidak pusing.' },
+            { id: 'item_cokelat', title: 'Cokelat & Surat Panglima', type: 'Hadiah Unik Dilan', desc: 'Cokelat manis yang dititipkan lewat Bi Eem dengan pesan singkat penuh perhatian.' },
+            { id: 'quote_proklamasi', title: 'Naskah Proklamasi Cinta', type: 'Quote Wattpad', desc: '"Dengan ini menyatakan bahwa Dilan dan Milea resmi berpacaran di Bandung."' }
+        ];
+
         const storyNodes = {
             start: {
                 location: "Trotoar Depan SMA",
+                weather: "morning",
+                expression: "🌸 Terkejut",
+                gesture: "none",
                 speaker: "Narator (Milea)",
                 speakerColor: "bg-rose-400 text-slate-950",
                 focus: "center",
@@ -614,6 +774,9 @@
             },
             dilan_greet: {
                 location: "Trotoar Depan SMA",
+                weather: "morning",
+                expression: "😎 Percaya Diri",
+                gesture: "wave",
                 speaker: "Dilan",
                 speakerColor: "bg-amber-400 text-slate-950",
                 focus: "dilan",
@@ -622,6 +785,9 @@
             },
             milea_shock: {
                 location: "Trotoar Depan SMA",
+                weather: "morning",
+                expression: "😳 Bingung",
+                gesture: "none",
                 speaker: "Milea",
                 speakerColor: "bg-sky-300 text-slate-950",
                 focus: "milea",
@@ -630,6 +796,10 @@
             },
             dilan_ramal: {
                 location: "Trotoar Depan SMA",
+                weather: "morning",
+                expression: "😏 Gombal Mode",
+                gesture: "nod",
+                unlock: "quote_ramal",
                 speaker: "Dilan",
                 speakerColor: "bg-amber-400 text-slate-950",
                 focus: "dilan",
@@ -637,23 +807,26 @@
                 choices: [
                     {
                         text: "😄 Tertawa kecil: 'Kamu peramal, ya?'",
-                        affectionDelta: 25,
+                        affectionDelta: 20,
                         next: "branch_laugh"
                     },
                     {
                         text: "🤨 Pura-pura cuek: 'Enggak ah, aku bawa bekal.'",
-                        affectionDelta: 15,
+                        affectionDelta: 12,
                         next: "branch_shy"
                     },
                     {
                         text: "🙄 Ketus: 'Apaan sih, sok kenal banget.'",
-                        affectionDelta: -10,
+                        affectionDelta: -8,
                         next: "branch_cold"
                     }
                 ]
             },
             branch_laugh: {
                 location: "Trotoar Depan SMA",
+                weather: "morning",
+                expression: "😁 Sumringah",
+                gesture: "nod",
                 speaker: "Dilan",
                 speakerColor: "bg-amber-400 text-slate-950",
                 focus: "dilan",
@@ -662,6 +835,9 @@
             },
             branch_shy: {
                 location: "Trotoar Depan SMA",
+                weather: "morning",
+                expression: "😉 Menggoda",
+                gesture: "nod",
                 speaker: "Dilan",
                 speakerColor: "bg-amber-400 text-slate-950",
                 focus: "dilan",
@@ -670,6 +846,9 @@
             },
             branch_cold: {
                 location: "Trotoar Depan SMA",
+                weather: "morning",
+                expression: "😅 Santai",
+                gesture: "wave",
                 speaker: "Dilan",
                 speakerColor: "bg-amber-400 text-slate-950",
                 focus: "dilan",
@@ -678,6 +857,9 @@
             },
             scene_kantin: {
                 location: "Kantin Sekolah",
+                weather: "sunset",
+                expression: "🍵 Santai",
+                gesture: "none",
                 speaker: "Narator (Milea)",
                 speakerColor: "bg-rose-400 text-slate-950",
                 focus: "center",
@@ -686,6 +868,9 @@
             },
             dilan_rindu: {
                 location: "Kantin Sekolah",
+                weather: "sunset",
+                expression: "🥺 Serius",
+                gesture: "nod",
                 speaker: "Dilan",
                 speakerColor: "bg-amber-400 text-slate-950",
                 focus: "dilan",
@@ -694,6 +879,9 @@
             },
             milea_why: {
                 location: "Kantin Sekolah",
+                weather: "sunset",
+                expression: "🤔 Penasaran",
+                gesture: "none",
                 speaker: "Milea",
                 speakerColor: "bg-sky-300 text-slate-950",
                 focus: "milea",
@@ -702,6 +890,10 @@
             },
             dilan_quote: {
                 location: "Kantin Sekolah",
+                weather: "sunset",
+                expression: "💖 Legendaris",
+                gesture: "nod",
+                unlock: "quote_rindu",
                 speaker: "Dilan",
                 speakerColor: "bg-amber-400 text-slate-950",
                 focus: "dilan",
@@ -709,21 +901,68 @@
                 choices: [
                     {
                         text: "😊 Tersenyum tersipu: 'Bisa aja gombalnya...'",
-                        affectionDelta: 35,
-                        next: "check_ending"
+                        affectionDelta: 20,
+                        next: "scene_tts"
                     },
                     {
                         text: "🤭 'Emang seberat apa sih rindu itu, Dilan?'",
-                        affectionDelta: 25,
-                        next: "check_ending"
+                        affectionDelta: 15,
+                        next: "scene_tts"
                     }
                 ]
+            },
+            scene_tts: {
+                location: "Depan Rumah Milea",
+                weather: "sunset",
+                expression: "🎁 Kejutan",
+                gesture: "wave",
+                speaker: "Dilan",
+                speakerColor: "bg-amber-400 text-slate-950",
+                focus: "dilan",
+                text: "Selamat ulang tahun, Milea. Ini hadiah buat kamu: buku Teka-Teki Silang. Tapi sudah kuisi semua biar kamu gak usah mikir keras.",
+                triggerMiniGame: true,
+                next: "scene_rain"
+            },
+            scene_rain: {
+                location: "Jalan Buah Batu (Hujan)",
+                weather: "rain",
+                expression: "🌧️ Romantis",
+                gesture: "nod",
+                unlock: "item_cokelat",
+                speaker: "Dilan",
+                speakerColor: "bg-amber-400 text-slate-950",
+                focus: "dilan",
+                text: "Hujan turun deras di Bandung. Dilan menyodorkan jaket jeans kebanggaannya dan sebatang cokelat hangat untukku.",
+                choices: [
+                    {
+                        text: "🧥 Terima jaketnya: 'Makasih banyak, Dilan...'",
+                        affectionDelta: 20,
+                        next: "scene_proklamasi"
+                    },
+                    {
+                        text: "🍫 'Nanti kamu kedinginan kalau jaketnya buat aku.'",
+                        affectionDelta: 25,
+                        next: "scene_proklamasi"
+                    }
+                ]
+            },
+            scene_proklamasi: {
+                location: "Warung Bi Eem",
+                weather: "sunset",
+                expression: "💍 Resmi",
+                gesture: "wave",
+                unlock: "quote_proklamasi",
+                speaker: "Dilan",
+                speakerColor: "bg-amber-400 text-slate-950",
+                focus: "center",
+                text: "Hari ini di Bandung, di atas materai dan disaksikan langit senja: Dilan dan Milea resmi berpacaran!",
+                next: "check_ending"
             }
         };
 
         /**
          * ============================================================================
-         * 4. LOGIKA GAMEPLAY, ANIMASI KETIKAN & STATE CERITA
+         * 4. LOGIKA GAMEPLAY, SAVE/LOAD, BACKLOG, AUTO-PLAY & MINI-GAME
          * ============================================================================
          */
         let currentNodeKey = 'start';
@@ -732,6 +971,119 @@
         let fullCurrentText = "";
         let typingInterval = null;
         let currentSpeakerFocus = "center";
+        let currentGesture = "none";
+
+        // Fitur Baru State
+        let autoPlayEnabled = false;
+        let autoPlayTimer = null;
+        let photoModeActive = false;
+        let dialogHistory = [];
+        let unlockedCollectibles = new Set();
+
+        function showToast(icon, message) {
+            const toast = document.getElementById('toast-notification');
+            document.getElementById('toast-icon').textContent = icon;
+            document.getElementById('toast-message').textContent = message;
+            toast.classList.remove('translate-x-full', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-x-full', 'opacity-0');
+            }, 3000);
+        }
+
+        function checkSavedDataOnBoot() {
+            try {
+                const saved = localStorage.getItem('dilan1990_vn_save');
+                const savedCols = localStorage.getItem('dilan1990_vn_collectibles');
+                if (savedCols) {
+                    JSON.parse(savedCols).forEach(id => unlockedCollectibles.add(id));
+                    document.getElementById('menu-quotes-count').textContent = unlockedCollectibles.size;
+                }
+                if (saved) {
+                    document.getElementById('btn-continue').classList.remove('hidden');
+                }
+            } catch (e) {}
+        }
+
+        function saveGame() {
+            try {
+                const data = {
+                    nodeKey: currentNodeKey,
+                    affection: affectionScore,
+                    history: dialogHistory
+                };
+                localStorage.setItem('dilan1990_vn_save', JSON.stringify(data));
+                localStorage.setItem('dilan1990_vn_collectibles', JSON.stringify([...unlockedCollectibles]));
+                playChoiceSound();
+                showToast('💾', 'Progress cerita berhasil disimpan!');
+            } catch (e) {
+                showToast('⚠️', 'Gagal menyimpan data.');
+            }
+        }
+
+        function loadSavedGame() {
+            try {
+                const raw = localStorage.getItem('dilan1990_vn_save');
+                if (!raw) return;
+                const data = JSON.parse(raw);
+                initAudio();
+                playChoiceSound();
+                document.getElementById('title-screen').classList.add('hidden');
+                document.getElementById('top-bar').classList.remove('hidden');
+                document.getElementById('vn-ui').classList.remove('hidden');
+
+                affectionScore = data.affection || 30;
+                dialogHistory = data.history || [];
+                updateAffectionUI();
+                loadNode(data.nodeKey || 'start');
+                showToast('📂', 'Melanjutkan cerita tersimpan!');
+            } catch (e) {}
+        }
+
+        function toggleAutoPlay() {
+            autoPlayEnabled = !autoPlayEnabled;
+            const btn = document.getElementById('btn-auto');
+            if (autoPlayEnabled) {
+                btn.classList.add('bg-amber-500', 'text-slate-950', 'border-amber-300');
+                btn.classList.remove('bg-slate-900/80', 'text-slate-300');
+                btn.textContent = '⏸ Auto';
+                showToast('▶', 'Mode Baca Otomatis aktif');
+                if (!isTyping) scheduleAutoNext();
+            } else {
+                btn.classList.remove('bg-amber-500', 'text-slate-950', 'border-amber-300');
+                btn.classList.add('bg-slate-900/80', 'text-slate-300');
+                btn.textContent = '▶ Auto';
+                clearTimeout(autoPlayTimer);
+            }
+        }
+
+        function scheduleAutoNext() {
+            clearTimeout(autoPlayTimer);
+            if (!autoPlayEnabled) return;
+            const node = storyNodes[currentNodeKey];
+            if (node && !node.choices && !node.triggerMiniGame && node.next) {
+                autoPlayTimer = setTimeout(() => {
+                    if (autoPlayEnabled && !isTyping) loadNode(node.next);
+                }, 2600);
+            }
+        }
+
+        function togglePhotoMode() {
+            photoModeActive = !photoModeActive;
+            const topBar = document.getElementById('top-bar');
+            const vnUi = document.getElementById('vn-ui');
+            const exitBtn = document.getElementById('exit-photo-btn');
+
+            if (photoModeActive) {
+                topBar.classList.add('hidden');
+                vnUi.classList.add('hidden');
+                exitBtn.classList.remove('hidden');
+                showToast('📷', 'Mode Foto 3D: Geser layar untuk mencari angle terbaik!');
+            } else {
+                topBar.classList.remove('hidden');
+                vnUi.classList.remove('hidden');
+                exitBtn.classList.add('hidden');
+            }
+        }
 
         function startGame() {
             initAudio();
@@ -746,6 +1098,7 @@
             }, 6000);
 
             affectionScore = 30;
+            dialogHistory = [];
             updateAffectionUI();
             loadNode('start');
         }
@@ -755,6 +1108,7 @@
             document.getElementById('ending-screen').classList.add('hidden');
             document.getElementById('vn-ui').classList.remove('hidden');
             affectionScore = 30;
+            dialogHistory = [];
             updateAffectionUI();
             loadNode('start');
         }
@@ -765,7 +1119,21 @@
             document.getElementById('affection-text').textContent = affectionScore + '%';
         }
 
+        function unlockCollectible(id) {
+            if (!id || unlockedCollectibles.has(id)) return;
+            unlockedCollectibles.add(id);
+            const item = collectiblesData.find(c => c.id === id);
+            if (item) {
+                showToast('📔', `Kenangan Terbuka: ${item.title}`);
+                document.getElementById('menu-quotes-count').textContent = unlockedCollectibles.size;
+                try {
+                    localStorage.setItem('dilan1990_vn_collectibles', JSON.stringify([...unlockedCollectibles]));
+                } catch (e) {}
+            }
+        }
+
         function loadNode(key) {
+            clearTimeout(autoPlayTimer);
             if (key === 'check_ending') {
                 showEnding();
                 return;
@@ -775,14 +1143,27 @@
             const node = storyNodes[key];
             if (!node) return;
 
-            // Update lokasi & fokus kamera 3D
+            // Update cuaca 3D otomatis sesuai adegan
+            if (node.weather) setWeather(node.weather);
+
+            // Unlock quote/item jika ada
+            if (node.unlock) unlockCollectible(node.unlock);
+
+            // Catat ke riwayat dialog (Backlog)
+            if (dialogHistory.length === 0 || dialogHistory[dialogHistory.length - 1].text !== node.text) {
+                dialogHistory.push({ speaker: node.speaker, text: node.text });
+            }
+
+            // Update lokasi, ekspresi, gestur & fokus kamera 3D
             document.getElementById('scene-location').textContent = node.location;
+            document.getElementById('expression-badge').textContent = node.expression || '😊 Biasa';
             currentSpeakerFocus = node.focus || "center";
+            currentGesture = node.gesture || "none";
 
             // Update Badge Pembicara
             const badge = document.getElementById('speaker-badge');
             badge.textContent = node.speaker;
-            badge.className = `inline-block px-4 py-1 rounded-full text-xs sm:text-sm font-bold tracking-wide mb-2.5 shadow-md ${node.speakerColor}`;
+            badge.className = `inline-block px-4 py-1 rounded-full text-xs sm:text-sm font-bold tracking-wide shadow-md ${node.speakerColor}`;
 
             // Sembunyikan pilihan saat teks masih diketik
             const choicesContainer = document.getElementById('choices-container');
@@ -792,9 +1173,14 @@
 
             // Efek mengetik teks
             typeText(node.text, () => {
-                if (node.choices && node.choices.length > 0) {
+                if (node.triggerMiniGame) {
+                    document.getElementById('next-indicator').textContent = 'Klik untuk buka TTS Dilan ▾';
+                } else if (node.choices && node.choices.length > 0) {
                     document.getElementById('next-indicator').classList.add('hidden');
                     renderChoices(node.choices);
+                } else {
+                    document.getElementById('next-indicator').textContent = 'Klik untuk lanjut ▾';
+                    scheduleAutoNext();
                 }
             });
         }
@@ -836,7 +1222,40 @@
                 if (node.choices && node.choices.length > 0) {
                     document.getElementById('next-indicator').classList.add('hidden');
                     renderChoices(node.choices);
+                } else {
+                    scheduleAutoNext();
                 }
+                return;
+            }
+
+            // Jika memicu mini-game TTS Dilan
+            if (node.triggerMiniGame) {
+                playChoiceSound();
+                document.getElementById('minigame-modal').classList.remove('hidden');
+                return;
+            }
+
+            // Jika tidak ada pilihan, lanjut ke node berikutnya
+            if (!node.choices && node.next) {
+                playChoiceSound();
+                loadNode(node.next);
+            }
+        }
+
+        function answerMiniGame(ans) {
+            document.getElementById('minigame-modal').classList.add('hidden');
+            unlockCollectible('item_tts');
+            if (ans === 'Rindu') {
+                affectionScore += 20;
+                showToast('🎉', 'Jawaban Tepat! +20% Baper Milea!');
+            } else {
+                affectionScore += 10;
+                showToast('😄', 'Dilan tertawa: "Jawabannya RINDU, Milea!"');
+            }
+            updateAffectionUI();
+            playChoiceSound();
+            loadNode('scene_rain');
+        }
                 return;
             }
 
@@ -867,17 +1286,19 @@
         }
 
         function showEnding() {
+            autoPlayEnabled = false;
             document.getElementById('vn-ui').classList.add('hidden');
             const endingScreen = document.getElementById('ending-screen');
             endingScreen.classList.remove('hidden');
 
             document.getElementById('final-score').textContent = affectionScore + '%';
+            document.getElementById('final-collectibles').textContent = `${unlockedCollectibles.size}/${collectiblesData.length}`;
 
-            if (affectionScore >= 75) {
+            if (affectionScore >= 80) {
                 document.getElementById('ending-badge').textContent = "💖 True Ending";
                 document.getElementById('ending-title').textContent = "Proklamasi Cinta di Bandung";
                 document.getElementById('ending-desc').textContent =
-                    "Ramalan Dilan menjadi kenyataan! Sejak hari itu, jalanan Bandung dan deru motor CB100 menjadi saksi kisah cinta paling ikonik tahun 1990.";
+                    "Ramalan Dilan menjadi kenyataan! Di atas materai dan di bawah langit senja Bandung, kisah cinta paling ikonik tahun 1990 resmi dimulai.";
             } else {
                 document.getElementById('ending-badge').textContent = "✨ Sweet Ending";
                 document.getElementById('ending-title').textContent = "Awal dari Sebuah Rindu";
@@ -886,33 +1307,82 @@
             }
         }
 
+        function openHistoryModal() {
+            const list = document.getElementById('history-list');
+            if (dialogHistory.length === 0) {
+                list.innerHTML = '<p class="text-slate-500 text-center py-6">Belum ada percakapan yang tercatat.</p>';
+            } else {
+                list.innerHTML = dialogHistory.map(item => `
+                    <div class="bg-slate-950/70 p-3 rounded-xl border border-slate-800">
+                        <span class="text-xs font-bold text-amber-400">${item.speaker}</span>
+                        <p class="text-slate-200 mt-1 leading-relaxed">${item.text}</p>
+                    </div>
+                `).join('');
+            }
+            document.getElementById('history-modal').classList.remove('hidden');
+        }
+
+        function openDiaryModal() {
+            const list = document.getElementById('diary-list');
+            list.innerHTML = collectiblesData.map(item => {
+                const isUnlocked = unlockedCollectibles.has(item.id);
+                return `
+                    <div class="p-3.5 rounded-2xl border ${isUnlocked ? 'bg-slate-950/80 border-amber-400/40' : 'bg-slate-950/40 border-slate-800 opacity-60'}">
+                        <div class="flex justify-between items-center">
+                            <span class="font-bold ${isUnlocked ? 'text-amber-300' : 'text-slate-500'}">
+                                ${isUnlocked ? '✨ ' + item.title : '🔒 Kenangan Terkunci'}
+                            </span>
+                            <span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">${item.type}</span>
+                        </div>
+                        <p class="mt-1.5 text-slate-300 italic">
+                            ${isUnlocked ? item.desc : 'Lanjutkan cerita & pilih dialog untuk membuka kenangan ini.'}
+                        </p>
+                    </div>
+                `;
+            }).join('');
+            document.getElementById('diary-modal').classList.remove('hidden');
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+        }
+
         function openCreditsModal() {
             document.getElementById('credits-modal').classList.remove('hidden');
         }
-
-        function closeCreditsModal() {
-            document.getElementById('credits-modal').classList.add('hidden');
-        }
-
-        /**
-         * ============================================================================
-         * 5. ANIMATION LOOP THREE.JS
-         * ============================================================================
-         */
-        function animate() {
-            requestAnimationFrame(animate);
-            const elapsed = clock.getElapsedTime();
-
-            // Animasi idle lembut untuk Dilan & Milea
+            // Animasi idle & gestur ekspresi 3D untuk Dilan & Milea
             if (dilanGroup && mileaGroup) {
                 dilanGroup.position.y = Math.sin(elapsed * 2.2) * 0.03;
                 mileaGroup.position.y = Math.sin(elapsed * 2.2 + 1.2) * 0.03;
+
+                // Gestur kepala mengangguk / lengan melambai saat bicara
+                const activeGroup = currentSpeakerFocus === 'dilan' ? dilanGroup : (currentSpeakerFocus === 'milea' ? mileaGroup : null);
+                if (activeGroup && activeGroup.userData.head) {
+                    if (currentGesture === 'nod') {
+                        activeGroup.userData.head.rotation.x = Math.sin(elapsed * 6) * 0.12;
+                    } else if (currentGesture === 'wave' && activeGroup.userData.rightArm) {
+                        activeGroup.userData.rightArm.rotation.z = -2.4 + Math.sin(elapsed * 8) * 0.3;
+                    }
+                }
+                if (dilanGroup.userData.rightArm && (currentSpeakerFocus !== 'dilan' || currentGesture !== 'wave')) {
+                    dilanGroup.userData.rightArm.rotation.z = -0.15;
+                }
 
                 // Karakter yang sedang bicara sedikit membesar/condong
                 const dilanScale = currentSpeakerFocus === 'dilan' ? 1.05 : 1.0;
                 const mileaScale = currentSpeakerFocus === 'milea' ? 1.05 : 1.0;
                 dilanGroup.scale.lerp(new THREE.Vector3(dilanScale, dilanScale, dilanScale), 0.08);
                 mileaGroup.scale.lerp(new THREE.Vector3(mileaScale, mileaScale, mileaScale), 0.08);
+            }
+
+            // Partikel Hujan Bandung saat cuaca hujan aktif
+            if (rainMesh && rainMesh.visible) {
+                const rPos = rainMesh.geometry.attributes.position.array;
+                for (let i = 1; i < rPos.length; i += 3) {
+                    rPos[i] -= 0.18;
+                    if (rPos[i] < 0) rPos[i] = 8.0;
+                }
+                rainMesh.geometry.attributes.position.needsUpdate = true;
             }
 
             // Daun senja berjatuhan perlahan
@@ -943,6 +1413,7 @@
         }
 
         window.onload = function () {
+            checkSavedDataOnBoot();
             init3DScene();
             animate();
         };
