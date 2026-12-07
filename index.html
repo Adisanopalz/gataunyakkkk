@@ -156,6 +156,53 @@
         👁️ Tampilkan UI
     </button>
 
+    <!-- HUD Misi & Gameplay Real-Time (Berjalan / Motoran / Cutscene) -->
+    <div id="gameplay-hud" class="fixed inset-x-0 top-16 z-20 flex flex-col items-center pointer-events-none hidden">
+        <!-- Banner Misi Interaktif -->
+        <div id="mission-banner" class="bg-slate-950/85 backdrop-blur-md border border-amber-400/50 px-5 py-2.5 rounded-2xl shadow-2xl text-center max-w-md mx-4">
+            <span id="mission-tag" class="text-[10px] uppercase tracking-widest font-bold text-amber-400 block">🎮 Mode Eksplorasi Real-Time</span>
+            <p id="mission-text" class="text-xs sm:text-sm font-semibold text-white mt-0.5">Gerakkan karakter menuju titik tujuan!</p>
+            <div id="mission-progress-wrap" class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden mt-2 hidden">
+                <div id="mission-progress-bar" class="h-full bg-amber-400 transition-all duration-150" style="width: 0%;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Kontrol Virtual Analog / D-Pad (Mobile & Desktop) untuk Gameplay Real-Time -->
+    <div id="realtime-controls" class="fixed bottom-6 inset-x-0 z-20 px-6 flex justify-between items-end pointer-events-none hidden">
+        <!-- D-Pad / Joystick Kiri -->
+        <div class="pointer-events-auto grid grid-cols-3 gap-1.5 w-36 h-36 bg-slate-900/60 backdrop-blur-md p-2.5 rounded-full border border-white/15 shadow-2xl">
+            <div></div>
+            <button id="btn-up" onpointerdown="setMoveInput('up', true)" onpointerup="setMoveInput('up', false)" onpointerleave="setMoveInput('up', false)" class="bg-slate-800/90 active:bg-amber-500 active:text-slate-950 rounded-xl flex items-center justify-center font-bold text-white shadow">▲</button>
+            <div></div>
+            <button id="btn-left" onpointerdown="setMoveInput('left', true)" onpointerup="setMoveInput('left', false)" onpointerleave="setMoveInput('left', false)" class="bg-slate-800/90 active:bg-amber-500 active:text-slate-950 rounded-xl flex items-center justify-center font-bold text-white shadow">◀</button>
+            <div class="bg-amber-400/20 rounded-full flex items-center justify-center text-[10px] text-amber-300 font-bold">WASD</div>
+            <button id="btn-right" onpointerdown="setMoveInput('right', true)" onpointerup="setMoveInput('right', false)" onpointerleave="setMoveInput('right', false)" class="bg-slate-800/90 active:bg-amber-500 active:text-slate-950 rounded-xl flex items-center justify-center font-bold text-white shadow">▶</button>
+            <div></div>
+            <button id="btn-down" onpointerdown="setMoveInput('down', true)" onpointerup="setMoveInput('down', false)" onpointerleave="setMoveInput('down', false)" class="bg-slate-800/90 active:bg-amber-500 active:text-slate-950 rounded-xl flex items-center justify-center font-bold text-white shadow">▼</button>
+            <div></div>
+        </div>
+
+        <!-- Tombol Aksi Kontekstual Kanan (Interaksi / Gas Motor / Teduh) -->
+        <div class="pointer-events-auto flex flex-col items-end gap-2">
+            <span class="text-[11px] bg-black/60 text-slate-300 px-3 py-1 rounded-full border border-white/10 hidden sm:inline-block">
+                Gunakan tombol <strong>W A S D / Panah</strong> atau D-Pad
+            </span>
+            <button id="btn-action" onclick="triggerRealtimeAction()" class="px-6 py-4 rounded-full bg-gradient-to-r from-amber-500 to-orange-500 active:scale-95 text-slate-950 font-extrabold text-sm shadow-[0_0_25px_rgba(245,158,11,0.5)] border-2 border-amber-200 transition">
+                ✨ Interaksi
+            </button>
+        </div>
+    </div>
+
+    <!-- Letterbox Cutscene Sinematik -->
+    <div id="cutscene-bars" class="fixed inset-0 z-10 pointer-events-none hidden">
+        <div class="fixed top-0 inset-x-0 h-12 bg-black/95 transition-all duration-500"></div>
+        <div class="fixed bottom-0 inset-x-0 h-12 bg-black/95 transition-all duration-500"></div>
+        <div class="fixed top-3 right-5 text-[11px] font-bold tracking-widest uppercase text-amber-400/90 flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-rose-500 animate-ping"></span> CINEMATIC CUTSCENE 1990
+        </div>
+    </div>
+
     <!-- Notifikasi Toast (Save / Item / Pencapaian) -->
     <div id="toast-notification" class="fixed top-20 right-4 z-50 bg-slate-900/95 border border-amber-400/60 text-amber-200 px-4 py-2.5 rounded-2xl shadow-2xl text-xs sm:text-sm font-semibold flex items-center gap-2 transform translate-x-full opacity-0 transition-all duration-300 pointer-events-none">
         <span id="toast-icon">✨</span>
@@ -435,12 +482,21 @@
          */
         let scene, camera, renderer;
         let dilanGroup, mileaGroup, motorcycleGroup;
+        let targetRingMesh, targetBeaconMesh;
         let particlesMesh, rainMesh;
         let ambientLight, sunLight, rimLight;
         let currentCameraAngle = { theta: 0, phi: 0.15 };
         let isDragging = false;
         let prevMouse = { x: 0, y: 0 };
         let clock = new THREE.Clock();
+
+        // Mode Interaktif Real-Time & Cutscene
+        let gameMode = 'vn'; // 'vn' | 'cutscene' | 'walk' | 'ride' | 'shelter'
+        let moveInput = { up: false, down: false, left: false, right: false };
+        let activeMission = null;
+        let cutsceneState = null;
+        let rideDistance = 0;
+        let rideObstacles = [];
 
         // Status Suasana 3D (Senja, Pagi Cerah, Hujan Rintik Bandung)
         const weatherModes = [
@@ -484,290 +540,51 @@
             buildEnvironment();
             buildCharacters();
             buildMotorcycle();
+            buildTargetMarker();
             buildFloatingLeaves();
             buildRainSystem();
             setupCameraControls();
+            setupKeyboardControls();
         }
 
-        function setWeather(weatherId) {
-            const idx = weatherModes.findIndex(w => w.id === weatherId);
-            if (idx === -1) return;
-            currentWeatherIdx = idx;
-            const w = weatherModes[idx];
+        function buildTargetMarker() {
+            const ringGeo = new THREE.RingGeometry(0.45, 0.65, 32);
+            const ringMat = new THREE.MeshBasicMaterial({ color: 0xfbbf24, side: THREE.DoubleSide, transparent: true, opacity: 0.85 });
+            targetRingMesh = new THREE.Mesh(ringGeo, ringMat);
+            targetRingMesh.rotation.x = -Math.PI / 2;
+            targetRingMesh.position.y = 0.04;
+            targetRingMesh.visible = false;
+            scene.add(targetRingMesh);
 
-            scene.background.setHex(w.bg);
-            scene.fog.color.setHex(w.fog);
-            sunLight.color.setHex(w.sunColor);
-            sunLight.intensity = w.sunIntensity;
-            ambientLight.color.setHex(w.ambColor);
-            if (rainMesh) rainMesh.visible = w.rain;
-
-            const iconEl = document.getElementById('weather-icon');
-            const labelEl = document.getElementById('menu-weather-label');
-            if (iconEl) iconEl.textContent = w.icon;
-            if (labelEl) labelEl.textContent = w.name;
+            const beaconGeo = new THREE.CylinderGeometry(0.15, 0.45, 2.2, 16, 1, true);
+            const beaconMat = new THREE.MeshBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0.25, side: THREE.DoubleSide });
+            targetBeaconMesh = new THREE.Mesh(beaconGeo, beaconMat);
+            targetBeaconMesh.position.y = 1.1;
+            targetBeaconMesh.visible = false;
+            scene.add(targetBeaconMesh);
         }
 
-        function cycleTimeOfDay() {
-            currentWeatherIdx = (currentWeatherIdx + 1) % weatherModes.length;
-            setWeather(weatherModes[currentWeatherIdx].id);
-            playChoiceSound();
+        function setMoveInput(dir, state) {
+            moveInput[dir] = state;
         }
 
-        function buildEnvironment() {
-            // Jalan Aspal Bandung
-            const roadGeo = new THREE.PlaneGeometry(40, 40);
-            const roadMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.85 });
-            const road = new THREE.Mesh(roadGeo, roadMat);
-            road.rotation.x = -Math.PI / 2;
-            road.receiveShadow = true;
-            scene.add(road);
-
-            // Trotoar & Rumput Sekolah
-            const sidewalkGeo = new THREE.BoxGeometry(40, 0.2, 8);
-            const sidewalkMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.9 });
-            const sidewalk = new THREE.Mesh(sidewalkGeo, sidewalkMat);
-            sidewalk.position.set(0, 0.1, -4.5);
-            sidewalk.receiveShadow = true;
-            scene.add(sidewalk);
-
-            // Dinding & Gerbang SMA Negeri Bandung
-            const wallMat = new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.7 });
-            const leftWall = new THREE.Mesh(new THREE.BoxGeometry(8, 2.5, 0.5), wallMat);
-            leftWall.position.set(-6, 1.35, -3.5);
-            leftWall.castShadow = true;
-            leftWall.receiveShadow = true;
-            scene.add(leftWall);
-
-            const rightWall = new THREE.Mesh(new THREE.BoxGeometry(8, 2.5, 0.5), wallMat);
-            rightWall.position.set(6, 1.35, -3.5);
-            rightWall.castShadow = true;
-            rightWall.receiveShadow = true;
-            scene.add(rightWall);
-
-            // Pilar Gerbang
-            const pillarMat = new THREE.MeshStandardMaterial({ color: 0x92400e });
-            const p1 = new THREE.Mesh(new THREE.BoxGeometry(0.7, 3.0, 0.7), pillarMat);
-            p1.position.set(-1.8, 1.5, -3.5);
-            p1.castShadow = true;
-            scene.add(p1);
-
-            const p2 = new THREE.Mesh(new THREE.BoxGeometry(0.7, 3.0, 0.7), pillarMat);
-            p2.position.set(1.8, 1.5, -3.5);
-            p2.castShadow = true;
-            scene.add(p2);
-
-            // Pohon Rindang Bandung
-            createTree(-4.2, -2.5);
-            createTree(4.5, -2.2);
-        }
-
-        function createTree(x, z) {
-            const tree = new THREE.Group();
-            const trunk = new THREE.Mesh(
-                new THREE.CylinderGeometry(0.2, 0.35, 2.5, 8),
-                new THREE.MeshStandardMaterial({ color: 0x5c4033 })
-            );
-            trunk.position.y = 1.25;
-            trunk.castShadow = true;
-            tree.add(trunk);
-
-            const leafColors = [0x15803d, 0x16a34a, 0xf59e0b];
-            for (let i = 0; i < 3; i++) {
-                const crown = new THREE.Mesh(
-                    new THREE.DodecahedronGeometry(1.1 - i * 0.2, 1),
-                    new THREE.MeshStandardMaterial({ color: leafColors[i], roughness: 0.8 })
-                );
-                crown.position.set((i - 1) * 0.4, 2.6 + i * 0.4, (i % 2) * 0.3);
-                crown.castShadow = true;
-                tree.add(crown);
-            }
-            tree.position.set(x, 0, z);
-            scene.add(tree);
-        }
-
-        // Membuat Karakter 3D Stylized (Dilan & Milea)
-        function createCharacterMesh(options) {
-            const group = new THREE.Group();
-
-            // Badan / Seragam Putih Abu-abu atau Jaket Jeans
-            const torsoGeo = new THREE.CylinderGeometry(0.28, 0.34, 0.95, 16);
-            const torsoMat = new THREE.MeshStandardMaterial({ color: options.topColor, roughness: 0.6 });
-            const torso = new THREE.Mesh(torsoGeo, torsoMat);
-            torso.position.y = 1.35;
-            torso.castShadow = true;
-            group.add(torso);
-
-            // Bawahan (Celana Abu-abu / Rok Abu-abu)
-            const bottomGeo = new THREE.CylinderGeometry(0.32, 0.38, 0.85, 16);
-            const bottomMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.7 });
-            const bottom = new THREE.Mesh(bottomGeo, bottomMat);
-            bottom.position.y = 0.55;
-            bottom.castShadow = true;
-            group.add(bottom);
-
-            // Kepala
-            const headGeo = new THREE.SphereGeometry(0.32, 24, 24);
-            const skinMat = new THREE.MeshStandardMaterial({ color: 0xfde68a, roughness: 0.5 });
-            const head = new THREE.Mesh(headGeo, skinMat);
-            head.position.y = 2.12;
-            head.castShadow = true;
-            group.add(head);
-            group.userData.head = head;
-
-            // Rambut
-            const hairMat = new THREE.MeshStandardMaterial({ color: 0x1e1b18, roughness: 0.9 });
-            const hairTop = new THREE.Mesh(new THREE.SphereGeometry(0.34, 20, 20, 0, Math.PI * 2, 0, Math.PI * 0.55), hairMat);
-            hairTop.position.y = 2.15;
-            group.add(hairTop);
-
-            if (options.isLongHair) {
-                const backHair = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.75, 0.25), hairMat);
-                backHair.position.set(0, 1.85, -0.2);
-                group.add(backHair);
-            }
-
-            // Mata
-            const eyeGeo = new THREE.SphereGeometry(0.035, 10, 10);
-            const eyeMat = new THREE.MeshBasicMaterial({ color: 0x0f172a });
-            const leftEye = new THREE.Mesh(eyeGeo, eyeMat);
-            leftEye.position.set(-0.11, 2.14, 0.29);
-            const rightEye = new THREE.Mesh(eyeGeo, eyeMat);
-            rightEye.position.set(0.11, 2.14, 0.29);
-            group.add(leftEye, rightEye);
-
-            // Lengan
-            const armGeo = new THREE.CylinderGeometry(0.08, 0.08, 0.75, 10);
-            const leftArm = new THREE.Mesh(armGeo, torsoMat);
-            leftArm.position.set(-0.38, 1.35, 0);
-            leftArm.rotation.z = 0.15;
-            const rightArm = new THREE.Mesh(armGeo, torsoMat);
-            rightArm.position.set(0.38, 1.35, 0);
-            rightArm.rotation.z = -0.15;
-            group.add(leftArm, rightArm);
-            group.userData.rightArm = rightArm;
-
-            return group;
-        }
-
-        function buildCharacters() {
-            // Dilan (Jaket Jeans Biru Khas Dilan)
-            dilanGroup = createCharacterMesh({ topColor: 0x2563eb, isLongHair: false });
-            dilanGroup.position.set(-0.85, 0, 0.3);
-            dilanGroup.rotation.y = 0.35;
-            scene.add(dilanGroup);
-
-            // Milea (Seragam SMA Putih dengan Dasi/Aksen)
-            mileaGroup = createCharacterMesh({ topColor: 0xf8fafc, isLongHair: true });
-            mileaGroup.position.set(0.85, 0, 0.3);
-            mileaGroup.rotation.y = -0.35;
-            scene.add(mileaGroup);
-        }
-
-        // Motor CB100 Klasik Dilan di latar samping
-        function buildMotorcycle() {
-            motorcycleGroup = new THREE.Group();
-
-            const wheelMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.8 });
-            const chromeMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.8, roughness: 0.2 });
-            const tankMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.3 });
-
-            const frontWheel = new THREE.Mesh(new THREE.TorusGeometry(0.35, 0.09, 10, 24), wheelMat);
-            frontWheel.position.set(0.75, 0.44, 0);
-            const backWheel = new THREE.Mesh(new THREE.TorusGeometry(0.35, 0.09, 10, 24), wheelMat);
-            backWheel.position.set(-0.75, 0.44, 0);
-
-            const body = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.3, 0.35), chromeMat);
-            body.position.set(0, 0.65, 0);
-
-            const tank = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.25, 0.38), tankMat);
-            tank.position.set(0.2, 0.9, 0);
-
-            const seat = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.16, 0.36), wheelMat);
-            seat.position.set(-0.35, 0.88, 0);
-
-            motorcycleGroup.add(frontWheel, backWheel, body, tank, seat);
-            motorcycleGroup.position.set(-2.3, 0, -0.6);
-            motorcycleGroup.rotation.y = 0.5;
-            scene.add(motorcycleGroup);
-        }
-
-        function buildFloatingLeaves() {
-            const count = 80;
-            const geo = new THREE.BufferGeometry();
-            const positions = new Float32Array(count * 3);
-            for (let i = 0; i < count * 3; i += 3) {
-                positions[i] = (Math.random() - 0.5) * 14;
-                positions[i + 1] = Math.random() * 6 + 0.5;
-                positions[i + 2] = (Math.random() - 0.5) * 10;
-            }
-            geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-            const mat = new THREE.PointsMaterial({ color: 0xfbbf24, size: 0.09, transparent: true, opacity: 0.75 });
-            particlesMesh = new THREE.Points(geo, mat);
-            scene.add(particlesMesh);
-        }
-
-        function buildRainSystem() {
-            const count = 350;
-            const geo = new THREE.BufferGeometry();
-            const positions = new Float32Array(count * 3);
-            for (let i = 0; i < count * 3; i += 3) {
-                positions[i] = (Math.random() - 0.5) * 16;
-                positions[i + 1] = Math.random() * 8;
-                positions[i + 2] = (Math.random() - 0.5) * 12;
-            }
-            geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-            const mat = new THREE.PointsMaterial({ color: 0xbae6fd, size: 0.06, transparent: true, opacity: 0.65 });
-            rainMesh = new THREE.Points(geo, mat);
-            rainMesh.visible = false;
-            scene.add(rainMesh);
-        }
-
-        function setupCameraControls() {
-            const dom = renderer.domElement;
-
-            dom.addEventListener('mousedown', (e) => {
-                isDragging = true;
-                prevMouse = { x: e.clientX, y: e.clientY };
-            });
-
-            window.addEventListener('mouseup', () => {
-                isDragging = false;
-            });
-
-            window.addEventListener('mousemove', (e) => {
-                if (!isDragging) return;
-                const dx = e.clientX - prevMouse.x;
-                const dy = e.clientY - prevMouse.y;
-                currentCameraAngle.theta = Math.max(-0.85, Math.min(0.85, currentCameraAngle.theta - dx * 0.005));
-                currentCameraAngle.phi = Math.max(-0.05, Math.min(0.55, currentCameraAngle.phi + dy * 0.005));
-                prevMouse = { x: e.clientX, y: e.clientY };
-            });
-
-            dom.addEventListener('touchstart', (e) => {
-                if (e.touches.length === 1) {
-                    isDragging = true;
-                    prevMouse = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+        function setupKeyboardControls() {
+            window.addEventListener('keydown', (e) => {
+                const k = e.key.toLowerCase();
+                if (k === 'w' || k === 'arrowup') moveInput.up = true;
+                if (k === 's' || k === 'arrowdown') moveInput.down = true;
+                if (k === 'a' || k === 'arrowleft') moveInput.left = true;
+                if (k === 'd' || k === 'arrowright') moveInput.right = true;
+                if (k === ' ' || k === 'enter') {
+                    if (gameMode !== 'vn' && gameMode !== 'cutscene') triggerRealtimeAction();
                 }
-            }, { passive: true });
-
-            window.addEventListener('touchend', () => {
-                isDragging = false;
             });
-
-            window.addEventListener('touchmove', (e) => {
-                if (!isDragging || e.touches.length !== 1) return;
-                const dx = e.touches[0].clientX - prevMouse.x;
-                const dy = e.touches[0].clientY - prevMouse.y;
-                currentCameraAngle.theta = Math.max(-0.85, Math.min(0.85, currentCameraAngle.theta - dx * 0.005));
-                currentCameraAngle.phi = Math.max(-0.05, Math.min(0.55, currentCameraAngle.phi + dy * 0.005));
-                prevMouse = { x: e.touches[0].clientX, y: e.touches[0].clientY };
-            }, { passive: true });
-
-            window.addEventListener('resize', () => {
-                camera.aspect = window.innerWidth / window.innerHeight;
-                camera.updateProjectionMatrix();
-                renderer.setSize(window.innerWidth, window.innerHeight);
+            window.addEventListener('keyup', (e) => {
+                const k = e.key.toLowerCase();
+                if (k === 'w' || k === 'arrowup') moveInput.up = false;
+                if (k === 's' || k === 'arrowdown') moveInput.down = false;
+                if (k === 'a' || k === 'arrowleft') moveInput.left = false;
+                if (k === 'd' || k === 'arrowright') moveInput.right = false;
             });
         }
 
@@ -793,7 +610,26 @@
                 speaker: "Narator (Milea)",
                 speakerColor: "bg-rose-400 text-slate-950",
                 focus: "center",
-                text: "Bandung, September 1990. Pagi itu udara terasa sejuk. Aku sedang berjalan kaki menuju gerbang sekolah baruku, sampai tiba-tiba sebuah motor CB100 melambat tepat di sampingku...",
+                text: "Bandung, September 1990. Pagi itu udara terasa sejuk. Kamu mengendalikan Milea yang sedang berjalan kaki menuju gerbang sekolah...",
+                next: "gameplay_walk_school"
+            },
+            gameplay_walk_school: {
+                type: "gameplay",
+                mode: "walk",
+                location: "Jalanan Depan SMA",
+                weather: "morning",
+                tag: "🚶 Adegan Interaktif 1: Berjalan ke Gerbang SMA",
+                instruction: "Gerakkan Milea (WASD / D-Pad) menuju titik cahaya kuning di depan gerbang SMA!",
+                targetPos: { x: 0.2, z: -1.8 },
+                actionLabel: "🏫 Masuk Gerbang",
+                next: "cutscene_dilan_arrive"
+            },
+            cutscene_dilan_arrive: {
+                type: "cutscene",
+                cutsceneId: "motor_entrance",
+                location: "Trotoar Depan SMA",
+                weather: "morning",
+                duration: 3.4,
                 next: "dilan_greet"
             },
             dilan_greet: {
@@ -877,6 +713,17 @@
                 speakerColor: "bg-amber-400 text-slate-950",
                 focus: "dilan",
                 text: "Jangan galak-galak pagi-pagi, Milea. Nanti cantiknya luntur, padahal aku baru mau muji.",
+                next: "gameplay_walk_kantin"
+            },
+            gameplay_walk_kantin: {
+                type: "gameplay",
+                mode: "walk",
+                location: "Halaman Menuju Kantin",
+                weather: "sunset",
+                tag: "🚶 Adegan Interaktif 2: Menuju Kantin Sekolah",
+                instruction: "Istirahat tiba! Gerakkan Milea menuju meja kantin (titik kuning) untuk membuktikan ramalan Dilan.",
+                targetPos: { x: 2.6, z: -1.2 },
+                actionLabel: "🍵 Duduk di Kantin",
                 next: "scene_kantin"
             },
             scene_kantin: {
@@ -945,6 +792,24 @@
                 focus: "dilan",
                 text: "Selamat ulang tahun, Milea. Ini hadiah buat kamu: buku Teka-Teki Silang. Tapi sudah kuisi semua biar kamu gak usah mikir keras.",
                 triggerMiniGame: true,
+                next: "gameplay_ride_bandung"
+            },
+            gameplay_ride_bandung: {
+                type: "gameplay",
+                mode: "ride",
+                location: "Jalan Buah Batu Bandung",
+                weather: "sunset",
+                tag: "🏍️ Adegan Interaktif 3: Boncengan CB100 Keliling Bandung",
+                instruction: "Kendalikan motor CB100 Dilan & Milea! Tahan Gas (▲ / W) dan belok (◀ ▶) sampai tujuan!",
+                actionLabel: "💨 Geber CB100!",
+                next: "cutscene_rain_start"
+            },
+            cutscene_rain_start: {
+                type: "cutscene",
+                cutsceneId: "rain_jacket",
+                location: "Jalan Buah Batu (Hujan)",
+                weather: "rain",
+                duration: 3.6,
                 next: "scene_rain"
             },
             scene_rain: {
@@ -980,6 +845,14 @@
                 speakerColor: "bg-amber-400 text-slate-950",
                 focus: "center",
                 text: "Hari ini di Bandung, di atas materai dan disaksikan langit senja: Dilan dan Milea resmi berpacaran!",
+                next: "cutscene_ending_celebration"
+            },
+            cutscene_ending_celebration: {
+                type: "cutscene",
+                cutsceneId: "proklamasi_orbit",
+                location: "Warung Bi Eem",
+                weather: "sunset",
+                duration: 3.8,
                 next: "check_ending"
             }
         };
@@ -1159,6 +1032,7 @@
         function loadNode(key) {
             clearTimeout(autoPlayTimer);
             if (key === 'check_ending') {
+                exitInteractiveModes();
                 showEnding();
                 return;
             }
@@ -1169,6 +1043,22 @@
 
             // Update cuaca 3D otomatis sesuai adegan
             if (node.weather) setWeather(node.weather);
+
+            // Cek apakah node ini adalah Cutscene Sinematik 3D
+            if (node.type === 'cutscene') {
+                startCutscene(node);
+                return;
+            }
+
+            // Cek apakah node ini adalah Gameplay Real-Time (Karakter dapat dikendalikan langsung)
+            if (node.type === 'gameplay') {
+                startRealtimeGameplay(node);
+                return;
+            }
+
+            // Kembali ke mode Dialog Visual Novel
+            exitInteractiveModes();
+            document.getElementById('vn-ui').classList.remove('hidden');
 
             // Unlock quote/item jika ada
             if (node.unlock) unlockCollectible(node.unlock);
@@ -1247,8 +1137,148 @@
                     document.getElementById('next-indicator').classList.add('hidden');
                     renderChoices(node.choices);
                 } else {
+                    document.getElementById('next-indicator').textContent = 'Klik untuk lanjut ▾';
                     scheduleAutoNext();
                 }
+            });
+        }
+
+        function exitInteractiveModes() {
+            gameMode = 'vn';
+            activeMission = null;
+            cutsceneState = null;
+            moveInput = { up: false, down: false, left: false, right: false };
+            document.getElementById('gameplay-hud').classList.add('hidden');
+            document.getElementById('realtime-controls').classList.add('hidden');
+            document.getElementById('cutscene-bars').classList.add('hidden');
+            document.getElementById('mission-progress-wrap').classList.add('hidden');
+            if (targetRingMesh) targetRingMesh.visible = false;
+            if (targetBeaconMesh) targetBeaconMesh.visible = false;
+
+            // Kembalikan posisi karakter & motor ke formasi dialog standar
+            if (dilanGroup && mileaGroup && motorcycleGroup) {
+                dilanGroup.visible = true;
+                mileaGroup.visible = true;
+                dilanGroup.position.set(-0.85, 0, 0.3);
+                dilanGroup.rotation.y = 0.35;
+                mileaGroup.position.set(0.85, 0, 0.3);
+                mileaGroup.rotation.y = -0.35;
+                motorcycleGroup.position.set(-2.3, 0, -0.6);
+                motorcycleGroup.rotation.y = 0.5;
+            }
+        }
+
+        function startCutscene(node) {
+            exitInteractiveModes();
+            gameMode = 'cutscene';
+            document.getElementById('vn-ui').classList.add('hidden');
+            document.getElementById('cutscene-bars').classList.remove('hidden');
+            document.getElementById('scene-location').textContent = node.location;
+
+            cutsceneState = {
+                id: node.cutsceneId,
+                elapsed: 0,
+                duration: node.duration || 3.5,
+                next: node.next
+            };
+
+            if (node.cutsceneId === 'motor_entrance') {
+                // Dilan melaju dengan motor CB100 mendekati Milea
+                motorcycleGroup.position.set(-6.5, 0, 0.6);
+                motorcycleGroup.rotation.y = 0;
+                dilanGroup.position.set(-6.3, 0.25, 0.6);
+                dilanGroup.rotation.y = Math.PI / 2;
+                mileaGroup.position.set(0.85, 0, 0.3);
+                mileaGroup.rotation.y = -0.5;
+            } else if (node.cutsceneId === 'rain_jacket') {
+                // Dilan mendekat memberi jaket saat hujan
+                dilanGroup.position.set(-1.6, 0, 0.4);
+                mileaGroup.position.set(0.6, 0, 0.4);
+            }
+        }
+
+        function startRealtimeGameplay(node) {
+            exitInteractiveModes();
+            gameMode = node.mode;
+            activeMission = node;
+            document.getElementById('vn-ui').classList.add('hidden');
+            document.getElementById('gameplay-hud').classList.remove('hidden');
+            document.getElementById('realtime-controls').classList.remove('hidden');
+            document.getElementById('scene-location').textContent = node.location;
+
+            document.getElementById('mission-tag').textContent = node.tag;
+            document.getElementById('mission-text').textContent = node.instruction;
+            document.getElementById('btn-action').textContent = node.actionLabel || '✨ Interaksi';
+
+            if (node.mode === 'walk') {
+                // Pemain mengendalikan Milea berjalan menuju titik tujuan
+                dilanGroup.visible = (node.location !== 'Jalanan Depan SMA');
+                mileaGroup.position.set(-1.8, 0, 1.8);
+                mileaGroup.rotation.y = Math.PI;
+
+                targetRingMesh.position.set(node.targetPos.x, 0.04, node.targetPos.z);
+                targetBeaconMesh.position.set(node.targetPos.x, 1.1, node.targetPos.z);
+                targetRingMesh.visible = true;
+                targetBeaconMesh.visible = true;
+            } else if (node.mode === 'ride') {
+                // Pemain mengendarai motor CB100 bersama Dilan & Milea keliling Bandung
+                rideDistance = 0;
+                document.getElementById('mission-progress-wrap').classList.remove('hidden');
+                document.getElementById('mission-progress-bar').style.width = '0%';
+
+                motorcycleGroup.position.set(0, 0, 1.5);
+                motorcycleGroup.rotation.y = Math.PI / 2;
+                dilanGroup.position.set(0.15, 0.25, 1.5);
+                dilanGroup.rotation.y = Math.PI;
+                mileaGroup.position.set(-0.28, 0.28, 1.5);
+                mileaGroup.rotation.y = Math.PI;
+            }
+        }
+
+        function triggerRealtimeAction() {
+            if (!activeMission) return;
+            if (gameMode === 'walk') {
+                const dist = Math.hypot(
+                    mileaGroup.position.x - activeMission.targetPos.x,
+                    mileaGroup.position.z - activeMission.targetPos.z
+                );
+                if (dist < 1.35) {
+                    playChoiceSound();
+                    affectionScore += 10;
+                    updateAffectionUI();
+                    showToast('🎯', 'Tujuan tercapai! +10% Baper Milea');
+                    loadNode(activeMission.next);
+                } else {
+                    showToast('👣', 'Dekati lingkaran cahaya kuning terlebih dahulu!');
+                }
+            } else if (gameMode === 'ride') {
+                // Boost kecepatan motor CB100
+                rideDistance = Math.min(100, rideDistance + 18);
+                playChoiceSound();
+                document.getElementById('mission-progress-bar').style.width = rideDistance + '%';
+                if (rideDistance >= 100) {
+                    affectionScore += 15;
+                    updateAffectionUI();
+                    showToast('🏍️', 'Perjalanan Romantis Selesai! +15% Baper');
+                    loadNode(activeMission.next);
+                }
+            }
+        }
+
+        function answerMiniGame(ans) {
+            document.getElementById('minigame-modal').classList.add('hidden');
+            unlockCollectible('item_tts');
+            if (ans === 'Rindu') {
+                affectionScore += 20;
+                showToast('🎉', 'Jawaban Tepat! +20% Baper Milea!');
+            } else {
+                affectionScore += 10;
+                showToast('😄', 'Dilan tertawa: "Jawabannya RINDU, Milea!"');
+            }
+            updateAffectionUI();
+            playChoiceSound();
+            loadNode('gameplay_ride_bandung');
+        }
                 return;
             }
 
@@ -1372,10 +1402,136 @@
 
         function animate() {
             requestAnimationFrame(animate);
-            const elapsed = clock.getElapsedTime();
+            const delta = Math.min(clock.getDelta(), 0.05);
+            const elapsed = clock.elapsedTime;
 
-            // Animasi idle & gestur ekspresi 3D untuk Dilan & Milea
-            if (dilanGroup && mileaGroup) {
+            // ================================================================
+            // A. LOGIKA CUTSCENE SINEMATIK 3D REAL-TIME
+            // ================================================================
+            if (gameMode === 'cutscene' && cutsceneState) {
+                cutsceneState.elapsed += delta;
+                const progress = Math.min(1, cutsceneState.elapsed / cutsceneState.duration);
+
+                if (cutsceneState.id === 'motor_entrance') {
+                    // Motor CB100 Dilan melaju dari kiri lalu mengerem mulus di dekat Milea
+                    const ease = 1 - Math.pow(1 - progress, 3);
+                    const curX = -6.5 + ease * 5.2;
+                    motorcycleGroup.position.x = curX;
+                    dilanGroup.position.x = curX + 0.15;
+                    dilanGroup.position.y = 0.25 + Math.sin(elapsed * 25) * 0.015;
+
+                    camera.position.lerp(new THREE.Vector3(curX * 0.4, 2.0, 4.8), 0.1);
+                    camera.lookAt(0, 1.4, 0.4);
+                } else if (cutsceneState.id === 'rain_jacket') {
+                    // Dilan berjalan mendekati Milea di tengah rintik hujan
+                    const ease = 1 - Math.pow(1 - progress, 2);
+                    dilanGroup.position.x = -1.6 + ease * 1.15;
+                    dilanGroup.position.y = Math.abs(Math.sin(elapsed * 9)) * 0.05;
+                    camera.position.lerp(new THREE.Vector3(0, 1.9, 4.3), 0.08);
+                    camera.lookAt(0, 1.5, 0.4);
+                } else if (cutsceneState.id === 'proklamasi_orbit') {
+                    // Kamera berputar sinematik mengelilingi Dilan & Milea
+                    const orbitAngle = progress * Math.PI * 1.2 - 0.6;
+                    camera.position.set(Math.sin(orbitAngle) * 4.5, 2.1, Math.cos(orbitAngle) * 4.5);
+                    camera.lookAt(0, 1.5, 0.3);
+                    if (dilanGroup.userData.rightArm) {
+                        dilanGroup.userData.rightArm.rotation.z = -2.4 + Math.sin(elapsed * 8) * 0.3;
+                    }
+                }
+
+                if (progress >= 1) {
+                    const nextKey = cutsceneState.next;
+                    loadNode(nextKey);
+                }
+            }
+
+            // ================================================================
+            // B. LOGIKA GAMEPLAY INTERAKTIF (JALAN KAKI & BONCENGAN CB100)
+            // ================================================================
+            if (gameMode === 'walk' && activeMission) {
+                const speed = 3.2 * delta;
+                let dx = 0, dz = 0;
+                if (moveInput.up) dz -= speed;
+                if (moveInput.down) dz += speed;
+                if (moveInput.left) dx -= speed;
+                if (moveInput.right) dx += speed;
+
+                if (dx !== 0 || dz !== 0) {
+                    mileaGroup.position.x = Math.max(-4.5, Math.min(4.5, mileaGroup.position.x + dx));
+                    mileaGroup.position.z = Math.max(-2.6, Math.min(3.5, mileaGroup.position.z + dz));
+                    mileaGroup.rotation.y = Math.atan2(dx, dz);
+                    // Animasi langkah kaki/badan memantul
+                    mileaGroup.position.y = Math.abs(Math.sin(elapsed * 12)) * 0.08;
+                } else {
+                    mileaGroup.position.y = Math.sin(elapsed * 2.2) * 0.03;
+                }
+
+                // Animasi beacon tujuan
+                if (targetRingMesh && targetRingMesh.visible) {
+                    targetRingMesh.scale.setScalar(1 + Math.sin(elapsed * 5) * 0.12);
+                    targetBeaconMesh.rotation.y = elapsed * 1.5;
+                }
+
+                // Otomatis selesai jika pemain sudah tepat di atas lingkaran tujuan
+                const dist = Math.hypot(
+                    mileaGroup.position.x - activeMission.targetPos.x,
+                    mileaGroup.position.z - activeMission.targetPos.z
+                );
+                if (dist < 0.75) {
+                    triggerRealtimeAction();
+                }
+
+                // Kamera mengikuti Milea secara dinamis (Third-Person Follow)
+                camera.position.lerp(new THREE.Vector3(mileaGroup.position.x, 2.7, mileaGroup.position.z + 4.4), 0.1);
+                camera.lookAt(mileaGroup.position.x, 1.4, mileaGroup.position.z);
+            }
+
+            if (gameMode === 'ride' && activeMission) {
+                // Kendali Motor CB100 (Gas & Belok Kiri/Kanan)
+                const steerSpeed = 3.5 * delta;
+                if (moveInput.left) motorcycleGroup.position.x = Math.max(-3.2, motorcycleGroup.position.x - steerSpeed);
+                if (moveInput.right) motorcycleGroup.position.x = Math.min(3.2, motorcycleGroup.position.x + steerSpeed);
+
+                const gasActive = moveInput.up ? 28 : 10;
+                rideDistance = Math.min(100, rideDistance + gasActive * delta);
+                document.getElementById('mission-progress-bar').style.width = Math.floor(rideDistance) + '%';
+
+                // Sinkronkan posisi Dilan & Milea di atas motor CB100
+                const mx = motorcycleGroup.position.x;
+                const vibration = Math.sin(elapsed * 30) * 0.015;
+                motorcycleGroup.position.y = vibration;
+                motorcycleGroup.rotation.z = moveInput.left ? 0.12 : (moveInput.right ? -0.12 : 0);
+
+                dilanGroup.position.set(mx, 0.25 + vibration, 1.35);
+                dilanGroup.rotation.y = Math.PI;
+                mileaGroup.position.set(mx, 0.28 + vibration, 1.78);
+                mileaGroup.rotation.y = Math.PI;
+
+                // Efek jalan bergerak lewat partikel daun cepat
+                if (particlesMesh) {
+                    const pos = particlesMesh.geometry.attributes.position.array;
+                    for (let i = 2; i < pos.length; i += 3) {
+                        pos[i] += (moveInput.up ? 0.25 : 0.1);
+                        if (pos[i] > 5) pos[i] = -5;
+                    }
+                    particlesMesh.geometry.attributes.position.needsUpdate = true;
+                }
+
+                camera.position.lerp(new THREE.Vector3(mx * 0.6, 2.2, 5.2), 0.1);
+                camera.lookAt(mx, 1.3, 1.2);
+
+                if (rideDistance >= 100) {
+                    affectionScore += 15;
+                    updateAffectionUI();
+                    showToast('🏍️', 'Perjalanan Romantis Selesai! +15% Baper');
+                    loadNode(activeMission.next);
+                }
+            }
+
+            // ================================================================
+            // C. ANIMASI IDLE & KAMERA MODE DIALOG VISUAL NOVEL
+            // ================================================================
+            if (gameMode === 'vn' && dilanGroup && mileaGroup) {
                 dilanGroup.position.y = Math.sin(elapsed * 2.2) * 0.03;
                 mileaGroup.position.y = Math.sin(elapsed * 2.2 + 1.2) * 0.03;
 
@@ -1397,6 +1553,19 @@
                 const mileaScale = currentSpeakerFocus === 'milea' ? 1.05 : 1.0;
                 dilanGroup.scale.lerp(new THREE.Vector3(dilanScale, dilanScale, dilanScale), 0.08);
                 mileaGroup.scale.lerp(new THREE.Vector3(mileaScale, mileaScale, mileaScale), 0.08);
+
+                // Update posisi kamera berdasarkan fokus pembicara & kontrol geser user
+                let focusX = 0;
+                if (currentSpeakerFocus === 'dilan') focusX = -0.55;
+                if (currentSpeakerFocus === 'milea') focusX = 0.55;
+
+                const radius = 5.4;
+                const camX = focusX + Math.sin(currentCameraAngle.theta) * radius;
+                const camZ = Math.cos(currentCameraAngle.theta) * radius;
+                const camY = 1.8 + Math.sin(currentCameraAngle.phi) * 2.5;
+
+                camera.position.lerp(new THREE.Vector3(camX, camY, camZ), 0.06);
+                camera.lookAt(focusX, 1.55, 0.2);
             }
 
             // Partikel Hujan Bandung saat cuaca hujan aktif
@@ -1410,7 +1579,7 @@
             }
 
             // Daun senja berjatuhan perlahan
-            if (particlesMesh) {
+            if (particlesMesh && gameMode !== 'ride') {
                 const pos = particlesMesh.geometry.attributes.position.array;
                 for (let i = 1; i < pos.length; i += 3) {
                     pos[i] -= 0.008;
@@ -1419,19 +1588,6 @@
                 particlesMesh.geometry.attributes.position.needsUpdate = true;
                 particlesMesh.rotation.y = elapsed * 0.05;
             }
-
-            // Update posisi kamera berdasarkan fokus pembicara & kontrol geser user
-            let focusX = 0;
-            if (currentSpeakerFocus === 'dilan') focusX = -0.55;
-            if (currentSpeakerFocus === 'milea') focusX = 0.55;
-
-            const radius = 5.4;
-            const camX = focusX + Math.sin(currentCameraAngle.theta) * radius;
-            const camZ = Math.cos(currentCameraAngle.theta) * radius;
-            const camY = 1.8 + Math.sin(currentCameraAngle.phi) * 2.5;
-
-            camera.position.lerp(new THREE.Vector3(camX, camY, camZ), 0.06);
-            camera.lookAt(focusX, 1.55, 0.2);
 
             renderer.render(scene, camera);
         }
