@@ -456,6 +456,9 @@
         this.ctx = null;
         this.bgmInterval = null;
         this.isBgmPlaying = false;
+        this.currentAudio = null;
+        this.voiceCache = new Map();
+        this.speakRequestId = 0;
       }
 
       init() {
@@ -468,90 +471,28 @@
         }
       }
 
+      stopVoice() {
+        this.speakRequestId++;
+        if (this.currentAudio) {
+          this.currentAudio.pause();
+          this.currentAudio.currentTime = 0;
+          this.currentAudio = null;
+        }
+        if ("speechSynthesis" in window) {
+          window.speechSynthesis.cancel();
+        }
+      }
+
       setEnabled(val) {
         this.enabled = val;
         if (!this.enabled) {
           this.stopBGM();
-          if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+          this.stopVoice();
         } else {
           this.startBGM();
         }
       }
-
-      playTone(freq, type = "sine", duration = 0.18, volume = 0.12, delay = 0) {
-        if (!this.enabled) return;
-        this.init();
-        const now = this.ctx.currentTime + delay;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.type = type;
-        osc.frequency.setValueAtTime(freq, now);
-
-        gain.gain.setValueAtTime(0.001, now);
-        gain.gain.exponentialRampToValueAtTime(volume, now + 0.02);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
-
-        osc.connect(gain);
-        gain.connect(this.ctx.destination);
-        osc.start(now);
-        osc.stop(now + duration + 0.02);
-      }
-
-      playClick() {
-        this.playTone(620, "sine", 0.12, 0.1);
-        this.playTone(880, "triangle", 0.14, 0.06, 0.04);
-      }
-
-      playChoice() {
-        this.playTone(523.25, "sine", 0.18, 0.1);
-        this.playTone(659.25, "sine", 0.22, 0.1, 0.06);
-        this.playTone(783.99, "triangle", 0.28, 0.08, 0.12);
-      }
-
-      playJump() {
-        if (!this.enabled) return;
-        this.init();
-        const now = this.ctx.currentTime;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(190, now);
-        osc.frequency.exponentialRampToValueAtTime(420, now + 0.16);
-        gain.gain.setValueAtTime(0.08, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
-        osc.connect(gain);
-        gain.connect(this.ctx.destination);
-        osc.start(now);
-        osc.stop(now + 0.19);
-      }
-
-      // Melodi Ambient Senja Lo-Fi lembut menggunakan Web Audio
-      startBGM() {
-        if (!this.enabled || this.isBgmPlaying) return;
-        this.init();
-        this.isBgmPlaying = true;
-        // Progresi akor hangat: Fmaj7 -> Em7 -> Dm7 -> Cmaj7
-        const chords = [
-          [349.23, 440.00, 523.25, 659.25],
-          [329.63, 392.00, 493.88, 587.33],
-          [293.66, 349.23, 440.00, 523.25],
-          [261.63, 329.63, 392.00, 493.88]
-        ];
-        let step = 0;
-
-        const playStep = () => {
-          if (!this.enabled || !this.isBgmPlaying) return;
-          const chord = chords[step % chords.length];
-          chord.forEach((freq, idx) => {
-            this.playTone(freq, "sine", 2.4, 0.028, idx * 0.18);
-          });
-          step++;
-        };
-
-        playStep();
-        this.bgmInterval = setInterval(playStep, 3200);
-      }
-
+// ... existing code ... -->
       stopBGM() {
         this.isBgmPlaying = false;
         if (this.bgmInterval) {
@@ -560,22 +501,156 @@
         }
       }
 
-      // Sulih suara dialog otomatis (Text-to-Speech Bahasa Indonesia + nada anime lembut)
-      speakDialogue(text, speaker, langStyle) {
-        if (!this.enabled) return;
-        // Efek blip suara karakter ringan
-        const basePitch = speaker === "Nara" ? 680 : 440;
-        this.playTone(basePitch, "triangle", 0.08, 0.06, 0);
-        this.playTone(basePitch * 1.15, "triangle", 0.08, 0.05, 0.07);
+      base64ToArrayBuffer(base64) {
+        const binaryString = atob(base64);
+        const len = binaryString.length;
+        const bytes = new Uint8Array(len);
+        for (let i = 0; i < len; i++) {
+          bytes[i] = binaryString.charCodeAt(i);
+        }
+        return bytes.buffer;
+      }
 
-        if ("speechSynthesis" in window) {
-          window.speechSynthesis.cancel();
-          const utter = new SpeechSynthesisUtterance(text);
-          utter.lang = "id-ID";
-          utter.rate = langStyle === "jaksel" ? 1.08 : langStyle === "jawa" ? 0.94 : 1.0;
-          utter.pitch = speaker === "Nara" ? 1.25 : 0.95;
-          utter.volume = 0.85;
-          window.speechSynthesis.speak(utter);
+      pcmToWav(pcm16, sampleRate = 24000) {
+        const numChannels = 1;
+        const byteRate = sampleRate * numChannels * 2;
+        const blockAlign = numChannels * 2;
+        const dataSize = pcm16.byteLength;
+        const buffer = new ArrayBuffer(44 + dataSize);
+        const view = new DataView(buffer);
+
+        const writeString = (offset, str) => {
+          for (let i = 0; i < str.length; i++) {
+            view.setUint8(offset + i, str.charCodeAt(i));
+          }
+        };
+
+        writeString(0, "RIFF");
+        view.setUint32(4, 36 + dataSize, true);
+        writeString(8, "WAVE");
+        writeString(12, "fmt ");
+        view.setUint32(16, 16, true);
+        view.setUint16(20, 1, true);
+        view.setUint16(22, numChannels, true);
+        view.setUint32(24, sampleRate, true);
+        view.setUint32(28, byteRate, true);
+        view.setUint16(32, blockAlign, true);
+        view.setUint16(34, 16, true);
+        writeString(36, "data");
+        view.setUint32(40, dataSize, true);
+
+        const pcmBytes = new Uint8Array(pcm16.buffer);
+        new Uint8Array(buffer, 44).set(pcmBytes);
+        return new Blob([buffer], { type: "audio/wav" });
+      }
+
+      async fetchGeminiIndonesianTTS(text, speaker, langStyle) {
+        const cacheKey = `${langStyle}|${speaker}|${text}`;
+        if (this.voiceCache.has(cacheKey)) {
+          return this.voiceCache.get(cacheKey);
+        }
+
+        const voiceName = speaker === "Nara" ? "Aoede" : "Charon";
+        let styleInstruction = "";
+        if (speaker === "Nara") {
+          if (langStyle === "jaksel") {
+            styleInstruction = "Ucapkan dalam Bahasa Indonesia logat anak muda Jakarta Selatan yang santai, ekspresif, hangat, dan natural tanpa aksen bule/Inggris:";
+          } else if (langStyle === "jawa") {
+            styleInstruction = "Ucapkan dalam Bahasa Indonesia dan Jawa halus (krama/ngoko alus) dengan intonasi medok Jawa Tengah/Yogyakarta yang ramah, lembut, dan sopan:";
+          } else {
+            styleInstruction = "Ucapkan dalam Bahasa Indonesia asli yang fasih, lembut, hangat, dan penuh perasaan seperti pengisi suara drama Indonesia:";
+          }
+        } else {
+          styleInstruction = "Ucapkan dengan intonasi narator Bahasa Indonesia asli yang jelas, tenang, dan berwibawa:";
+        }
+
+        const apiKey = "";
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${apiKey}`;
+        const payload = {
+          contents: [{
+            parts: [{ text: `${styleInstruction} "${text}"` }]
+          }],
+          generationConfig: {
+            responseModalities: ["AUDIO"],
+            speechConfig: {
+              voiceConfig: {
+                prebuiltVoiceConfig: { voiceName }
+              }
+            }
+          },
+          model: "gemini-2.5-flash-preview-tts"
+        };
+
+        for (let attempt = 0; attempt < 3; attempt++) {
+          try {
+            const response = await fetch(apiUrl, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(payload)
+            });
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            const result = await response.json();
+            const part = result?.candidates?.[0]?.content?.parts?.[0];
+            const audioData = part?.inlineData?.data;
+            const mimeType = part?.inlineData?.mimeType || "";
+
+            if (audioData && mimeType.startsWith("audio/")) {
+              const rateMatch = mimeType.match(/rate=(\d+)/);
+              const sampleRate = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
+              const pcmBuffer = this.base64ToArrayBuffer(audioData);
+              const pcm16 = new Int16Array(pcmBuffer);
+              const wavBlob = this.pcmToWav(pcm16, sampleRate);
+              const audioUrl = URL.createObjectURL(wavBlob);
+              this.voiceCache.set(cacheKey, audioUrl);
+              return audioUrl;
+            }
+          } catch (err) {
+            if (attempt < 2) {
+              await new Promise((r) => setTimeout(r, 1000 * Math.pow(2, attempt)));
+            }
+          }
+        }
+        return null;
+      }
+
+      speakBrowserFallback(text, speaker, langStyle) {
+        if (!("speechSynthesis" in window)) return;
+        window.speechSynthesis.cancel();
+        const voices = window.speechSynthesis.getVoices();
+        const idVoice = voices.find((v) => v.lang && v.lang.toLowerCase().includes("id"));
+        if (!idVoice) return; // Hindari suara aksen Inggris jika tidak ada voice id-ID
+
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.voice = idVoice;
+        utter.lang = "id-ID";
+        utter.rate = langStyle === "jaksel" ? 1.05 : langStyle === "jawa" ? 0.92 : 0.98;
+        utter.pitch = speaker === "Nara" ? 1.15 : 0.95;
+        utter.volume = 0.9;
+        window.speechSynthesis.speak(utter);
+      }
+
+      // Sulih suara dialog dengan intonasi Bahasa Indonesia alami (Gemini TTS + Fallback id-ID)
+      async speakDialogue(text, speaker, langStyle) {
+        if (!this.enabled) return;
+        this.stopVoice();
+        const reqId = this.speakRequestId;
+
+        const basePitch = speaker === "Nara" ? 680 : 440;
+        this.playTone(basePitch, "triangle", 0.08, 0.05, 0);
+        this.playTone(basePitch * 1.15, "triangle", 0.08, 0.04, 0.07);
+
+        const audioUrl = await this.fetchGeminiIndonesianTTS(text, speaker, langStyle);
+        if (!this.enabled || reqId !== this.speakRequestId) return;
+
+        if (audioUrl) {
+          const audio = new Audio(audioUrl);
+          audio.volume = 0.95;
+          this.currentAudio = audio;
+          audio.play().catch(() => {
+            this.speakBrowserFallback(text, speaker, langStyle);
+          });
+        } else {
+          this.speakBrowserFallback(text, speaker, langStyle);
         }
       }
     }
@@ -1259,7 +1334,7 @@
       close() {
         this.active = false;
         this.overlay.classList.add("hidden");
-        if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+        this.soundEngine.stopVoice();
       }
     }
 
