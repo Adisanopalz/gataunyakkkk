@@ -1,1819 +1,1806 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id" class="light">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>SANOPALZ — Stories Beyond Pages</title>
-  
-  <!-- Google Fonts: Cinzel for title, Plus Jakarta Sans for clean UI -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  
-  <!-- Three.js & GSAP -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
-
-  <style>
-    :root {
-      --bg-dark: #09080f;
-      --accent-purple: #8b5cf6;
-      --accent-glow: rgba(139, 92, 246, 0.45);
-      --glass-bg: rgba(15, 13, 26, 0.72);
-      --glass-border: rgba(167, 139, 250, 0.22);
-    }
-
-    * {
-      box-sizing: border-box;
-      user-select: none;
-      -webkit-user-select: none;
-    }
-
-    body, html {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background-color: var(--bg-dark);
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      color: #f8fafc;
-    }
-
-    .font-display {
-      font-family: 'Cinzel', serif;
-    }
-
-    /* Fullscreen 3D Canvas */
-    #game-canvas {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      display: block;
-      z-index: 1;
-    }
-
-    /* Glassmorphism Panels */
-    .glass-panel {
-      background: var(--glass-bg);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid var(--glass-border);
-      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.65);
-    }
-
-    .purple-btn {
-      background: linear-gradient(135deg, #7c3aed 0%, #5b21b6 100%);
-      border: 1px solid rgba(196, 181, 253, 0.35);
-      box-shadow: 0 4px 20px rgba(124, 58, 237, 0.4);
-      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-
-    .purple-btn:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 8px 28px rgba(139, 92, 246, 0.65);
-      border-color: rgba(221, 214, 254, 0.7);
-    }
-
-    .purple-btn:active {
-      transform: translateY(0px);
-    }
-
-    .nav-item {
-      position: relative;
-      transition: all 0.2s ease;
-    }
-
-    .nav-item::before {
-      content: '';
-      position: absolute;
-      left: 0;
-      top: 50%;
-      transform: translateY(-50%);
-      width: 3px;
-      height: 0%;
-      background: #a78bfa;
-      border-radius: 4px;
-      transition: height 0.2s ease;
-    }
-
-    .nav-item:hover::before {
-      height: 70%;
-    }
-
-    /* Custom Scrollbar for Story Library */
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: rgba(15, 13, 26, 0.4);
-    }
-    ::-webkit-scrollbar-thumb {
-      background: rgba(139, 92, 246, 0.4);
-      border-radius: 3px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: rgba(139, 92, 246, 0.7);
-    }
-
-    /* Mobile Virtual Joystick */
-    #joystick-zone {
-      position: fixed;
-      bottom: 28px;
-      left: 28px;
-      width: 120px;
-      height: 120px;
-      border-radius: 50%;
-      background: rgba(15, 13, 26, 0.45);
-      border: 2px solid rgba(167, 139, 250, 0.35);
-      backdrop-filter: blur(6px);
-      z-index: 30;
-      touch-action: none;
-    }
-
-    #joystick-knob {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      width: 48px;
-      height: 48px;
-      margin-top: -24px;
-      margin-left: -24px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 30% 30%, #c4b5fd, #7c3aed);
-      box-shadow: 0 0 16px rgba(139, 92, 246, 0.7);
-      pointer-events: none;
-    }
-
-    /* Subtle Vignette */
-    .vignette {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      background: radial-gradient(circle at center, transparent 55%, rgba(5, 4, 10, 0.75) 100%);
-      z-index: 2;
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Al-Qur'an Digital Indonesia</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Amiri (untuk teks Arab yang indah) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Three.js untuk Visual Karakter & Dunia 3D -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        arabic: ['Amiri', 'serif'],
+                    },
+                    colors: {
+                        emerald: {
+                            50: '#ecfdf5',
+                            100: '#d1fae5',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857',
+                            800: '#065f46',
+                            900: '#064e3b',
+                            950: '#022c22',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Kustomisasi scrollbar agar lebih elegan */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        .dark ::-webkit-scrollbar-thumb {
+            background: #334155;
+        }
+        .arabic-text {
+            line-height: 2.3;
+            word-spacing: 2px;
+        }
+        canvas {
+            display: block;
+            touch-action: none;
+        }
+    </style>
 </head>
-<body>
-
-  <!-- 3D Viewport -->
-  <canvas id="game-canvas"></canvas>
-  <div class="vignette"></div>
-
-  <!-- =========================================================
-       UI LAYER 1: MAIN MENU (CINEMATIC OPENING SCREEN)
-       ========================================================= -->
-  <div id="main-menu" class="fixed inset-0 z-20 flex flex-col justify-between p-6 sm:p-12 transition-opacity duration-500">
-    <!-- Top Bar -->
-    <div class="flex items-center justify-between">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-500 to-indigo-700 flex items-center justify-center shadow-lg shadow-violet-500/30 border border-violet-300/30">
-          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-          </svg>
-        </div>
-        <div>
-          <span class="text-xs uppercase tracking-[0.25em] text-violet-300/80 block font-semibold">Interactive 3D Novel Engine</span>
-          <span class="text-xs text-slate-400">v0.3.0 • Phase 1–3 Prototype</span>
-        </div>
-      </div>
-
-      <button id="btn-fullscreen-menu" class="glass-panel px-3.5 py-2 rounded-xl text-xs font-medium text-slate-200 hover:text-white hover:border-violet-400/50 transition flex items-center gap-2">
-        <svg class="w-4 h-4 text-violet-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
-        </svg>
-        <span class="hidden sm:inline">Fullscreen</span>
-      </button>
-    </div>
-
-    <!-- Center / Left Branding & Navigation -->
-    <div class="my-auto max-w-xl">
-      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-violet-950/60 border border-violet-500/30 text-violet-300 text-xs font-medium mb-4">
-        <span class="w-2 h-2 rounded-full bg-violet-400 animate-pulse"></span>
-        Connected Indonesian Literary Universe
-      </div>
-      
-      <h1 class="font-display text-5xl sm:text-7xl font-extrabold tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-white via-violet-100 to-violet-400 drop-shadow-[0_4px_24px_rgba(139,92,246,0.45)]">
-        SANOPALZ
-      </h1>
-      <p class="mt-2 text-lg sm:text-xl text-violet-200/90 font-light tracking-wide">
-        Stories Beyond Pages.
-      </p>
-
-      <!-- Primary Actions -->
-      <div class="mt-8 flex flex-wrap items-center gap-4">
-        <button id="btn-quick-play" class="purple-btn px-8 py-4 rounded-2xl font-semibold text-white tracking-wide flex items-center gap-3 text-base cursor-pointer">
-          <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-          Play Featured Story
-        </button>
-
-        <button id="btn-open-library" class="glass-panel px-7 py-4 rounded-2xl font-semibold text-violet-100 hover:bg-violet-900/30 hover:border-violet-400/50 transition flex items-center gap-2.5 text-base cursor-pointer">
-          <svg class="w-5 h-5 text-violet-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
-          </svg>
-          Story Library
-        </button>
-      </div>
-
-      <!-- Secondary Menu Links -->
-      <nav class="mt-8 flex flex-wrap gap-x-6 gap-y-3 text-sm font-medium text-slate-300">
-        <button data-modal="modal-universe" class="nav-item pl-3 py-1 hover:text-violet-300 cursor-pointer">Universe</button>
-        <button data-modal="modal-characters" class="nav-item pl-3 py-1 hover:text-violet-300 cursor-pointer">Characters</button>
-        <button data-modal="modal-settings" class="nav-item pl-3 py-1 hover:text-violet-300 cursor-pointer">Settings</button>
-        <button data-modal="modal-credits" class="nav-item pl-3 py-1 hover:text-violet-300 cursor-pointer">Credits</button>
-      </nav>
-    </div>
-
-    <!-- Footer -->
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-400 border-t border-white/10 pt-4">
-      <div>Made with love by <span class="text-violet-300 font-semibold">Sanopalz</span>.</div>
-      <div>All adaptations require formal written permission from original rights holders.</div>
-    </div>
-  </div>
-
-  <!-- =========================================================
-       UI LAYER 2: STORY HUB / LIBRARY MODAL
-       ========================================================= -->
-  <div id="story-library" class="fixed inset-0 z-30 hidden bg-black/75 backdrop-blur-md p-4 sm:p-8 overflow-y-auto">
-    <div class="max-w-6xl mx-auto">
-      <div class="flex items-center justify-between mb-6">
-        <div>
-          <span class="text-xs uppercase tracking-widest text-violet-400 font-semibold">SANOPALZ Catalog</span>
-          <h2 class="font-display text-2xl sm:text-4xl font-bold text-white mt-1">Story Library</h2>
-        </div>
-        <button id="btn-close-library" class="glass-panel px-4 py-2.5 rounded-xl text-sm font-medium text-slate-200 hover:text-white hover:border-violet-400/50 transition cursor-pointer">
-          ← Back to Menu
-        </button>
-      </div>
-
-      <!-- Story Cards Grid -->
-      <div id="story-cards-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        <!-- Populated dynamically from Story Metadata JSON -->
-      </div>
-    </div>
-  </div>
-
-  <!-- =========================================================
-       UI LAYER 3: SECONDARY MODALS (UNIVERSE, CHARACTERS, SETTINGS, CREDITS)
-       ========================================================= -->
-  <div id="info-modal-backdrop" class="fixed inset-0 z-30 hidden bg-black/75 backdrop-blur-md flex items-center justify-center p-4">
-    <div id="info-modal-card" class="glass-panel max-w-xl w-full rounded-3xl p-6 sm:p-8 relative">
-      <button id="btn-close-info-modal" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-slate-300 hover:text-white cursor-pointer">
-        ✕
-      </button>
-
-      <!-- Universe Content -->
-      <div id="modal-universe" class="modal-section hidden">
-        <span class="text-xs uppercase tracking-widest text-violet-400 font-semibold">Connected Lore</span>
-        <h3 class="font-display text-2xl font-bold text-white mt-1 mb-3">The Arunika Universe</h3>
-        <p class="text-sm text-slate-300 leading-relaxed mb-4">
-          Every story on SANOPALZ unfolds across interconnected districts of a stylized Indonesian literary universe. Choices made in one district echo across timelines, cafes, and campuses.
-        </p>
-        <div class="p-3.5 rounded-2xl bg-violet-950/50 border border-violet-500/25 text-xs text-violet-200">
-          <strong>Licensing & IP Integrity:</strong> All Wattpad and literary adaptations require explicit written permission from original authors and rights holders.
-        </div>
-      </div>
-
-      <!-- Characters Content -->
-      <div id="modal-characters" class="modal-section hidden">
-        <span class="text-xs uppercase tracking-widest text-violet-400 font-semibold">Featured Cast</span>
-        <h3 class="font-display text-2xl font-bold text-white mt-1 mb-4">Characters</h3>
-        <div class="space-y-3">
-          <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10 flex items-center gap-4">
-            <div class="w-12 h-12 rounded-xl bg-violet-600/40 border border-violet-400/40 flex items-center justify-center font-bold text-violet-200">AR</div>
-            <div>
-              <h4 class="font-bold text-white text-sm">Arka Pratama</h4>
-              <p class="text-xs text-slate-300 mt-0.5">Transfer student at SMA Arunika who observes the world through sketches and quiet curiosity.</p>
-            </div>
-          </div>
-          <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10 flex items-center gap-4">
-            <div class="w-12 h-12 rounded-xl bg-rose-600/40 border border-rose-400/40 flex items-center justify-center font-bold text-rose-200">NA</div>
-            <div>
-              <h4 class="font-bold text-white text-sm">Nara Kirana</h4>
-              <p class="text-xs text-slate-300 mt-0.5">Student council archivist who spends every golden hour by the courtyard fountain.</p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Settings Content -->
-      <div id="modal-settings" class="modal-section hidden">
-        <span class="text-xs uppercase tracking-widest text-violet-400 font-semibold">Pengaturan Sistem</span>
-        <h3 class="font-display text-2xl font-bold text-white mt-1 mb-4">Bahasa, Audio & Grafis</h3>
-        <div class="space-y-4 text-sm">
-          <div>
-            <label class="block text-slate-300 mb-1.5 font-medium">Gaya Bahasa (Language Style)</label>
-            <select id="select-language" class="w-full bg-slate-900/90 border border-violet-500/30 rounded-xl px-3.5 py-2.5 text-white focus:outline-none">
-              <option value="formal" selected>Bahasa Indonesia (Formal / Sastra)</option>
-              <option value="jaksel">Bahasa Indonesia (Jaksel / Kasual)</option>
-              <option value="jawa">Bahasa Indonesia (Logat Jawa)</option>
-            </select>
-          </div>
-          <div class="flex items-center justify-between bg-slate-900/60 border border-violet-500/20 rounded-xl px-3.5 py-2.5">
-            <span class="text-slate-300 font-medium">Suara & Musik Latar (Audio)</span>
-            <button id="btn-toggle-audio" class="px-3 py-1 rounded-lg bg-violet-600 text-xs font-bold text-white cursor-pointer">
-              🔊 Aktif
-            </button>
-          </div>
-          <div>
-            <label class="block text-slate-300 mb-1.5 font-medium">Kualitas Grafis</label>
-            <select id="select-quality" class="w-full bg-slate-900/90 border border-violet-500/30 rounded-xl px-3.5 py-2.5 text-white focus:outline-none">
-              <option value="high">Tinggi (Bayangan + DPR Tinggi)</option>
-              <option value="medium" selected>Seimbang (Direkomendasikan)</option>
-              <option value="low">Performa (Hemat Baterai / Mobile)</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-slate-300 mb-1.5 font-medium">Sensitivitas Kamera</label>
-            <input id="range-sensitivity" type="range" min="0.5" max="2.5" step="0.1" value="1.2" class="w-full accent-violet-500">
-          </div>
-        </div>
-      </div>
-
-      <!-- Credits Content -->
-      <div id="modal-credits" class="modal-section hidden">
-        <span class="text-xs uppercase tracking-widest text-violet-400 font-semibold">About the Platform</span>
-        <h3 class="font-display text-2xl font-bold text-white mt-1 mb-3">Credits</h3>
-        <p class="text-sm text-slate-300 leading-relaxed mb-3">
-          <strong>SANOPALZ</strong> — <em>Stories Beyond Pages.</em><br>
-          Browser-based 3D Interactive Visual Novel Platform built with Three.js, GSAP, and Web Audio.
-        </p>
-        <p class="text-xs text-violet-300 font-medium">
-          Made with love by Sanopalz.
-        </p>
-      </div>
-    </div>
-  </div>
-
-  <!-- =========================================================
-       UI LAYER 4: IN-GAME HUD (THIRD-PERSON EXPLORATION)
-       ========================================================= -->
-  <div id="game-hud" class="fixed inset-0 z-20 pointer-events-none hidden">
-    <!-- Top Left: Location & Story Indicator -->
-    <div class="fixed top-4 left-4 sm:top-6 sm:left-6 pointer-events-auto flex items-center gap-2 sm:gap-3">
-      <button id="btn-pause-menu" class="glass-panel px-3.5 py-2 rounded-xl text-xs font-semibold text-white hover:border-violet-400/60 transition cursor-pointer">
-        ☰ Menu
-      </button>
-      <div class="glass-panel px-3.5 py-2 rounded-xl">
-        <div class="text-[10px] uppercase tracking-widest text-violet-400 font-bold">Bab 01 • Senja di Arunika</div>
-        <div id="hud-zone-name" class="text-xs sm:text-sm font-semibold text-white">SMA Arunika — Halaman Utama</div>
-      </div>
-    </div>
-
-    <!-- Top Right: Language Quick Switcher, Audio & Affinity -->
-    <div class="fixed top-4 right-4 sm:top-6 sm:right-6 flex flex-col items-end gap-2">
-      <div class="flex items-center gap-2 pointer-events-auto">
-        <select id="hud-language-select" title="Ganti Gaya Bahasa" class="glass-panel px-2.5 py-2 rounded-xl text-xs font-semibold text-violet-200 bg-slate-950/80 border border-violet-500/30 focus:outline-none cursor-pointer">
-          <option value="formal">🇮🇩 Formal</option>
-          <option value="jaksel">🧋 Jaksel</option>
-          <option value="jawa">☕ Jawa</option>
-        </select>
-        <button id="hud-audio-btn" title="Suara" class="glass-panel px-3 py-2 rounded-xl text-xs font-bold text-white hover:border-violet-400/60 cursor-pointer">
-          🔊
-        </button>
-        <div class="glass-panel px-3.5 py-2 rounded-xl flex items-center gap-2 text-xs">
-          <span class="text-rose-400">♥</span>
-          <span class="text-slate-300 hidden sm:inline">Kedekatan:</span>
-          <span id="hud-affinity" class="font-bold text-white">10</span>
-        </div>
-      </div>
-      <div class="hidden md:block glass-panel px-3 py-1.5 rounded-lg text-[11px] text-slate-300">
-        <span class="text-violet-300 font-semibold">WASD</span> Jalan • <span class="text-violet-300 font-semibold">SPASI</span> Lompat • <span class="text-violet-300 font-semibold">Geser Mouse</span> Kamera • <span class="text-violet-300 font-semibold">E</span> Bicara
-      </div>
-    </div>
-
-    <!-- Center Proximity Interaction Prompt -->
-    <div id="interaction-prompt" class="fixed bottom-32 sm:bottom-28 left-1/2 -translate-x-1/2 pointer-events-auto hidden">
-      <button id="btn-interact" class="purple-btn px-5 py-2.5 rounded-full text-sm font-semibold text-white flex items-center gap-2.5 shadow-xl cursor-pointer">
-        <span class="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center text-xs font-bold">E</span>
-        <span id="interaction-label">Bicara dengan Nara</span>
-      </button>
-    </div>
-
-    <!-- Mobile Touch Controls -->
-    <div id="joystick-zone" class="pointer-events-auto md:hidden">
-      <div id="joystick-knob"></div>
-    </div>
-
-    <div class="fixed bottom-7 right-7 flex flex-col gap-3 pointer-events-auto md:hidden">
-      <button id="btn-mobile-jump" class="w-14 h-14 rounded-full glass-panel border-violet-400/40 flex items-center justify-center text-xs font-bold text-white active:scale-95">
-        JUMP
-      </button>
-      <button id="btn-mobile-interact" class="w-14 h-14 rounded-full purple-btn flex items-center justify-center text-xs font-bold text-white active:scale-95">
-        TALK
-      </button>
-    </div>
-  </div>
-
-  <!-- =========================================================
-       UI LAYER 5: VISUAL NOVEL DIALOGUE OVERLAY
-       ========================================================= -->
-  <div id="dialogue-overlay" class="fixed inset-0 z-30 hidden flex flex-col justify-end p-4 sm:p-8 bg-gradient-to-t from-black/80 via-transparent to-transparent">
-    <div class="max-w-3xl w-full mx-auto">
-      <!-- Branching Choices Container -->
-      <div id="dialogue-choices" class="flex flex-col gap-2.5 mb-4"></div>
-
-      <!-- Dialogue Box -->
-      <div class="glass-panel rounded-3xl p-5 sm:p-7 border border-violet-400/35 relative">
-        <div class="flex items-center justify-between mb-2">
-          <span id="dialogue-speaker" class="px-3.5 py-1 rounded-full bg-violet-600/40 border border-violet-400/40 text-violet-200 text-xs font-bold tracking-wide">
-            Nara
-          </span>
-          <span id="dialogue-progress" class="text-xs text-slate-400">1 / 4</span>
-        </div>
-        <p id="dialogue-text" class="text-sm sm:text-base text-slate-100 leading-relaxed min-h-[3.5rem]">
-          ...
-        </p>
-        <div class="mt-4 flex justify-end">
-          <button id="btn-dialogue-next" class="purple-btn px-5 py-2 rounded-xl text-xs font-semibold text-white cursor-pointer">
-            Continue ▸
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- =========================================================
-       MODULAR APPLICATION SCRIPT (ES MODULE ARCHITECTURE)
-       ========================================================= -->
-  <script type="module">
-    /**
-     * =========================================================================
-     * 0. PROCEDURAL AUDIO & VOICE SYNTHESIZER ENGINE (Web Audio API + Speech)
-     * Menghasilkan musik latar senja, efek klik/pilihan, & suara karakter
-     * =========================================================================
-     */
-    class SoundEngine {
-      constructor() {
-        this.enabled = true;
-        this.ctx = null;
-        this.bgmInterval = null;
-        this.isBgmPlaying = false;
-        this.currentAudio = null;
-        this.voiceCache = new Map();
-        this.speakRequestId = 0;
-      }
-
-      init() {
-        if (!this.ctx) {
-          const AudioContext = window.AudioContext || window.webkitAudioContext;
-          this.ctx = new AudioContext();
-        }
-        if (this.ctx.state === "suspended") {
-          this.ctx.resume();
-        }
-      }
-
-      stopVoice() {
-        this.speakRequestId++;
-        if (this.currentAudio) {
-          this.currentAudio.pause();
-          this.currentAudio.currentTime = 0;
-          this.currentAudio = null;
-        }
-        if ("speechSynthesis" in window) {
-          window.speechSynthesis.cancel();
-        }
-      }
-
-      setEnabled(val) {
-        this.enabled = val;
-        if (!this.enabled) {
-          this.stopBGM();
-          this.stopVoice();
-        } else {
-          this.startBGM();
-        }
-      }
-
-      playTone(freq, type = "sine", duration = 0.12, gainVal = 0.08, delay = 0) {
-        if (!this.enabled) return;
-        this.init();
-        const now = this.ctx.currentTime + delay;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.type = type;
-        osc.frequency.setValueAtTime(freq, now);
-        gain.gain.setValueAtTime(gainVal, now);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
-        osc.connect(gain);
-        gain.connect(this.ctx.destination);
-        osc.start(now);
-        osc.stop(now + duration);
-      }
-
-      playClick() {
-        this.playTone(580, "sine", 0.07, 0.06, 0);
-      }
-
-      playChoice() {
-        this.playTone(523.25, "triangle", 0.14, 0.08, 0);
-        this.playTone(659.25, "triangle", 0.16, 0.08, 0.07);
-        this.playTone(783.99, "triangle", 0.22, 0.07, 0.14);
-      }
-
-      playJump() {
-        if (!this.enabled) return;
-        this.init();
-        const now = this.ctx.currentTime;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(190, now);
-        osc.frequency.exponentialRampToValueAtTime(420, now + 0.16);
-        gain.gain.setValueAtTime(0.07, now);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
-        osc.connect(gain);
-        gain.connect(this.ctx.destination);
-        osc.start(now);
-        osc.stop(now + 0.18);
-      }
-
-      startBGM() {
-        if (!this.enabled || this.isBgmPlaying) return;
-        this.init();
-        this.isBgmPlaying = true;
-        const chords = [
-          [261.63, 329.63, 392.00, 493.88],
-          [220.00, 261.63, 329.63, 392.00],
-          [174.61, 220.00, 261.63, 349.23],
-          [196.00, 246.94, 293.66, 392.00]
-        ];
-        let step = 0;
-        const playChord = () => {
-          if (!this.enabled || !this.isBgmPlaying) return;
-          const chord = chords[step % chords.length];
-          chord.forEach((freq, idx) => {
-            this.playTone(freq, "sine", 2.8, 0.022, idx * 0.06);
-          });
-          step++;
-        };
-        playChord();
-        this.bgmInterval = setInterval(playChord, 3200);
-      }
-
-      stopBGM() {
-        this.isBgmPlaying = false;
-        if (this.bgmInterval) {
-          clearInterval(this.bgmInterval);
-          this.bgmInterval = null;
-        }
-      }
-
-      base64ToArrayBuffer(base64) {
-        const binaryString = atob(base64);
-        const len = binaryString.length;
-        const bytes = new Uint8Array(len);
-        for (let i = 0; i < len; i++) {
-          bytes[i] = binaryString.charCodeAt(i);
-        }
-        return bytes.buffer;
-      }
-
-      pcmToWav(pcm16, sampleRate = 24000) {
-        const numChannels = 1;
-        const byteRate = sampleRate * numChannels * 2;
-        const blockAlign = numChannels * 2;
-        const dataSize = pcm16.byteLength;
-        const buffer = new ArrayBuffer(44 + dataSize);
-        const view = new DataView(buffer);
-
-        const writeString = (offset, str) => {
-          for (let i = 0; i < str.length; i++) {
-            view.setUint8(offset + i, str.charCodeAt(i));
-          }
-        };
-
-        writeString(0, "RIFF");
-        view.setUint32(4, 36 + dataSize, true);
-        writeString(8, "WAVE");
-        writeString(12, "fmt ");
-        view.setUint32(16, 16, true);
-        view.setUint16(20, 1, true);
-        view.setUint16(22, numChannels, true);
-        view.setUint32(24, sampleRate, true);
-        view.setUint32(28, byteRate, true);
-        view.setUint16(32, blockAlign, true);
-        view.setUint16(34, 16, true);
-        writeString(36, "data");
-        view.setUint32(40, dataSize, true);
-
-        const pcmBytes = new Uint8Array(pcm16.buffer);
-        new Uint8Array(buffer, 44).set(pcmBytes);
-        return new Blob([buffer], { type: "audio/wav" });
-      }
-
-      async fetchGeminiIndonesianTTS(text, speaker, langStyle) {
-        const cacheKey = `${langStyle}|${speaker}|${text}`;
-        if (this.voiceCache.has(cacheKey)) {
-          return this.voiceCache.get(cacheKey);
-        }
-
-        const voiceName = speaker === "Nara" ? "Aoede" : "Charon";
-        let styleInstruction = "";
-        if (speaker === "Nara") {
-          if (langStyle === "jaksel") {
-            styleInstruction = "Ucapkan dalam Bahasa Indonesia logat anak muda Jakarta Selatan yang santai, ekspresif, hangat, dan natural tanpa aksen bule/Inggris:";
-          } else if (langStyle === "jawa") {
-            styleInstruction = "Ucapkan dalam Bahasa Indonesia dan Jawa halus (krama/ngoko alus) dengan intonasi medok Jawa Tengah/Yogyakarta yang ramah, lembut, dan sopan:";
-          } else {
-            styleInstruction = "Ucapkan dalam Bahasa Indonesia asli yang fasih, lembut, hangat, dan penuh perasaan seperti pengisi suara drama Indonesia:";
-          }
-        } else {
-          styleInstruction = "Ucapkan dengan intonasi narator Bahasa Indonesia asli yang jelas, tenang, dan berwibawa:";
-        }
-
-        const apiKey = "";
-        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${apiKey}`;
-        const payload = {
-          contents: [{
-            parts: [{ text: `${styleInstruction} "${text}"` }]
-          }],
-          generationConfig: {
-            responseModalities: ["AUDIO"],
-            speechConfig: {
-              voiceConfig: {
-                prebuiltVoiceConfig: { voiceName }
-              }
-            }
-          },
-          model: "gemini-2.5-flash-preview-tts"
-        };
-
-        for (let attempt = 0; attempt < 3; attempt++) {
-          try {
-            const response = await fetch(apiUrl, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify(payload)
-            });
-            if (!response.ok) throw new Error(`HTTP ${response.status}`);
-            const result = await response.json();
-            const part = result?.candidates?.[0]?.content?.parts?.[0];
-            const audioData = part?.inlineData?.data;
-            const mimeType = part?.inlineData?.mimeType || "";
-
-            if (audioData && mimeType.startsWith("audio/")) {
-              const rateMatch = mimeType.match(/rate=(\d+)/);
-              const sampleRate = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
-              const pcmBuffer = this.base64ToArrayBuffer(audioData);
-              const pcm16 = new Int16Array(pcmBuffer);
-              const wavBlob = this.pcmToWav(pcm16, sampleRate);
-              const audioUrl = URL.createObjectURL(wavBlob);
-              this.voiceCache.set(cacheKey, audioUrl);
-              return audioUrl;
-            }
-          } catch (err) {
-            if (attempt < 2) {
-              await new Promise((r) => setTimeout(r, 1000 * Math.pow(2, attempt)));
-            }
-          }
-        }
-        return null;
-      }
-
-      speakBrowserFallback(text, speaker, langStyle) {
-        if (!("speechSynthesis" in window)) return;
-        window.speechSynthesis.cancel();
-        const voices = window.speechSynthesis.getVoices();
-        const idVoice = voices.find((v) => v.lang && v.lang.toLowerCase().includes("id"));
-        if (!idVoice) return; // Hindari suara aksen Inggris jika tidak ada voice id-ID
-
-        const utter = new SpeechSynthesisUtterance(text);
-        utter.voice = idVoice;
-        utter.lang = "id-ID";
-        utter.rate = langStyle === "jaksel" ? 1.05 : langStyle === "jawa" ? 0.92 : 0.98;
-        utter.pitch = speaker === "Nara" ? 1.15 : 0.95;
-        utter.volume = 0.9;
-        window.speechSynthesis.speak(utter);
-      }
-
-      // Sulih suara dialog dengan intonasi Bahasa Indonesia alami (Gemini TTS + Fallback id-ID)
-      async speakDialogue(text, speaker, langStyle) {
-        if (!this.enabled) return;
-        this.stopVoice();
-        const reqId = this.speakRequestId;
-
-        const basePitch = speaker === "Nara" ? 680 : 440;
-        this.playTone(basePitch, "triangle", 0.08, 0.05, 0);
-        this.playTone(basePitch * 1.15, "triangle", 0.08, 0.04, 0.07);
-
-        const audioUrl = await this.fetchGeminiIndonesianTTS(text, speaker, langStyle);
-        if (!this.enabled || reqId !== this.speakRequestId) return;
-
-        if (audioUrl) {
-          const audio = new Audio(audioUrl);
-          audio.volume = 0.95;
-          this.currentAudio = audio;
-          audio.play().catch(() => {
-            this.speakBrowserFallback(text, speaker, langStyle);
-          });
-        } else {
-          this.speakBrowserFallback(text, speaker, langStyle);
-        }
-      }
-    }
-
-    /**
-     * =========================================================================
-     * 1. STORY DATA DEFINITIONS (Multi-Dialect Indonesian: Formal, Jaksel, Jawa)
-     * =========================================================================
-     */
-    const STORY_CATALOG = [
-      {
-        id: "senja-di-arunika",
-        title: "SENJA DI ARUNIKA",
-        author: "Alya Prameswari (IP Orisinal)",
-        genre: "Romansa / Drama Kehidupan",
-        synopsis: "Di bawah langit jingga SMA Arunika, murid pindahan bernama Arka berpapasan dengan Nara—pengurus arsip sekolah yang menyimpan sepucuk surat tak terkirim dari musim panas lalu.",
-        chapters: 1,
-        status: "Demo Dapat Dimainkan",
-        rating: "13+",
-        accentColor: "#8b5cf6",
-        featured: true
-      },
-      {
-        id: "jejak-kopi-mentari",
-        title: "JEJAK KOPI & MENTARI",
-        author: "Raka Mahendra (IP Orisinal)",
-        genre: "Remaja / Misteri",
-        synopsis: "Setiap Selasa hujan di Kedai Sudut Kota, seorang barista misterius meninggalkan teka-teki tertulis di selongsong gelas kopi.",
-        chapters: 5,
-        status: "Dalam Produksi",
-        rating: "13+",
-        accentColor: "#ec4899",
-        featured: false
-      },
-      {
-        id: "langit-di-atas-stasiun",
-        title: "LANGIT DI ATAS STASIUN",
-        author: "Nadia Kusuma (IP Orisinal)",
-        genre: "Drama / Pendewasaan",
-        synopsis: "Dua sahabat masa kecil bertemu kembali di peron kereta komuter setelah tujuh tahun berpisah tanpa kabar.",
-        chapters: 8,
-        status: "Segera Hadir",
-        rating: "15+",
-        accentColor: "#06b6d4",
-        featured: false
-      }
-    ];
-
-    const UI_STRINGS = {
-      formal: {
-        interactPrompt: "Bicara dengan Nara",
-        continueBtn: "Lanjutkan ▸",
-        finishBtn: "Selesai ✓",
-        zones: {
-          "SMA Arunika — Courtyard": "SMA Arunika — Halaman Utama",
-          "School Corridor & Classroom Wing": "Koridor & Ruang Kelas Arunika",
-          "Sudut Arunika Cafe": "Kafe Sudut Arunika",
-          "Arunika City Street": "Jalan Utama Kota Arunika",
-          "Arunika District": "Kawasan Arunika"
-        }
-      },
-      jaksel: {
-        interactPrompt: "Ngobrol sama Nara",
-        continueBtn: "Lanjut ▸",
-        finishBtn: "Kelarin Scene ✓",
-        zones: {
-          "SMA Arunika — Courtyard": "SMA Arunika — Courtyard Area",
-          "School Corridor & Classroom Wing": "Koridor & Kelas (Vibes Sore)",
-          "Sudut Arunika Cafe": "Sudut Arunika Coffee Spot",
-          "Arunika City Street": "Arunika Main Street",
-          "Arunika District": "Arunika District"
-        }
-      },
-      jawa: {
-        interactPrompt: "Ngendikan kalih Nara",
-        continueBtn: "Lajengaken ▸",
-        finishBtn: "Rampung ✓",
-        zones: {
-          "SMA Arunika — Courtyard": "SMA Arunika — Pelataran Sekolah",
-          "School Corridor & Classroom Wing": "Selasar & Ruang Kelas",
-          "Sudut Arunika Cafe": "Warung Kopi Pojok Arunika",
-          "Arunika City Street": "Margi Ageng Kutha Arunika",
-          "Arunika District": "Tlatah Arunika"
-        }
-      }
-    };
-
-    const CHAPTER_01_DATA = {
-      storyId: "senja-di-arunika",
-      chapter: 1,
-      initialAffinity: 10,
-      nodes: {
-        start: {
-          speaker: "Nara",
-          text: {
-            formal: "Kamu Arka, bukan? Murid pindahan baru dari Bandung. Tadi aku melihatmu menggambar sketsa menara jam sekolah.",
-            jaksel: "Eh, lo Arka kan? Anak pindahan dari Bandung itu? Tadi gue sempet liat lo lagi nge-sketch clocktower sekolah, aesthetic banget sih.",
-            jawa: "Sampeyan Arka nggih? Murid enggal pindahan saking Bandung. Wau kula ningali sampeyan lagi nggambar menara jam sekolah."
-          },
-          next: "nara_2"
-        },
-        nara_2: {
-          speaker: "Nara",
-          text: {
-            formal: "Kebanyakan siswa langsung bergegas menuju kafe atau stasiun begitu bel pulang berbunyi. Apa yang membuatmu tetap tinggal di halaman ini?",
-            jaksel: "Biasanya anak-anak tuh begitu bel bunyi langsung cabut ke cafe atau stasiun. Kok lo malah masih stay di courtyard sore-sore gini?",
-            jawa: "Biasane lare-lare nek bel sampun muni langsung enggal-enggal dateng kafe utawi stasiun. Wonten napa sampeyan taksih teng pelataran ngriki?"
-          },
-          choices: [
-            {
-              label: {
-                formal: "“Cahaya senja di tempat ini terasa begitu indah, seperti sebuah lukisan.”",
-                jaksel: "“Jujurly, golden hour di sini tuh vibes-nya kayak lukisan banget sih.”",
-                jawa: "“Cahya surup teng ngriki endah sanget, kados lukisan ingkang urip.”"
-              },
-              affinityDelta: 5,
-              next: "choice_art"
-            },
-            {
-              label: {
-                formal: "“Sejujurnya, aku sedikit tersesat saat mencari jalan keluar menuju jalan utama.”",
-                jaksel: "“Honestly, gue agak nyasar sih nyari jalan keluar ke main street.”",
-                jawa: "“Sejatosipun, kula radi kesasar madosi dalan medal dateng margi ageng.”"
-              },
-              affinityDelta: 3,
-              next: "choice_lost"
-            },
-            {
-              label: {
-                formal: "“Aku lebih menyukai suasana yang tenang dibandingkan lorong yang ramai.”",
-                jaksel: "“Gue lebih prefer tempat yang chill dan quiet aja daripada koridor yang crowded.”",
-                jawa: "“Kula langkung remen panggenan ingkang ayem lan sepi tinimbang selasar ingkang rame.”"
-              },
-              affinityDelta: 2,
-              next: "choice_quiet"
-            }
-          ]
-        },
-        choice_art: {
-          speaker: "Nara",
-          text: {
-            formal: "Seperti lukisan... Aku menyukai perumpamaan itu. Arunika memang memancarkan cahaya yang berbeda menjelang petang. Maukah kamu berjalan bersama menuju kafe di sudut jalan?",
-            jaksel: "Like a painting... suka banget sama pov lo. Arunika emang punya sunset vibes yang beda. Mau jalan bareng ke coffee shop di sudut jalan nggak?",
-            jawa: "Kados lukisan... Kula remen kalih ukara niku. Arunika pancen gadhah cahya ingkang benten yen sampun surup. Kersa mlampah sesarengan dateng kafe pojok?"
-          },
-          next: "ending_warm"
-        },
-        choice_lost: {
-          speaker: "Nara",
-          text: {
-            formal: "Haha, lorong kampus ini memang membingungkan pada minggu pertamamu! Mari, kutunjukkan jalan pintas menuju arah kafe.",
-            jaksel: "Haha, koridor kampus ini emang agak confusing sih buat first timer! Yuk, gue tunjukin shortcut ke arah cafe.",
-            jawa: "Haha, selasar sekolah niki pancen damel bingung kangge minggu sepisan! Mangga, kula tedahi dalan pintas dateng kafe."
-          },
-          next: "ending_warm"
-        },
-        choice_quiet: {
-          speaker: "Nara",
-          text: {
-            formal: "Aku mengerti. Terkadang keheningan berbicara lebih banyak daripada ruang kelas yang bising. Aku akan berada di dekat air mancur jika kamu butuh teman berbincang.",
-            jaksel: "I feel you. Kadang silence tuh lebih meaningful daripada kelas yang noisy. Gue bakal ada di deket fountain kalau lo butuh temen ngobrol.",
-            jawa: "Kula mangertos. Kadhangkala sepi niku langkung kathah maknane tinimbang kelas ingkang rame. Kula teng caket air mancur menawi sampeyan betah kanca."
-          },
-          next: "ending_calm"
-        },
-        ending_warm: {
-          speaker: "Sistem",
-          text: {
-            formal: "Hasil Bab 1: [Senja Bersama] — Nara mengajakmu menjelajahi kawasan Kafe Arunika. Silakan lanjutkan menjelajahi dunia 3D!",
-            jaksel: "Chapter 1 Outcome: [Shared Twilight] — Nara ngajak lo explore area Cafe Arunika. Silakan lanjut jalan-jalan di dunia 3D!",
-            jawa: "Asil Bab 1: [Surup Sesarengan] — Nara ngajak sampeyan mlampah dateng Kafe Arunika. Mangga dipun lajengaken njelajah jagad 3D!"
-          },
-          end: true
-        },
-        ending_calm: {
-          speaker: "Sistem",
-          text: {
-            formal: "Hasil Bab 1: [Pengertian dalam Diam] — Ikatan halus terjalin di halaman sekolah. Silakan lanjutkan menjelajahi dunia 3D!",
-            jaksel: "Chapter 1 Outcome: [Quiet Understanding] — Ada koneksi tipis-tipis yang kebangun di courtyard. Silakan lanjut explore dunia 3D!",
-            jawa: "Asil Bab 1: [Pangertosan Wonten Ing Sepi] — Sesambetan alus kawangun teng pelataran. Mangga dipun lajengaken njelajah jagad 3D!"
-          },
-          end: true
-        }
-      }
-    };
-
-    /**
-     * =========================================================================
-     * 2. SAVE & SETTINGS MANAGER (LocalStorage)
-     * =========================================================================
-     */
-    class SaveSystem {
-      constructor() {
-        this.storageKey = "sanopalz_save_v2";
-        this.state = this.load();
-      }
-
-      load() {
-        try {
-          const raw = localStorage.getItem(this.storageKey);
-          if (raw) return JSON.parse(raw);
-        } catch (e) {
-          console.warn("Save load fallback:", e);
-        }
-        return {
-          affinity: CHAPTER_01_DATA.initialAffinity,
-          completedChapters: [],
-          quality: "medium",
-          sensitivity: 1.2,
-          language: "formal",
-          audioEnabled: true
-        };
-      }
-
-      save() {
-        try {
-          localStorage.setItem(this.storageKey, JSON.stringify(this.state));
-        } catch (e) {
-          console.warn("Save write error:", e);
-        }
-      }
-    }
-
-    /**
-     * =========================================================================
-     * 3. 3D WORLD & ENVIRONMENT BUILDER
-     * =========================================================================
-     */
-    class ArunikaWorld {
-      constructor(scene) {
-        this.scene = scene;
-        this.colliders = [];
-        this.zones = [
-          { key: "SMA Arunika — Courtyard", minX: -18, maxX: 18, minZ: -18, maxZ: 18 },
-          { key: "School Corridor & Classroom Wing", minX: -24, maxX: 24, minZ: -36, maxZ: -18 },
-          { key: "Sudut Arunika Cafe", minX: 18, maxX: 38, minZ: -10, maxZ: 14 },
-          { key: "Arunika City Street", minX: -35, maxX: 35, minZ: 18, maxZ: 36 }
-        ];
-        this.buildAtmosphere();
-        this.buildTerrain();
-        this.buildSchoolBuilding();
-        this.buildCourtyardProps();
-        this.buildCafeArea();
-        this.buildCityStreet();
-      }
-
-      buildAtmosphere() {
-        const skyColor = new THREE.Color(0x1b1530);
-        this.scene.background = skyColor;
-        this.scene.fog = new THREE.FogExp2(0x1e1836, 0.014);
-
-        const hemiLight = new THREE.HemisphereLight(0xc4b5fd, 0xf59e0b, 0.75);
-        hemiLight.position.set(0, 40, 0);
-        this.scene.add(hemiLight);
-
-        const dirLight = new THREE.DirectionalLight(0xffb76b, 1.35);
-        dirLight.position.set(28, 36, 22);
-        dirLight.castShadow = true;
-        dirLight.shadow.mapSize.width = 1024;
-        dirLight.shadow.mapSize.height = 1024;
-        dirLight.shadow.camera.near = 2;
-        dirLight.shadow.camera.far = 110;
-        const d = 42;
-        dirLight.shadow.camera.left = -d;
-        dirLight.shadow.camera.right = d;
-        dirLight.shadow.camera.top = d;
-        dirLight.shadow.camera.bottom = -d;
-        dirLight.shadow.bias = -0.0005;
-        this.scene.add(dirLight);
-        this.sunLight = dirLight;
-      }
-
-      addBox(w, h, d, x, y, z, color, collide = true, emissive = 0x000000) {
-        const geo = new THREE.BoxGeometry(w, h, d);
-        const mat = new THREE.MeshStandardMaterial({
-          color,
-          roughness: 0.75,
-          metalness: 0.08,
-          emissive,
-          emissiveIntensity: emissive ? 0.45 : 0
-        });
-        const mesh = new THREE.Mesh(geo, mat);
-        mesh.position.set(x, y, z);
-        mesh.castShadow = true;
-        mesh.receiveShadow = true;
-        this.scene.add(mesh);
-
-        if (collide) {
-          this.colliders.push({
-            minX: x - w / 2 - 0.45,
-            maxX: x + w / 2 + 0.45,
-            minZ: z - d / 2 - 0.45,
-            maxZ: z + d / 2 + 0.45
-          });
-        }
-        return mesh;
-      }
-
-      buildTerrain() {
-        const groundGeo = new THREE.PlaneGeometry(110, 110);
-        const groundMat = new THREE.MeshStandardMaterial({ color: 0x262936, roughness: 0.9 });
-        const ground = new THREE.Mesh(groundGeo, groundMat);
-        ground.rotation.x = -Math.PI / 2;
-        ground.receiveShadow = true;
-        this.scene.add(ground);
-
-        this.addBox(28, 0.08, 28, 0, 0.04, 0, 0x3b3852, false);
-        this.addBox(10, 0.12, 10, -11, 0.06, -9, 0x2d4a3e, false);
-        this.addBox(10, 0.12, 10, 11, 0.06, -9, 0x2d4a3e, false);
-      }
-
-      buildSchoolBuilding() {
-        this.addBox(14, 7, 10, -13, 3.5, -27, 0xe2e8f0, true);
-        this.addBox(14, 7, 10, 13, 3.5, -27, 0xe2e8f0, true);
-        this.addBox(42, 0.6, 12, 0, 7.2, -26, 0x7c2d12, false);
-        this.addBox(12, 7, 1, 0, 3.5, -31.5, 0xcbd5e1, true);
-
-        for (let x of [-16, -10, 10, 16]) {
-          this.addBox(3.2, 2.2, 0.2, x, 3.8, -21.9, 0xfef08a, false, 0xf59e0b);
-        }
-        this.addBox(8, 1.2, 0.3, 0, 5.8, -20.2, 0x312e81, false, 0x6366f1);
-      }
-
-      buildCourtyardProps() {
-        this.addBox(4.8, 0.7, 4.8, 0, 0.35, -3, 0x94a3b8, true);
-        this.addBox(4.0, 0.75, 4.0, 0, 0.38, -3, 0x38bdf8, false, 0x0284c7);
-        this.addBox(1.0, 2.2, 1.0, 0, 1.1, -3, 0xcbd5e1, false);
-
-        const treeCoords = [[-11, -9], [11, -9], [-13, 8], [13, 8]];
-        treeCoords.forEach(([tx, tz]) => {
-          this.addBox(0.7, 3.4, 0.7, tx, 1.7, tz, 0x5c4033, true);
-          this.addBox(3.8, 2.2, 3.8, tx, 4.2, tz, 0xf472b6, false, 0x9d174d);
-          this.addBox(2.6, 1.6, 2.6, tx, 5.4, tz, 0xfbcfe8, false);
-        });
-
-        this.addBox(2.8, 0.5, 0.9, -6, 0.25, 4, 0x92400e, true);
-        this.addBox(2.8, 0.5, 0.9, 6, 0.25, 4, 0x92400e, true);
-      }
-
-      buildCafeArea() {
-        this.addBox(10, 5.5, 12, 27, 2.75, 2, 0x451a03, true);
-        this.addBox(3.2, 0.25, 11, 20.8, 3.4, 2, 0x8b5cf6, false);
-        this.addBox(0.2, 2.4, 7, 21.9, 2.2, 2, 0xfde68a, false, 0xf59e0b);
-        this.addBox(1.4, 0.8, 1.4, 19.5, 0.4, -1, 0xf8fafc, true);
-        this.addBox(1.4, 0.8, 1.4, 19.5, 0.4, 5, 0xf8fafc, true);
-      }
-
-      buildCityStreet() {
-        this.addBox(80, 0.06, 9, 0, 0.03, 23, 0x18181b, false);
-        for (let x = -32; x <= 32; x += 8) {
-          this.addBox(3.5, 0.08, 0.3, x, 0.04, 23, 0xeab308, false);
-        }
-        for (let x of [-18, 0, 18]) {
-          this.addBox(0.3, 5.5, 0.3, x, 2.75, 17.5, 0x334155, true);
-          this.addBox(0.9, 0.3, 0.9, x, 5.5, 17.5, 0xfef08a, false, 0xfacc15);
-        }
-        this.addBox(80, 3, 1, 0, 1.5, 32, 0x334155, true);
-        this.addBox(1, 3, 70, -36, 1.5, 0, 0x334155, true);
-        this.addBox(1, 3, 70, 36, 1.5, 0, 0x334155, true);
-      }
-
-      getZoneAt(x, z, langStyle = "formal") {
-        const dict = UI_STRINGS[langStyle]?.zones || UI_STRINGS.formal.zones;
-        for (const zone of this.zones) {
-          if (x >= zone.minX && x <= zone.maxX && z >= zone.minZ && z <= zone.maxZ) {
-            return dict[zone.key] || zone.key;
-          }
-        }
-        return dict["Arunika District"];
-      }
-    }
-
-    /**
-     * =========================================================================
-     * 4. STYLIZED 3D ANIME CHARACTER GENERATOR
-     * =========================================================================
-     */
-    function createAnimeCharacter({ hairColor, outfitColor, accentColor, isFemale = false }) {
-      const group = new THREE.Group();
-
-      const skinMat = new THREE.MeshStandardMaterial({ color: 0xffedd5, roughness: 0.6 });
-      const hairMat = new THREE.MeshStandardMaterial({ color: hairColor, roughness: 0.45 });
-      const outfitMat = new THREE.MeshStandardMaterial({ color: outfitColor, roughness: 0.65 });
-      const accentMat = new THREE.MeshStandardMaterial({ color: accentColor, roughness: 0.5 });
-
-      const legGeo = new THREE.BoxGeometry(0.24, 0.75, 0.24);
-      const leftLeg = new THREE.Mesh(legGeo, isFemale ? skinMat : outfitMat);
-      leftLeg.position.set(-0.16, 0.375, 0);
-      leftLeg.castShadow = true;
-
-      const rightLeg = new THREE.Mesh(legGeo, isFemale ? skinMat : outfitMat);
-      rightLeg.position.set(0.16, 0.375, 0);
-      rightLeg.castShadow = true;
-
-      const torsoGeo = new THREE.BoxGeometry(0.62, 0.78, 0.34);
-      const torso = new THREE.Mesh(torsoGeo, outfitMat);
-      torso.position.set(0, 1.12, 0);
-      torso.castShadow = true;
-
-      const tie = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.28, 0.06), accentMat);
-      tie.position.set(0, 1.32, 0.18);
-
-      if (isFemale) {
-        const skirt = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.44, 0.36, 12), accentMat);
-        skirt.position.set(0, 0.68, 0);
-        skirt.castShadow = true;
-        group.add(skirt);
-      }
-
-      const armGeo = new THREE.BoxGeometry(0.18, 0.68, 0.18);
-      const leftArm = new THREE.Mesh(armGeo, outfitMat);
-      leftArm.position.set(-0.43, 1.12, 0);
-      leftArm.castShadow = true;
-
-      const rightArm = new THREE.Mesh(armGeo, outfitMat);
-      rightArm.position.set(0.43, 1.12, 0);
-      rightArm.castShadow = true;
-
-      const head = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.52, 0.50), skinMat);
-      head.position.set(0, 1.82, 0);
-      head.castShadow = true;
-
-      const hairTop = new THREE.Mesh(new THREE.BoxGeometry(0.60, 0.24, 0.58), hairMat);
-      hairTop.position.set(0, 2.04, -0.02);
-      const hairBack = new THREE.Mesh(
-        new THREE.BoxGeometry(0.58, isFemale ? 0.72 : 0.45, 0.18),
-        hairMat
-      );
-      hairBack.position.set(0, isFemale ? 1.68 : 1.82, -0.24);
-
-      const eyeMat = new THREE.MeshBasicMaterial({ color: 0x1e1b4b });
-      const leftEye = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.10, 0.04), eyeMat);
-      leftEye.position.set(-0.13, 1.80, 0.25);
-      const rightEye = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.10, 0.04), eyeMat);
-      rightEye.position.set(0.13, 1.80, 0.25);
-
-      group.add(leftLeg, rightLeg, torso, tie, leftArm, rightArm, head, hairTop, hairBack, leftEye, rightEye);
-
-      return {
-        mesh: group,
-        limbs: { leftLeg, rightLeg, leftArm, rightArm }
-      };
-    }
-
-    /**
-     * =========================================================================
-     * 5. THIRD-PERSON PLAYER CONTROLLER & CAMERA RIG
-     * =========================================================================
-     */
-    class PlayerController {
-      constructor(scene, world, soundEngine) {
-        this.world = world;
-        this.soundEngine = soundEngine;
-        this.character = createAnimeCharacter({
-          hairColor: 0x1e1b4b,
-          outfitColor: 0x1e293b,
-          accentColor: 0x8b5cf6,
-          isFemale: false
-        });
-        this.mesh = this.character.mesh;
-        this.mesh.position.set(0, 0, 8);
-        scene.add(this.mesh);
-
-        this.velocity = new THREE.Vector3();
-        this.speed = 7.5;
-        this.jumpForce = 9.5;
-        this.gravity = 24.0;
-        this.isGrounded = true;
-        this.walkCycle = 0;
-        this.lastStepSign = 1;
-
-        this.keys = {};
-        this.joystick = { x: 0, y: 0 };
-
-        this.camYaw = 0;
-        this.camPitch = 0.32;
-        this.camDistance = 6.2;
-      }
-
-      jump() {
-        if (this.isGrounded) {
-          this.velocity.y = this.jumpForce;
-          this.isGrounded = false;
-          this.soundEngine.playJump();
-        }
-      }
-
-      checkCollision(nextX, nextZ) {
-        for (const box of this.world.colliders) {
-          if (nextX > box.minX && nextX < box.maxX && nextZ > box.minZ && nextZ < box.maxZ) {
-            return true;
-          }
-        }
-        return false;
-      }
-
-      update(dt, camera, isDialogueActive) {
-        if (isDialogueActive) return;
-
-        let forwardInput = 0;
-        let rightInput = 0;
-
-        if (this.keys["KeyW"] || this.keys["ArrowUp"]) forwardInput += 1;
-        if (this.keys["KeyS"] || this.keys["ArrowDown"]) forwardInput -= 1;
-        if (this.keys["KeyD"] || this.keys["ArrowRight"]) rightInput += 1;
-        if (this.keys["KeyA"] || this.keys["ArrowLeft"]) rightInput -= 1;
-
-        if (Math.abs(this.joystick.x) > 0.05 || Math.abs(this.joystick.y) > 0.05) {
-          rightInput = this.joystick.x;
-          forwardInput = -this.joystick.y;
-        }
-
-        const moveDir = new THREE.Vector3();
-        if (forwardInput !== 0 || rightInput !== 0) {
-          const forwardVec = new THREE.Vector3(-Math.sin(this.camYaw), 0, -Math.cos(this.camYaw));
-          const rightVec = new THREE.Vector3(Math.cos(this.camYaw), 0, -Math.sin(this.camYaw));
-
-          moveDir.addScaledVector(forwardVec, forwardInput);
-          moveDir.addScaledVector(rightVec, rightInput);
-          if (moveDir.lengthSq() > 1) moveDir.normalize();
-
-          const targetAngle = Math.atan2(moveDir.x, moveDir.z);
-          let diff = targetAngle - this.mesh.rotation.y;
-          while (diff < -Math.PI) diff += Math.PI * 2;
-          while (diff > Math.PI) diff -= Math.PI * 2;
-          this.mesh.rotation.y += diff * Math.min(1, dt * 12);
-
-          const stepX = moveDir.x * this.speed * dt;
-          const stepZ = moveDir.z * this.speed * dt;
-
-          if (!this.checkCollision(this.mesh.position.x + stepX, this.mesh.position.z)) {
-            this.mesh.position.x += stepX;
-          }
-          if (!this.checkCollision(this.mesh.position.x, this.mesh.position.z + stepZ)) {
-            this.mesh.position.z += stepZ;
-          }
-
-          this.walkCycle += dt * 11;
-          const swing = Math.sin(this.walkCycle) * 0.55;
-          // Efek suara langkah kaki lembut saat berlari di tanah
-          const currentSign = Math.sign(swing);
-          if (this.isGrounded && currentSign !== 0 && currentSign !== this.lastStepSign) {
-            this.lastStepSign = currentSign;
-            this.soundEngine.playTone(145, "sine", 0.05, 0.025);
-          }
-
-          this.character.limbs.leftLeg.rotation.x = swing;
-          this.character.limbs.rightLeg.rotation.x = -swing;
-          this.character.limbs.leftArm.rotation.x = -swing * 0.7;
-          this.character.limbs.rightArm.rotation.x = swing * 0.7;
-        } else {
-          this.character.limbs.leftLeg.rotation.x *= 0.8;
-          this.character.limbs.rightLeg.rotation.x *= 0.8;
-          this.character.limbs.leftArm.rotation.x *= 0.8;
-          this.character.limbs.rightArm.rotation.x *= 0.8;
-        }
-
-        this.velocity.y -= this.gravity * dt;
-        this.mesh.position.y += this.velocity.y * dt;
-
-        if (this.mesh.position.y <= 0) {
-          this.mesh.position.y = 0;
-          this.velocity.y = 0;
-          this.isGrounded = true;
-        }
-
-        const targetFocus = new THREE.Vector3(
-          this.mesh.position.x,
-          this.mesh.position.y + 1.55,
-          this.mesh.position.z
-        );
-
-        const offsetX = Math.sin(this.camYaw) * Math.cos(this.camPitch) * this.camDistance;
-        const offsetY = Math.sin(this.camPitch) * this.camDistance;
-        const offsetZ = Math.cos(this.camYaw) * Math.cos(this.camPitch) * this.camDistance;
-
-        const desiredCamPos = new THREE.Vector3(
-          targetFocus.x + offsetX,
-          Math.max(0.8, targetFocus.y + offsetY),
-          targetFocus.z + offsetZ
-        );
-
-        camera.position.lerp(desiredCamPos, Math.min(1, dt * 10));
-        camera.lookAt(targetFocus);
-      }
-    }
-
-    /**
-     * =========================================================================
-     * 6. VISUAL NOVEL ENGINE (Multi-Language Dialogue + Voice Synthesis)
-     * =========================================================================
-     */
-    class VisualNovelEngine {
-      constructor(saveSystem, soundEngine, onAffinityChange) {
-        this.saveSystem = saveSystem;
-        this.soundEngine = soundEngine;
-        this.onAffinityChange = onAffinityChange;
-        this.active = false;
-        this.currentNodeKey = null;
-        this.stepCount = 0;
-
-        this.overlay = document.getElementById("dialogue-overlay");
-        this.speakerEl = document.getElementById("dialogue-speaker");
-        this.textEl = document.getElementById("dialogue-text");
-        this.choicesEl = document.getElementById("dialogue-choices");
-        this.progressEl = document.getElementById("dialogue-progress");
-        this.nextBtn = document.getElementById("btn-dialogue-next");
-
-        this.nextBtn.addEventListener("click", () => {
-          this.soundEngine.playClick();
-          this.advance();
-        });
-      }
-
-      startChapter(nodeKey = "start") {
-        this.active = true;
-        this.stepCount = 0;
-        this.overlay.classList.remove("hidden");
-        this.renderNode(nodeKey);
-      }
-
-      refreshCurrentNode() {
-        if (this.active && this.currentNodeKey) {
-          this.stepCount = Math.max(0, this.stepCount - 1);
-          this.renderNode(this.currentNodeKey);
-        }
-      }
-
-      renderNode(key) {
-        const node = CHAPTER_01_DATA.nodes[key];
-        if (!node) return this.close();
-
-        const lang = this.saveSystem.state.language || "formal";
-        const ui = UI_STRINGS[lang] || UI_STRINGS.formal;
-
-        this.currentNodeKey = key;
-        this.stepCount++;
-        this.speakerEl.textContent = node.speaker;
-
-        const localizedText = typeof node.text === "object" ? (node.text[lang] || node.text.formal) : node.text;
-        this.textEl.textContent = localizedText;
-        this.progressEl.textContent = `Adegan ${this.stepCount}`;
-        this.choicesEl.innerHTML = "";
-
-        // Mainkan sulih suara (TTS + nada karakter)
-        this.soundEngine.speakDialogue(localizedText, node.speaker, lang);
-
-        if (node.choices && node.choices.length > 0) {
-          this.nextBtn.classList.add("hidden");
-          node.choices.forEach((choice) => {
-            const labelText = typeof choice.label === "object" ? (choice.label[lang] || choice.label.formal) : choice.label;
-            const btn = document.createElement("button");
-            btn.className = "glass-panel hover:bg-violet-900/50 hover:border-violet-400 text-left px-5 py-3.5 rounded-2xl text-sm font-medium text-white transition cursor-pointer flex items-center justify-between";
-            btn.innerHTML = `<span>${labelText}</span><span class="text-xs text-violet-300 font-semibold">+${choice.affinityDelta} ♥</span>`;
-            btn.addEventListener("click", () => {
-              this.soundEngine.playChoice();
-              this.saveSystem.state.affinity += choice.affinityDelta;
-              this.saveSystem.save();
-              this.onAffinityChange(this.saveSystem.state.affinity);
-              this.renderNode(choice.next);
-            });
-            this.choicesEl.appendChild(btn);
-          });
-        } else {
-          this.nextBtn.classList.remove("hidden");
-          this.nextBtn.textContent = node.end ? ui.finishBtn : ui.continueBtn;
-        }
-      }
-
-      advance() {
-        const node = CHAPTER_01_DATA.nodes[this.currentNodeKey];
-        if (!node || node.end) {
-          this.close();
-          return;
-        }
-        if (node.next) {
-          this.renderNode(node.next);
-        }
-      }
-
-      close() {
-        this.active = false;
-        this.overlay.classList.add("hidden");
-        this.soundEngine.stopVoice();
-      }
-    }
-
-    /**
-     * =========================================================================
-     * 7. MAIN APPLICATION ORCHESTRATOR
-     * =========================================================================
-     */
-    class SanopalzApp {
-      constructor() {
-        this.mode = "MENU";
-        this.saveSystem = new SaveSystem();
-        this.soundEngine = new SoundEngine();
-        this.soundEngine.enabled = this.saveSystem.state.audioEnabled !== false;
-
-        this.canvas = document.getElementById("game-canvas");
-        this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: true });
-        this.renderer.setSize(window.innerWidth, window.innerHeight);
-        this.renderer.shadowMap.enabled = true;
-        this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-        this.applyQuality(this.saveSystem.state.quality);
-
-        this.scene = new THREE.Scene();
-        this.camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 200);
-
-        this.world = new ArunikaWorld(this.scene);
-        this.player = new PlayerController(this.scene, this.world, this.soundEngine);
-
-        this.nara = createAnimeCharacter({
-          hairColor: 0x4c1d95,
-          outfitColor: 0xf8fafc,
-          accentColor: 0xe11d48,
-          isFemale: true
-        });
-        this.nara.mesh.position.set(2.5, 0, -1.5);
-        this.nara.mesh.rotation.y = -0.4;
-        this.scene.add(this.nara.mesh);
-
-        this.vnEngine = new VisualNovelEngine(this.saveSystem, this.soundEngine, (val) => {
-          document.getElementById("hud-affinity").textContent = val;
-        });
-        document.getElementById("hud-affinity").textContent = this.saveSystem.state.affinity;
-
-        this.clock = new THREE.Clock();
-        this.menuAngle = 0;
-        this.canInteract = false;
-
-        this.syncLanguageAndAudioUI();
-        this.renderStoryLibrary();
-        this.bindEvents();
-        this.animate();
-      }
-
-      syncLanguageAndAudioUI() {
-        const lang = this.saveSystem.state.language || "formal";
-        const ui = UI_STRINGS[lang] || UI_STRINGS.formal;
-        document.getElementById("select-language").value = lang;
-        document.getElementById("hud-language-select").value = lang;
-        document.getElementById("interaction-label").textContent = ui.interactPrompt;
-
-        const audioOn = this.soundEngine.enabled;
-        document.getElementById("btn-toggle-audio").textContent = audioOn ? "🔊 Aktif" : "🔇 Mati";
-        document.getElementById("hud-audio-btn").textContent = audioOn ? "🔊" : "🔇";
-      }
-
-      setLanguage(lang) {
-        this.saveSystem.state.language = lang;
-        this.saveSystem.save();
-        this.syncLanguageAndAudioUI();
-        this.vnEngine.refreshCurrentNode();
-      }
-
-      toggleAudio() {
-        const nextState = !this.soundEngine.enabled;
-        this.soundEngine.setEnabled(nextState);
-        this.saveSystem.state.audioEnabled = nextState;
-        this.saveSystem.save();
-        this.syncLanguageAndAudioUI();
-        if (nextState) this.soundEngine.playClick();
-      }
-
-      applyQuality(level) {
-        if (level === "high") {
-          this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-          this.renderer.shadowMap.enabled = true;
-        } else if (level === "medium") {
-          this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
-          this.renderer.shadowMap.enabled = true;
-        } else {
-          this.renderer.setPixelRatio(1);
-          this.renderer.shadowMap.enabled = false;
-        }
-      }
-
-      renderStoryLibrary() {
-        const container = document.getElementById("story-cards-container");
-        container.innerHTML = "";
-
-        STORY_CATALOG.forEach((story) => {
-          const card = document.createElement("div");
-          card.className = "glass-panel rounded-3xl overflow-hidden flex flex-col justify-between border border-violet-500/25 hover:border-violet-400/60 transition group";
-          
-          card.innerHTML = `
-            <div>
-              <div class="h-44 relative p-5 flex flex-col justify-between overflow-hidden" style="background: linear-gradient(135deg, #1e1b4b 0%, ${story.accentColor}55 100%);">
-                <div class="flex items-center justify-between">
-                  <span class="px-2.5 py-1 rounded-lg bg-black/50 backdrop-blur-md text-[11px] font-semibold text-violet-200 border border-white/10">
-                    ${story.genre}
-                  </span>
-                  <span class="px-2.5 py-1 rounded-lg bg-violet-600/80 text-[11px] font-bold text-white">
-                    ${story.rating}
-                  </span>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-900 dark:text-slate-100 transition-colors duration-300 min-h-screen flex flex-col">
+
+    <!-- Navbar Utama -->
+    <header class="sticky top-0 z-40 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+            <!-- Logo / Judul -->
+            <button onclick="showHomeView()" class="flex items-center gap-2.5 text-left group focus:outline-none">
+                <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-md shadow-emerald-600/20 group-hover:scale-105 transition-transform">
+                    <i data-lucide="book-open" class="w-5 h-5"></i>
                 </div>
                 <div>
-                  <span class="text-[11px] uppercase tracking-wider text-violet-200/80 font-semibold">${story.status}</span>
-                  <h3 class="font-display text-xl font-bold text-white mt-0.5">${story.title}</h3>
+                    <h1 class="font-bold text-lg tracking-tight text-slate-900 dark:text-white leading-none">Al-Qur'an Digital</h1>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Kemenag RI &bull; EQuran API</p>
                 </div>
-              </div>
+            </button>
 
-              <div class="p-5">
-                <div class="flex items-center justify-between text-xs text-slate-400 mb-3">
-                  <span>Karya <strong class="text-slate-200">${story.author}</strong></span>
-                  <span>${story.chapters} Bab</span>
+            <!-- Tombol Aksi Header -->
+            <div class="flex items-center gap-1.5 sm:gap-2">
+                <!-- Tombol Mode Game Kuis 3D -->
+                <button onclick="openGameView()" id="btn-nav-game" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
+                    <i data-lucide="gamepad-2" class="w-4 h-4"></i>
+                    <span>Kuis 3D</span>
+                </button>
+
+                <!-- Tombol Terakhir Dibaca -->
+                <button id="btn-last-read" onclick="goToLastRead()" class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 text-xs font-medium border border-emerald-200 dark:border-emerald-800/60 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 transition">
+                    <i data-lucide="bookmark" class="w-3.5 h-3.5 fill-current"></i>
+                    <span id="last-read-label">Terakhir Dibaca</span>
+                </button>
+
+                <!-- Pengaturan Tampilan (Font & Terjemahan) -->
+                <button onclick="toggleSettingsModal()" class="p-2.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition" title="Pengaturan Tampilan">
+                    <i data-lucide="sliders-horizontal" class="w-5 h-5"></i>
+                </button>
+
+                <!-- Toggle Dark Mode -->
+                <button onclick="toggleDarkMode()" class="p-2.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition" title="Ubah Tema">
+                    <i data-lucide="moon" id="icon-moon" class="w-5 h-5 block dark:hidden"></i>
+                    <i data-lucide="sun" id="icon-sun" class="w-5 h-5 hidden dark:block text-amber-400"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Konten Utama -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6">
+        
+        <!-- VIEW 1: DAFTAR SURAH (BERANDA) -->
+        <div id="view-home" class="space-y-6">
+            <!-- Hero & Search Bar -->
+            <div class="bg-gradient-to-br from-emerald-700 via-emerald-800 to-teal-900 rounded-3xl p-6 sm:p-8 text-white shadow-xl relative overflow-hidden">
+                <div class="relative z-10 max-w-2xl">
+                    <span class="inline-block px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm text-xs font-medium mb-3">
+                        114 Surah &bull; Terjemahan &bull; Audio Murottal
+                    </span>
+                    <h2 class="text-2xl sm:text-3xl font-bold mb-2">Baca & Dengarkan Al-Qur'an</h2>
+                    <p class="text-emerald-100 text-sm sm:text-base mb-5">
+                        Akses mudah seluruh ayat suci Al-Qur'an lengkap dengan transliterasi Latin, terjemahan Bahasa Indonesia, serta kuis hafalan 3D interaktif.
+                    </p>
+
+                    <!-- Kolom Pencarian & Tombol Game -->
+                    <div class="flex flex-col sm:flex-row gap-3">
+                        <div class="relative flex-1">
+                            <i data-lucide="search" class="w-5 h-5 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2"></i>
+                            <input 
+                                type="text" 
+                                id="search-input" 
+                                oninput="filterSurahs()"
+                                placeholder="Cari surah (contoh: Al-Fatihah, Yasin, 36)..." 
+                                class="w-full pl-12 pr-4 py-3.5 rounded-2xl bg-white text-slate-800 placeholder-slate-400 text-sm focus:outline-none focus:ring-4 focus:ring-emerald-400/40 shadow-lg"
+                            >
+                        </div>
+                        <button onclick="openGameView()" class="px-5 py-3.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold text-sm shadow-lg flex items-center justify-center gap-2 transition shrink-0">
+                            <i data-lucide="sparkles" class="w-4 h-4"></i>
+                            <span>Main Kuis 3D</span>
+                        </button>
+                    </div>
                 </div>
-                <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                  ${story.synopsis}
-                </p>
-              </div>
+                <!-- Ornamen Dekoratif -->
+                <div class="absolute -right-10 -bottom-12 opacity-10 pointer-events-none">
+                    <i data-lucide="book-open" class="w-64 h-64"></i>
+                </div>
             </div>
 
-            <div class="px-5 pb-5">
-              <button data-story="${story.id}" class="story-play-btn w-full py-3 rounded-xl font-semibold text-sm text-white transition cursor-pointer ${story.featured ? 'purple-btn' : 'bg-white/10 hover:bg-white/15 text-slate-300'}">
-                ${story.featured ? "▶ Mainkan Bab 1" : "Segera Hadir"}
-              </button>
+            <!-- Banner Terakhir Dibaca (Mobile & Desktop) -->
+            <div id="mobile-last-read-banner" class="hidden bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 rounded-2xl p-4 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-600/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                        <i data-lucide="bookmark-check" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Terakhir Dibaca</p>
+                        <p id="banner-last-read-text" class="font-semibold text-sm text-slate-900 dark:text-white">-</p>
+                    </div>
+                </div>
+                <button onclick="goToLastRead()" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-medium hover:bg-emerald-700 transition">
+                    Lanjutkan
+                </button>
             </div>
-          `;
-          container.appendChild(card);
+
+            <!-- Loading State Daftar Surah -->
+            <div id="surah-loading" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div class="h-24 rounded-2xl bg-slate-200 dark:bg-slate-800 animate-pulse"></div>
+                <div class="h-24 rounded-2xl bg-slate-200 dark:bg-slate-800 animate-pulse"></div>
+                <div class="h-24 rounded-2xl bg-slate-200 dark:bg-slate-800 animate-pulse"></div>
+                <div class="h-24 rounded-2xl bg-slate-200 dark:bg-slate-800 animate-pulse"></div>
+                <div class="h-24 rounded-2xl bg-slate-200 dark:bg-slate-800 animate-pulse"></div>
+                <div class="h-24 rounded-2xl bg-slate-200 dark:bg-slate-800 animate-pulse"></div>
+            </div>
+
+            <!-- Error State -->
+            <div id="surah-error" class="hidden text-center py-12 bg-white dark:bg-slate-800 rounded-3xl border border-slate-200 dark:border-slate-700">
+                <i data-lucide="wifi-off" class="w-12 h-12 text-rose-500 mx-auto mb-3"></i>
+                <h3 class="font-semibold text-lg mb-1">Gagal Memuat Data</h3>
+                <p class="text-sm text-slate-500 dark:text-slate-400 mb-4">Periksa koneksi internet Anda lalu coba kembali.</p>
+                <button onclick="fetchSurahList()" class="px-5 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-medium hover:bg-emerald-700 transition">
+                    Coba Lagi
+                </button>
+            </div>
+
+            <!-- Grid Daftar Surah -->
+            <div id="surah-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 hidden">
+                <!-- Diisi melalui JavaScript -->
+            </div>
+        </div>
+
+        <!-- VIEW 2: DETAIL SURAH & AYAT -->
+        <div id="view-detail" class="hidden space-y-6">
+            <!-- Navigasi Atas Detail -->
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <button onclick="showHomeView()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium hover:bg-slate-50 dark:hover:bg-slate-750 transition shadow-sm">
+                    <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                    <span>Daftar Surah</span>
+                </button>
+
+                <div class="flex items-center gap-2">
+                    <button id="btn-prev-surah" onclick="navigateSurah(-1)" class="px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium disabled:opacity-40 hover:bg-slate-50 dark:hover:bg-slate-700 transition">
+                        &larr; Sebelumnya
+                    </button>
+                    <button id="btn-next-surah" onclick="navigateSurah(1)" class="px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium disabled:opacity-40 hover:bg-slate-50 dark:hover:bg-slate-700 transition">
+                        Selanjutnya &rarr;
+                    </button>
+                </div>
+            </div>
+
+            <!-- Header Kartu Info Surah -->
+            <div id="detail-header-card" class="bg-gradient-to-r from-emerald-700 to-teal-800 rounded-3xl p-6 sm:p-8 text-white shadow-lg">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <div class="flex items-center gap-2 text-emerald-200 text-xs font-semibold uppercase tracking-wider mb-1">
+                            <span id="detail-tempat-turun">Mekah</span>
+                            <span>&bull;</span>
+                            <span id="detail-jumlah-ayat">7 Ayat</span>
+                        </div>
+                        <h2 id="detail-nama-latin" class="text-2xl sm:text-3xl font-bold">Al-Fatihah</h2>
+                        <p id="detail-arti" class="text-emerald-100 text-sm mt-0.5">Pembukaan</p>
+                    </div>
+                    <div class="flex flex-col sm:items-end gap-3">
+                        <span id="detail-nama-arab" class="font-arabic text-3xl sm:text-4xl">الفاتحة</span>
+                        <button onclick="playFullSurah()" id="btn-play-full" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white text-emerald-800 font-semibold text-xs shadow hover:bg-emerald-50 transition">
+                            <i data-lucide="play" class="w-4 h-4 fill-current"></i>
+                            <span>Putar Full Surah</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bismillah Banner (Kecuali At-Taubah & Al-Fatihah) -->
+            <div id="bismillah-banner" class="text-center py-4 bg-white dark:bg-slate-800/60 rounded-2xl border border-slate-200/80 dark:border-slate-800">
+                <p class="font-arabic text-2xl sm:text-3xl text-slate-800 dark:text-slate-100">بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ</p>
+            </div>
+
+            <!-- Loading Ayat -->
+            <div id="ayat-loading" class="space-y-4">
+                <div class="h-40 rounded-2xl bg-slate-200 dark:bg-slate-800 animate-pulse"></div>
+                <div class="h-40 rounded-2xl bg-slate-200 dark:bg-slate-800 animate-pulse"></div>
+                <div class="h-40 rounded-2xl bg-slate-200 dark:bg-slate-800 animate-pulse"></div>
+            </div>
+
+            <!-- Daftar Ayat -->
+            <div id="ayat-list" class="space-y-4 pb-24">
+                <!-- Diisi melalui JavaScript -->
+            </div>
+        </div>
+
+        <!-- VIEW 3: GAME KUIS AL-QUR'AN 3D INTERAKTIF & KUSTOMISASI KARAKTER -->
+        <div id="view-game" class="hidden space-y-6 pb-16">
+            <!-- Navigasi Kembali -->
+            <div class="flex items-center justify-between">
+                <button onclick="exitGameView()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium hover:bg-slate-50 dark:hover:bg-slate-700 transition shadow-sm">
+                    <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                    <span>Kembali ke Al-Qur'an</span>
+                </button>
+                <div class="flex items-center gap-2 bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 px-3.5 py-1.5 rounded-xl">
+                    <i data-lucide="trophy" class="w-4 h-4 text-amber-500"></i>
+                    <span class="text-xs font-semibold text-amber-800 dark:text-amber-300">Skor Tertinggi: <span id="game-highscore">0</span></span>
+                </div>
+            </div>
+
+            <!-- LOBBY GAME & STUDIO KUSTOMISASI KARAKTER 3D -->
+            <div id="game-lobby" class="bg-white dark:bg-slate-800 rounded-3xl p-5 sm:p-8 border border-slate-200 dark:border-slate-700 shadow-lg space-y-6">
+                <div class="text-center max-w-xl mx-auto">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 text-xs font-semibold mb-2">
+                        <i data-lucide="box" class="w-3.5 h-3.5"></i> Petualangan 3D Interaktif
+                    </span>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">Kustomisasi Karakter & Mulai Kuis</h2>
+                    <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
+                        Sesuaikan penampilan karakter 3D kamu, lalu jawab tantangan ayat suci Al-Qur'an!
+                    </p>
+                </div>
+
+                <!-- Panel Kustomisasi Karakter 3D -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center bg-slate-50 dark:bg-slate-900/60 p-4 sm:p-6 rounded-3xl border border-slate-200/80 dark:border-slate-700/80">
+                    <!-- Viewport Canvas 3D Lobby -->
+                    <div class="lg:col-span-5 relative rounded-2xl overflow-hidden bg-gradient-to-b from-sky-200 via-emerald-100 to-emerald-200 dark:from-slate-800 dark:via-emerald-950 dark:to-slate-900 border border-slate-200 dark:border-slate-700 shadow-inner h-72 sm:h-80">
+                        <div id="three-lobby-container" class="w-full h-full cursor-grab active:cursor-grabbing"></div>
+                        <div class="absolute bottom-2.5 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-black/40 backdrop-blur-sm text-white text-[11px] flex items-center gap-1.5 pointer-events-none whitespace-nowrap">
+                            <i data-lucide="rotate-3d" class="w-3.5 h-3.5"></i> Geser untuk memutar 360°
+                        </div>
+                    </div>
+
+                    <!-- Kontrol Kustomisasi -->
+                    <div class="lg:col-span-7 space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-bold text-base text-slate-900 dark:text-white flex items-center gap-2">
+                                <i data-lucide="user-cog" class="w-4 h-4 text-emerald-600"></i>
+                                Penampilan Karakter
+                            </h3>
+                            <button onclick="randomizeCharacter()" class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline flex items-center gap-1">
+                                <i data-lucide="shuffle" class="w-3.5 h-3.5"></i> Acak Gaya
+                            </button>
+                        </div>
+
+                        <!-- Pilih Gaya Busana (Ikhwan / Akhwat) -->
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Gaya Busana</label>
+                            <div class="grid grid-cols-2 gap-2.5">
+                                <button onclick="updateCharacterConfig('style', 'ikhwan')" id="btn-style-ikhwan" class="py-2.5 px-3 rounded-xl border-2 text-xs font-bold flex items-center justify-center gap-2 transition">
+                                    <span>👳‍♂️ Ikhwan (Peci & Koko)</span>
+                                </button>
+                                <button onclick="updateCharacterConfig('style', 'akhwat')" id="btn-style-akhwat" class="py-2.5 px-3 rounded-xl border-2 text-xs font-bold flex items-center justify-center gap-2 transition">
+                                    <span>🧕 Akhwat (Hijab & Gamis)</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Warna Busana & Hijab/Peci -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Warna Busana Utama</label>
+                                <div class="flex flex-wrap gap-2" id="outfit-color-picker">
+                                    <button onclick="updateCharacterConfig('outfitColor', '#059669')" class="w-7 h-7 rounded-full bg-emerald-600 ring-2 ring-offset-2 ring-transparent focus:ring-emerald-500 transition" title="Hijau Zamrud"></button>
+                                    <button onclick="updateCharacterConfig('outfitColor', '#f8fafc')" class="w-7 h-7 rounded-full bg-slate-100 border border-slate-300 ring-2 ring-offset-2 ring-transparent transition" title="Putih Suci"></button>
+                                    <button onclick="updateCharacterConfig('outfitColor', '#0284c7')" class="w-7 h-7 rounded-full bg-sky-600 ring-2 ring-offset-2 ring-transparent transition" title="Biru Langit"></button>
+                                    <button onclick="updateCharacterConfig('outfitColor', '#7c3aed')" class="w-7 h-7 rounded-full bg-violet-600 ring-2 ring-offset-2 ring-transparent transition" title="Ungu"></button>
+                                    <button onclick="updateCharacterConfig('outfitColor', '#e11d48')" class="w-7 h-7 rounded-full bg-rose-600 ring-2 ring-offset-2 ring-transparent transition" title="Merah Marun"></button>
+                                    <button onclick="updateCharacterConfig('outfitColor', '#d97706')" class="w-7 h-7 rounded-full bg-amber-600 ring-2 ring-offset-2 ring-transparent transition" title="Emas"></button>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Warna Peci / Hijab</label>
+                                <div class="flex flex-wrap gap-2" id="headwear-color-picker">
+                                    <button onclick="updateCharacterConfig('headwearColor', '#1e293b')" class="w-7 h-7 rounded-full bg-slate-800 ring-2 ring-offset-2 ring-transparent transition" title="Hitam"></button>
+                                    <button onclick="updateCharacterConfig('headwearColor', '#ffffff')" class="w-7 h-7 rounded-full bg-white border border-slate-300 ring-2 ring-offset-2 ring-transparent transition" title="Putih"></button>
+                                    <button onclick="updateCharacterConfig('headwearColor', '#047857')" class="w-7 h-7 rounded-full bg-emerald-700 ring-2 ring-offset-2 ring-transparent transition" title="Hijau"></button>
+                                    <button onclick="updateCharacterConfig('headwearColor', '#f59e0b')" class="w-7 h-7 rounded-full bg-amber-500 ring-2 ring-offset-2 ring-transparent transition" title="Kuning Emas"></button>
+                                    <button onclick="updateCharacterConfig('headwearColor', '#ec4899')" class="w-7 h-7 rounded-full bg-pink-500 ring-2 ring-offset-2 ring-transparent transition" title="Merah Muda"></button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Warna Kulit & Aksesori -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Warna Kulit</label>
+                                <div class="flex gap-2">
+                                    <button onclick="updateCharacterConfig('skinColor', '#ffedd5')" class="w-7 h-7 rounded-full bg-[#ffedd5] border border-slate-300" title="Cerah"></button>
+                                    <button onclick="updateCharacterConfig('skinColor', '#fed7aa')" class="w-7 h-7 rounded-full bg-[#fed7aa] border border-slate-300" title="Kuning Langsat"></button>
+                                    <button onclick="updateCharacterConfig('skinColor', '#d99b66')" class="w-7 h-7 rounded-full bg-[#d99b66] border border-slate-300" title="Sawo Matang"></button>
+                                    <button onclick="updateCharacterConfig('skinColor', '#8d5524')" class="w-7 h-7 rounded-full bg-[#8d5524] border border-slate-300" title="Gelap"></button>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Aksesori</label>
+                                <div class="flex gap-2">
+                                    <button onclick="toggleCharacterAccessory('glasses')" id="btn-acc-glasses" class="px-3 py-1.5 rounded-xl border text-xs font-semibold transition">
+                                        👓 Kacamata
+                                    </button>
+                                    <button onclick="toggleCharacterAccessory('quran')" id="btn-acc-quran" class="px-3 py-1.5 rounded-xl border text-xs font-semibold transition">
+                                        📖 Mushaf
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pilihan Mode Game -->
+                <div>
+                    <h3 class="text-sm font-bold text-slate-700 dark:text-slate-300 mb-3 text-center">Pilih Mode Petualangan Kuis:</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <button onclick="startGame('tebak_surah')" class="p-4 rounded-2xl border-2 border-slate-200 dark:border-slate-700 hover:border-emerald-500 dark:hover:border-emerald-500 bg-slate-50/60 dark:bg-slate-900/40 text-left transition group">
+                            <div class="flex items-center gap-3 mb-2">
+                                <div class="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-900/50 text-emerald-600 dark:text-emerald-400 flex items-center justify-center group-hover:scale-110 transition-transform">
+                                    <i data-lucide="book-open-check" class="w-5 h-5"></i>
+                                </div>
+                                <h4 class="font-bold text-base text-slate-900 dark:text-white">Tebak Nama Surah</h4>
+                            </div>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">Tebak nama surah dari potongan ayat Arab yang tampil.</p>
+                        </button>
+
+                        <button onclick="startGame('lanjut_ayat')" class="p-4 rounded-2xl border-2 border-slate-200 dark:border-slate-700 hover:border-amber-500 dark:hover:border-amber-500 bg-slate-50/60 dark:bg-slate-900/40 text-left transition group">
+                            <div class="flex items-center gap-3 mb-2">
+                                <div class="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-900/50 text-amber-600 dark:text-amber-400 flex items-center justify-center group-hover:scale-110 transition-transform">
+                                    <i data-lucide="fast-forward" class="w-5 h-5"></i>
+                                </div>
+                                <h4 class="font-bold text-base text-slate-900 dark:text-white">Sambung Ayat</h4>
+                            </div>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">Uji hafalanmu dengan memilih kelanjutan ayat berikutnya.</p>
+                        </button>
+
+                        <button onclick="startGame('tebak_audio')" class="p-4 rounded-2xl border-2 border-slate-200 dark:border-slate-700 hover:border-sky-500 dark:hover:border-sky-500 bg-slate-50/60 dark:bg-slate-900/40 text-left transition group">
+                            <div class="flex items-center gap-3 mb-2">
+                                <div class="w-10 h-10 rounded-xl bg-sky-100 dark:bg-sky-900/50 text-sky-600 dark:text-sky-400 flex items-center justify-center group-hover:scale-110 transition-transform">
+                                    <i data-lucide="headphones" class="w-5 h-5"></i>
+                                </div>
+                                <h4 class="font-bold text-base text-slate-900 dark:text-white">Tebak Suara Murottal</h4>
+                            </div>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">Dengarkan lantunan ayat dan tebak dari surah mana.</p>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- LOADING SOAL GAME -->
+            <div id="game-loading" class="hidden bg-white dark:bg-slate-800 rounded-3xl p-12 text-center border border-slate-200 dark:border-slate-700">
+                <div class="w-12 h-12 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+                <h3 class="font-bold text-lg">Menyiapkan Dunia 3D & Soal Kuis...</h3>
+                <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Mengambil ayat langsung dari API Al-Qur'an</p>
+            </div>
+
+            <!-- ARENA PERMAINAN 3D -->
+            <div id="game-arena" class="hidden space-y-4">
+                <!-- Panggung 3D Karakter Beraksi -->
+                <div class="relative rounded-3xl overflow-hidden bg-gradient-to-b from-sky-300 via-sky-100 to-emerald-100 dark:from-slate-900 dark:via-emerald-950 dark:to-slate-900 border border-slate-200 dark:border-slate-700 shadow-md h-48 sm:h-56">
+                    <div id="three-arena-container" class="w-full h-full"></div>
+
+                    <!-- HUD Overlay di atas Canvas 3D -->
+                    <div class="absolute top-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+                        <div class="flex items-center gap-2 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md px-3 py-1.5 rounded-2xl shadow-sm">
+                            <span class="text-xs font-bold text-slate-700 dark:text-slate-200">Soal <span id="game-q-num">1</span>/10</span>
+                            <div class="flex items-center gap-0.5" id="game-lives"></div>
+                        </div>
+
+                        <div class="flex items-center gap-2 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md px-3.5 py-1.5 rounded-2xl shadow-sm">
+                            <span id="game-streak-badge" class="hidden px-2 py-0.5 rounded-full bg-amber-500 text-white text-[11px] font-bold">🔥 2x</span>
+                            <span class="text-xs font-bold text-emerald-700 dark:text-emerald-400">Skor: <span id="game-score">0</span></span>
+                        </div>
+                    </div>
+
+                    <!-- Balon Reaksi Karakter 3D -->
+                    <div id="character-speech-bubble" class="hidden absolute bottom-3 left-1/2 -translate-x-1/2 bg-white dark:bg-slate-800 text-slate-900 dark:text-white px-4 py-1.5 rounded-full text-xs font-bold shadow-lg border border-emerald-300 dark:border-emerald-700 whitespace-nowrap animate-bounce">
+                        MasyaAllah! Benar! 🎉
+                    </div>
+                </div>
+
+                <!-- Timer Bar -->
+                <div class="w-full bg-slate-200 dark:bg-slate-700 h-2.5 rounded-full overflow-hidden">
+                    <div id="game-timer-bar" class="bg-emerald-500 h-full w-full transition-all duration-100"></div>
+                </div>
+
+                <!-- Kartu Pertanyaan -->
+                <div id="game-question-card" class="bg-white dark:bg-slate-800 rounded-3xl p-6 border border-slate-200 dark:border-slate-700 shadow-lg space-y-5">
+                    <!-- Konten pertanyaan dirender lewat JS -->
+                </div>
+            </div>
+
+            <!-- HASIL AKHIR GAME -->
+            <div id="game-result" class="hidden bg-white dark:bg-slate-800 rounded-3xl p-8 border border-slate-200 dark:border-slate-700 shadow-xl text-center space-y-6">
+                <div id="three-result-container" class="w-48 h-48 mx-auto rounded-3xl overflow-hidden bg-gradient-to-b from-amber-100 to-emerald-100 dark:from-slate-800 dark:to-emerald-950 border border-amber-200 dark:border-slate-700"></div>
+                <div>
+                    <h2 id="result-title" class="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">MasyaAllah, Hebat!</h2>
+                    <p id="result-subtitle" class="text-sm text-slate-500 dark:text-slate-400 mt-1">Kamu telah menyelesaikan sesi kuis Al-Qur'an.</p>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4 max-w-sm mx-auto">
+                    <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700">
+                        <p class="text-xs text-slate-500">Total Skor</p>
+                        <p id="result-final-score" class="text-2xl font-bold text-emerald-600 dark:text-emerald-400 mt-1">0</p>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700">
+                        <p class="text-xs text-slate-500">Jawaban Benar</p>
+                        <p id="result-correct-count" class="text-2xl font-bold text-amber-600 dark:text-amber-400 mt-1">0 / 10</p>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap justify-center gap-3 pt-2">
+                    <button onclick="openGameView()" class="px-6 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow transition">
+                        Main Lagi / Ubah Karakter
+                    </button>
+                    <button onclick="exitGameView()" class="px-6 py-3 rounded-2xl bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-800 dark:text-white font-semibold text-sm transition">
+                        Kembali ke Daftar Surah
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Floating Audio Player -->
+    <div id="audio-player-bar" class="fixed bottom-0 inset-x-0 z-50 bg-white/95 dark:bg-slate-900/95 backdrop-blur-lg border-t border-slate-200 dark:border-slate-800 shadow-2xl transform translate-y-full transition-transform duration-300">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
+                    <i data-lucide="volume-2" class="w-5 h-5"></i>
+                </div>
+                <div class="truncate">
+                    <p id="audio-title" class="font-semibold text-sm text-slate-900 dark:text-white truncate">Memutar Audio...</p>
+                    <p id="audio-subtitle" class="text-xs text-slate-500 dark:text-slate-400 truncate">Qari: Misyari Rasyid Al-Afasi</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+                <button onclick="togglePlayPause()" id="btn-audio-toggle" class="w-10 h-10 rounded-full bg-emerald-600 text-white flex items-center justify-center hover:bg-emerald-700 transition">
+                    <i data-lucide="pause" class="w-4 h-4 fill-current"></i>
+                </button>
+                <button onclick="stopAudio()" class="p-2 rounded-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition" title="Tutup Pemutar">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+        </div>
+        <audio id="quran-audio" class="hidden"></audio>
+    </div>
+
+    <!-- Modal Pengaturan Tampilan -->
+    <div id="settings-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+        <div class="bg-white dark:bg-slate-800 rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-700 space-y-5">
+            <div class="flex items-center justify-between">
+                <h3 class="font-bold text-lg">Pengaturan Tampilan</h3>
+                <button onclick="toggleSettingsModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Ukuran Font Arab -->
+            <div class="space-y-2">
+                <label class="text-sm font-medium text-slate-700 dark:text-slate-300">Ukuran Huruf Arab</label>
+                <div class="grid grid-cols-3 gap-2">
+                    <button onclick="setArabicSize('text-2xl')" class="size-btn py-2 px-3 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-medium hover:border-emerald-500">Kecil</button>
+                    <button onclick="setArabicSize('text-3xl')" class="size-btn py-2 px-3 rounded-xl border border-emerald-500 bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 text-xs font-medium">Sedang</button>
+                    <button onclick="setArabicSize('text-4xl')" class="size-btn py-2 px-3 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-medium hover:border-emerald-500">Besar</button>
+                </div>
+            </div>
+
+            <!-- Toggle Tampilkan Latin -->
+            <div class="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-700">
+                <div>
+                    <p class="text-sm font-medium">Transliterasi Latin</p>
+                    <p class="text-xs text-slate-500">Tampilkan cara baca huruf Latin</p>
+                </div>
+                <input type="checkbox" id="toggle-latin" checked onchange="toggleTextVisibility()" class="w-5 h-5 accent-emerald-600 rounded cursor-pointer">
+            </div>
+
+            <!-- Toggle Tampilkan Terjemahan -->
+            <div class="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-700">
+                <div>
+                    <p class="text-sm font-medium">Terjemahan Indonesia</p>
+                    <p class="text-xs text-slate-500">Tampilkan arti ayat bahasa Indonesia</p>
+                </div>
+                <input type="checkbox" id="toggle-translation" checked onchange="toggleTextVisibility()" class="w-5 h-5 accent-emerald-600 rounded cursor-pointer">
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifikasi -->
+    <div id="toast" class="fixed top-20 right-4 z-50 bg-slate-900 dark:bg-slate-700 text-white text-xs font-medium px-4 py-3 rounded-xl shadow-lg transform translate-x-full opacity-0 transition-all duration-300 pointer-events-none">
+        Tersimpan ke Terakhir Dibaca
+    </div>
+
+    <script>
+        // ================= STATE & KONFIGURASI =================
+        const API_BASE = 'https://equran.id/api/v2';
+        let allSurahs = [];
+        let currentSurahData = null;
+        let currentPlayingIndex = -1;
+        let arabicFontSize = 'text-3xl';
+        let showLatin = true;
+        let showTranslation = true;
+
+        const audioEl = document.getElementById('quran-audio');
+
+        // ================= INISIALISASI =================
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            initTheme();
+            loadLastReadUI();
+            fetchSurahList();
+            loadCharacterConfig();
         });
 
-        document.querySelectorAll(".story-play-btn").forEach((btn) => {
-          btn.addEventListener("click", (e) => {
-            const id = e.currentTarget.getAttribute("data-story");
-            if (id === "senja-di-arunika") {
-              this.soundEngine.playChoice();
-              this.startGameplay();
+        // ================= TEMA DARK / LIGHT =================
+        function initTheme() {
+            const savedTheme = localStorage.getItem('quran_theme');
+            if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                document.documentElement.classList.add('dark');
             }
-          });
-        });
-      }
-
-      startGameplay() {
-        this.mode = "PLAYING";
-        this.soundEngine.startBGM();
-        document.getElementById("main-menu").classList.add("hidden");
-        document.getElementById("story-library").classList.add("hidden");
-        document.getElementById("game-hud").classList.remove("hidden");
-
-        gsap.to(this.camera.position, {
-          duration: 1.1,
-          ease: "power2.out"
-        });
-      }
-
-      returnToMenu() {
-        this.mode = "MENU";
-        this.vnEngine.close();
-        document.getElementById("game-hud").classList.add("hidden");
-        document.getElementById("main-menu").classList.remove("hidden");
-      }
-
-      bindEvents() {
-        window.addEventListener("resize", () => {
-          this.camera.aspect = window.innerWidth / window.innerHeight;
-          this.camera.updateProjectionMatrix();
-          this.renderer.setSize(window.innerWidth, window.innerHeight);
-        });
-
-        // Menu Navigation + Audio triggers
-        document.getElementById("btn-quick-play").addEventListener("click", () => {
-          this.soundEngine.playChoice();
-          this.startGameplay();
-        });
-        document.getElementById("btn-open-library").addEventListener("click", () => {
-          this.soundEngine.playClick();
-          this.soundEngine.startBGM();
-          document.getElementById("story-library").classList.remove("hidden");
-        });
-        document.getElementById("btn-close-library").addEventListener("click", () => {
-          this.soundEngine.playClick();
-          document.getElementById("story-library").classList.add("hidden");
-        });
-        document.getElementById("btn-pause-menu").addEventListener("click", () => {
-          this.soundEngine.playClick();
-          this.returnToMenu();
-        });
-
-        // Language & Audio Controls
-        document.getElementById("select-language").addEventListener("change", (e) => {
-          this.soundEngine.playClick();
-          this.setLanguage(e.target.value);
-        });
-        document.getElementById("hud-language-select").addEventListener("change", (e) => {
-          this.soundEngine.playClick();
-          this.setLanguage(e.target.value);
-        });
-        document.getElementById("btn-toggle-audio").addEventListener("click", () => this.toggleAudio());
-        document.getElementById("hud-audio-btn").addEventListener("click", () => this.toggleAudio());
-
-        // Info Modals
-        const backdrop = document.getElementById("info-modal-backdrop");
-        document.querySelectorAll("[data-modal]").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            this.soundEngine.playClick();
-            this.soundEngine.startBGM();
-            const targetId = btn.getAttribute("data-modal");
-            document.querySelectorAll(".modal-section").forEach((s) => s.classList.add("hidden"));
-            document.getElementById(targetId).classList.remove("hidden");
-            backdrop.classList.remove("hidden");
-          });
-        });
-
-        document.getElementById("btn-close-info-modal").addEventListener("click", () => {
-          this.soundEngine.playClick();
-          backdrop.classList.add("hidden");
-        });
-
-        document.getElementById("select-quality").addEventListener("change", (e) => {
-          this.saveSystem.state.quality = e.target.value;
-          this.saveSystem.save();
-          this.applyQuality(e.target.value);
-        });
-
-        document.getElementById("range-sensitivity").addEventListener("input", (e) => {
-          this.saveSystem.state.sensitivity = parseFloat(e.target.value);
-          this.saveSystem.save();
-        });
-
-        document.getElementById("btn-fullscreen-menu").addEventListener("click", () => {
-          this.soundEngine.playClick();
-          if (!document.fullscreenElement) {
-            document.documentElement.requestFullscreen().catch(() => {});
-          } else {
-            document.exitFullscreen().catch(() => {});
-          }
-        });
-
-        window.addEventListener("keydown", (e) => {
-          this.player.keys[e.code] = true;
-          if (e.code === "Space" && this.mode === "PLAYING" && !this.vnEngine.active) {
-            this.player.jump();
-          }
-          if (e.code === "KeyE" && this.mode === "PLAYING" && this.canInteract && !this.vnEngine.active) {
-            this.vnEngine.startChapter("start");
-          }
-        });
-
-        window.addEventListener("keyup", (e) => {
-          this.player.keys[e.code] = false;
-        });
-
-        let isDragging = false;
-        let prevX = 0;
-        let prevY = 0;
-
-        this.canvas.addEventListener("mousedown", (e) => {
-          isDragging = true;
-          prevX = e.clientX;
-          prevY = e.clientY;
-        });
-
-        window.addEventListener("mouseup", () => {
-          isDragging = false;
-        });
-
-        window.addEventListener("mousemove", (e) => {
-          if (!isDragging || this.mode !== "PLAYING" || this.vnEngine.active) return;
-          const sens = this.saveSystem.state.sensitivity * 0.005;
-          this.player.camYaw -= (e.clientX - prevX) * sens;
-          this.player.camPitch = Math.max(0.08, Math.min(1.1, this.player.camPitch + (e.clientY - prevY) * sens));
-          prevX = e.clientX;
-          prevY = e.clientY;
-        });
-
-        let touchCamId = null;
-        let lastTouchX = 0;
-        let lastTouchY = 0;
-
-        this.canvas.addEventListener("touchstart", (e) => {
-          for (const t of e.changedTouches) {
-            if (t.clientX > window.innerWidth * 0.35 && touchCamId === null) {
-              touchCamId = t.identifier;
-              lastTouchX = t.clientX;
-              lastTouchY = t.clientY;
-            }
-          }
-        }, { passive: true });
-
-        this.canvas.addEventListener("touchmove", (e) => {
-          if (this.mode !== "PLAYING" || this.vnEngine.active) return;
-          for (const t of e.changedTouches) {
-            if (t.identifier === touchCamId) {
-              const sens = this.saveSystem.state.sensitivity * 0.007;
-              this.player.camYaw -= (t.clientX - lastTouchX) * sens;
-              this.player.camPitch = Math.max(0.08, Math.min(1.1, this.player.camPitch + (t.clientY - lastTouchY) * sens));
-              lastTouchX = t.clientX;
-              lastTouchY = t.clientY;
-            }
-          }
-        }, { passive: true });
-
-        this.canvas.addEventListener("touchend", (e) => {
-          for (const t of e.changedTouches) {
-            if (t.identifier === touchCamId) touchCamId = null;
-          }
-        });
-
-        const joyZone = document.getElementById("joystick-zone");
-        const joyKnob = document.getElementById("joystick-knob");
-        const maxRadius = 38;
-
-        const handleJoystickMove = (clientX, clientY) => {
-          const rect = joyZone.getBoundingClientRect();
-          const centerX = rect.left + rect.width / 2;
-          const centerY = rect.top + rect.height / 2;
-          let dx = clientX - centerX;
-          let dy = clientY - centerY;
-          const dist = Math.hypot(dx, dy);
-
-          if (dist > maxRadius) {
-            dx = (dx / dist) * maxRadius;
-            dy = (dy / dist) * maxRadius;
-          }
-
-          joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
-          this.player.joystick.x = dx / maxRadius;
-          this.player.joystick.y = dy / maxRadius;
-        };
-
-        joyZone.addEventListener("touchstart", (e) => {
-          e.preventDefault();
-          const t = e.changedTouches[0];
-          handleJoystickMove(t.clientX, t.clientY);
-        });
-
-        joyZone.addEventListener("touchmove", (e) => {
-          e.preventDefault();
-          const t = e.changedTouches[0];
-          handleJoystickMove(t.clientX, t.clientY);
-        });
-
-        const resetJoystick = () => {
-          joyKnob.style.transform = `translate(0px, 0px)`;
-          this.player.joystick.x = 0;
-          this.player.joystick.y = 0;
-        };
-
-        joyZone.addEventListener("touchend", resetJoystick);
-        joyZone.addEventListener("touchcancel", resetJoystick);
-
-        document.getElementById("btn-interact").addEventListener("click", () => {
-          if (this.canInteract && !this.vnEngine.active) this.vnEngine.startChapter("start");
-        });
-        document.getElementById("btn-mobile-interact").addEventListener("click", () => {
-          if (this.canInteract && !this.vnEngine.active) this.vnEngine.startChapter("start");
-        });
-        document.getElementById("btn-mobile-jump").addEventListener("click", () => {
-          if (this.mode === "PLAYING" && !this.vnEngine.active) this.player.jump();
-        });
-      }
-
-      animate() {
-        requestAnimationFrame(() => this.animate());
-        const dt = Math.min(this.clock.getDelta(), 0.05);
-
-        if (this.mode === "MENU") {
-          this.menuAngle += dt * 0.14;
-          this.camera.position.set(
-            Math.sin(this.menuAngle) * 18,
-            7.5,
-            Math.cos(this.menuAngle) * 18
-          );
-          this.camera.lookAt(0, 2.2, -6);
-        } else if (this.mode === "PLAYING") {
-          this.player.update(dt, this.camera, this.vnEngine.active);
-
-          const lang = this.saveSystem.state.language || "formal";
-          const zoneName = this.world.getZoneAt(this.player.mesh.position.x, this.player.mesh.position.z, lang);
-          document.getElementById("hud-zone-name").textContent = zoneName;
-
-          const distToNara = this.player.mesh.position.distanceTo(this.nara.mesh.position);
-          const promptEl = document.getElementById("interaction-prompt");
-
-          if (distToNara < 3.4 && !this.vnEngine.active) {
-            this.canInteract = true;
-            promptEl.classList.remove("hidden");
-            const angleToPlayer = Math.atan2(
-              this.player.mesh.position.x - this.nara.mesh.position.x,
-              this.player.mesh.position.z - this.nara.mesh.position.z
-            );
-            this.nara.mesh.rotation.y += (angleToPlayer - this.nara.mesh.rotation.y) * dt * 5;
-          } else {
-            this.canInteract = false;
-            promptEl.classList.add("hidden");
-          }
         }
 
-        this.renderer.render(this.scene, this.camera);
-      }
-    }
+        function toggleDarkMode() {
+            const html = document.documentElement;
+            html.classList.toggle('dark');
+            localStorage.setItem('quran_theme', html.classList.contains('dark') ? 'dark' : 'light');
+        }
 
-    window.addEventListener("load", () => {
-      window.sanopalz = new SanopalzApp();
-    });
-  </script>
+        // ================= PENGATURAN TAMPILAN =================
+        function toggleSettingsModal() {
+            const modal = document.getElementById('settings-modal');
+            modal.classList.toggle('hidden');
+            modal.classList.toggle('flex');
+        }
+
+        function setArabicSize(sizeClass) {
+            arabicFontSize = sizeClass;
+            document.querySelectorAll('.ayat-arabic').forEach(el => {
+                el.classList.remove('text-2xl', 'text-3xl', 'text-4xl');
+                el.classList.add(sizeClass);
+            });
+            document.querySelectorAll('.size-btn').forEach(btn => {
+                btn.classList.remove('border-emerald-500', 'bg-emerald-50', 'dark:bg-emerald-950', 'text-emerald-700', 'dark:text-emerald-300');
+                btn.classList.add('border-slate-200', 'dark:border-slate-700');
+            });
+            if (event && event.target) {
+                event.target.classList.add('border-emerald-500', 'bg-emerald-50', 'dark:bg-emerald-950', 'text-emerald-700', 'dark:text-emerald-300');
+            }
+        }
+
+        function toggleTextVisibility() {
+            showLatin = document.getElementById('toggle-latin').checked;
+            showTranslation = document.getElementById('toggle-translation').checked;
+
+            document.querySelectorAll('.ayat-latin').forEach(el => el.classList.toggle('hidden', !showLatin));
+            document.querySelectorAll('.ayat-translation').forEach(el => el.classList.toggle('hidden', !showTranslation));
+        }
+
+        // ================= AMBIL DATA DAFTAR SURAH =================
+        async function fetchSurahList() {
+            const loadingEl = document.getElementById('surah-loading');
+            const gridEl = document.getElementById('surah-grid');
+            const errorEl = document.getElementById('surah-error');
+
+            loadingEl.classList.remove('hidden');
+            gridEl.classList.add('hidden');
+            errorEl.classList.add('hidden');
+
+            try {
+                const response = await fetch(`${API_BASE}/surat`);
+                const json = await response.json();
+                if (json.code === 200 && Array.isArray(json.data)) {
+                    allSurahs = json.data;
+                    renderSurahGrid(allSurahs);
+                    loadingEl.classList.add('hidden');
+                    gridEl.classList.remove('hidden');
+                } else {
+                    throw new Error('Format API tidak sesuai');
+                }
+            } catch (err) {
+                console.error(err);
+                loadingEl.classList.add('hidden');
+                errorEl.classList.remove('hidden');
+            }
+        }
+
+        function renderSurahGrid(surahs) {
+            const gridEl = document.getElementById('surah-grid');
+            if (surahs.length === 0) {
+                gridEl.innerHTML = `<div class="col-span-full text-center py-12 text-slate-500">Surah tidak ditemukan.</div>`;
+                return;
+            }
+
+            gridEl.innerHTML = surahs.map(surah => `
+                <div onclick="openSurahDetail(${surah.nomor})" class="group bg-white dark:bg-slate-800/80 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-700/80 hover:border-emerald-500 dark:hover:border-emerald-500 shadow-sm hover:shadow-md transition-all cursor-pointer flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3.5 min-w-0">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-400 font-bold text-sm flex items-center justify-center shrink-0 group-hover:bg-emerald-600 group-hover:text-white transition-colors">
+                            ${surah.nomor}
+                        </div>
+                        <div class="truncate">
+                            <h3 class="font-semibold text-slate-900 dark:text-white truncate group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
+                                ${surah.namaLatin}
+                            </h3>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 truncate">
+                                ${surah.arti} &bull; ${surah.jumlahAyat} Ayat
+                            </p>
+                        </div>
+                    </div>
+                    <div class="text-right shrink-0">
+                        <span class="font-arabic text-2xl text-slate-800 dark:text-slate-200">${surah.nama}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function filterSurahs() {
+            const query = document.getElementById('search-input').value.toLowerCase().trim();
+            const filtered = allSurahs.filter(s => 
+                s.namaLatin.toLowerCase().includes(query) ||
+                s.arti.toLowerCase().includes(query) ||
+                String(s.nomor) === query
+            );
+            renderSurahGrid(filtered);
+        }
+
+        // ================= DETAIL SURAH & DAFTAR AYAT =================
+        async function openSurahDetail(nomor, targetAyat = null) {
+            document.getElementById('view-home').classList.add('hidden');
+            document.getElementById('view-game').classList.add('hidden');
+            document.getElementById('view-detail').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            const loadingEl = document.getElementById('ayat-loading');
+            const listEl = document.getElementById('ayat-list');
+            loadingEl.classList.remove('hidden');
+            listEl.innerHTML = '';
+
+            // Atur tombol navigasi surah
+            document.getElementById('btn-prev-surah').disabled = nomor <= 1;
+            document.getElementById('btn-next-surah').disabled = nomor >= 114;
+
+            // Tampilkan/sembunyikan Bismillah (Al-Fatihah sudah ayat 1, At-Taubah tidak pakai bismillah)
+            const bismillahEl = document.getElementById('bismillah-banner');
+            bismillahEl.classList.toggle('hidden', nomor === 1 || nomor === 9);
+
+            try {
+                const response = await fetch(`${API_BASE}/surat/${nomor}`);
+                const json = await response.json();
+                if (json.code === 200) {
+                    currentSurahData = json.data;
+                    renderSurahDetail(currentSurahData);
+                    loadingEl.classList.add('hidden');
+
+                    if (targetAyat) {
+                        setTimeout(() => {
+                            const targetEl = document.getElementById(`ayat-${targetAyat}`);
+                            if (targetEl) targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        }, 150);
+                    }
+                }
+            } catch (err) {
+                console.error(err);
+                loadingEl.classList.add('hidden');
+                listEl.innerHTML = `<div class="text-center py-10 text-rose-500">Gagal memuat ayat. Silakan coba lagi.</div>`;
+            }
+        }
+
+        function renderSurahDetail(data) {
+            document.getElementById('detail-tempat-turun').textContent = data.tempatTurun;
+            document.getElementById('detail-jumlah-ayat').textContent = `${data.jumlahAyat} Ayat`;
+            document.getElementById('detail-nama-latin').textContent = data.namaLatin;
+            document.getElementById('detail-arti').textContent = data.arti;
+            document.getElementById('detail-nama-arab').textContent = data.nama;
+
+            const listEl = document.getElementById('ayat-list');
+            listEl.innerHTML = data.ayat.map((ayat, index) => `
+                <div id="ayat-${ayat.nomorAyat}" class="ayat-card bg-white dark:bg-slate-800/75 rounded-2xl p-5 sm:p-6 border border-slate-200/80 dark:border-slate-700/80 transition-all">
+                    <!-- Baris Atas: Nomor & Tombol Aksi -->
+                    <div class="flex items-center justify-between gap-2 pb-4 mb-4 border-b border-slate-100 dark:border-slate-700/60">
+                        <span class="px-3 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 text-xs font-bold">
+                            ${data.nomor}:${ayat.nomorAyat}
+                        </span>
+                        <div class="flex items-center gap-1.5">
+                            <button onclick="playAyat(${index})" class="p-2 rounded-xl text-slate-500 hover:text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/60 transition" title="Putar Audio Ayat">
+                                <i data-lucide="play-circle" class="w-4 h-4"></i>
+                            </button>
+                            <button onclick="saveLastRead(${data.nomor}, '${data.namaLatin.replace(/'/g, "\\'")}', ${ayat.nomorAyat})" class="p-2 rounded-xl text-slate-500 hover:text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-950/60 transition" title="Tandai Terakhir Dibaca">
+                                <i data-lucide="bookmark" class="w-4 h-4"></i>
+                            </button>
+                            <button onclick="copyAyat(${index})" class="p-2 rounded-xl text-slate-500 hover:text-sky-600 hover:bg-sky-50 dark:hover:bg-sky-950/60 transition" title="Salin Ayat">
+                                <i data-lucide="copy" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Teks Arab -->
+                    <p dir="rtl" class="ayat-arabic font-arabic arabic-text ${arabicFontSize} text-right text-slate-900 dark:text-white mb-4">
+                        ${ayat.teksArab}
+                    </p>
+
+                    <!-- Teks Latin -->
+                    <p class="ayat-latin text-sm font-medium text-emerald-700 dark:text-emerald-400 mb-2 ${showLatin ? '' : 'hidden'}">
+                        ${ayat.teksLatin}
+                    </p>
+
+                    <!-- Terjemahan Indonesia -->
+                    <p class="ayat-translation text-sm text-slate-600 dark:text-slate-300 leading-relaxed ${showTranslation ? '' : 'hidden'}">
+                        ${ayat.teksIndonesia}
+                    </p>
+                </div>
+            `).join('');
+
+            lucide.createIcons();
+        }
+
+        function navigateSurah(offset) {
+            if (!currentSurahData) return;
+            const target = currentSurahData.nomor + offset;
+            if (target >= 1 && target <= 114) {
+                openSurahDetail(target);
+            }
+        }
+
+        function showHomeView() {
+            stopAudio();
+            stop3DAnimation();
+            document.getElementById('view-detail').classList.add('hidden');
+            document.getElementById('view-game').classList.add('hidden');
+            document.getElementById('view-home').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ================= AUDIO MUROTTAL =================
+        function playAyat(index) {
+            if (!currentSurahData) return;
+            const ayat = currentSurahData.ayat[index];
+            if (!ayat) return;
+
+            currentPlayingIndex = index;
+            const audioUrl = ayat.audio['05'] || Object.values(ayat.audio)[0]; // 05 = Misyari Rasyid
+            
+            // Highlight kartu ayat aktif
+            document.querySelectorAll('.ayat-card').forEach(el => el.classList.remove('ring-2', 'ring-emerald-500'));
+            const activeCard = document.getElementById(`ayat-${ayat.nomorAyat}`);
+            if (activeCard) {
+                activeCard.classList.add('ring-2', 'ring-emerald-500');
+                activeCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+
+            showAudioBar(
+                `QS. ${currentSurahData.namaLatin} : Ayat ${ayat.nomorAyat}`,
+                'Qari: Misyari Rasyid Al-Afasi'
+            );
+
+            audioEl.src = audioUrl;
+            audioEl.play();
+            updatePlayPauseIcon(true);
+
+            // Otomatis lanjut ke ayat berikutnya saat selesai
+            audioEl.onended = () => {
+                if (currentPlayingIndex + 1 < currentSurahData.ayat.length) {
+                    playAyat(currentPlayingIndex + 1);
+                } else {
+                    stopAudio();
+                }
+            };
+        }
+
+        function playFullSurah() {
+            if (!currentSurahData) return;
+            currentPlayingIndex = -1;
+            const fullUrl = currentSurahData.audioFull['05'] || Object.values(currentSurahData.audioFull)[0];
+
+            showAudioBar(
+                `Full Surah ${currentSurahData.namaLatin}`,
+                'Qari: Misyari Rasyid Al-Afasi'
+            );
+
+            audioEl.src = fullUrl;
+            audioEl.play();
+            updatePlayPauseIcon(true);
+            audioEl.onended = () => stopAudio();
+        }
+
+        function showAudioBar(title, subtitle) {
+            document.getElementById('audio-title').textContent = title;
+            document.getElementById('audio-subtitle').textContent = subtitle;
+            document.getElementById('audio-player-bar').classList.remove('translate-y-full');
+        }
+
+        function togglePlayPause() {
+            if (audioEl.paused) {
+                audioEl.play();
+                updatePlayPauseIcon(true);
+            } else {
+                audioEl.pause();
+                updatePlayPauseIcon(false);
+            }
+        }
+
+        function updatePlayPauseIcon(isPlaying) {
+            const btn = document.getElementById('btn-audio-toggle');
+            btn.innerHTML = isPlaying 
+                ? `<i data-lucide="pause" class="w-4 h-4 fill-current"></i>` 
+                : `<i data-lucide="play" class="w-4 h-4 fill-current"></i>`;
+            lucide.createIcons();
+        }
+
+        function stopAudio() {
+            audioEl.pause();
+            audioEl.currentTime = 0;
+            audioEl.onended = null;
+            document.getElementById('audio-player-bar').classList.add('translate-y-full');
+            document.querySelectorAll('.ayat-card').forEach(el => el.classList.remove('ring-2', 'ring-emerald-500'));
+        }
+
+        // ================= BOOKMARK / TERAKHIR DIBACA & SALIN =================
+        function saveLastRead(nomorSurah, namaLatin, nomorAyat) {
+            const data = { nomorSurah, namaLatin, nomorAyat };
+            localStorage.setItem('quran_last_read', JSON.stringify(data));
+            loadLastReadUI();
+            showToast(`Ditandai: ${namaLatin} Ayat ${nomorAyat}`);
+        }
+
+        function loadLastReadUI() {
+            const raw = localStorage.getItem('quran_last_read');
+            if (!raw) return;
+            try {
+                const data = JSON.parse(raw);
+                const label = `${data.namaLatin} : ${data.nomorAyat}`;
+                document.getElementById('last-read-label').textContent = label;
+                document.getElementById('btn-last-read').classList.remove('hidden');
+
+                document.getElementById('banner-last-read-text').textContent = `QS. ${data.namaLatin} Ayat ${data.nomorAyat}`;
+                document.getElementById('mobile-last-read-banner').classList.remove('hidden');
+            } catch (e) {}
+        }
+
+        function goToLastRead() {
+            const raw = localStorage.getItem('quran_last_read');
+            if (!raw) return;
+            const data = JSON.parse(raw);
+            openSurahDetail(data.nomorSurah, data.nomorAyat);
+        }
+
+        function copyAyat(index) {
+            if (!currentSurahData) return;
+            const ayat = currentSurahData.ayat[index];
+            const text = `${ayat.teksArab}\n\n"${ayat.teksIndonesia}"\n(QS. ${currentSurahData.namaLatin}: ${ayat.nomorAyat})`;
+            
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+            
+            showToast('Ayat & terjemahan disalin!');
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.remove('translate-x-full', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-x-full', 'opacity-0');
+            }, 2500);
+        }
+
+        // ================= GAME KUIS INTERAKTIF AL-QUR'AN =================
+        let gameState = {
+            mode: 'tebak_surah',
+            questions: [],
+            currentIndex: 0,
+            score: 0,
+            lives: 3,
+            streak: 0,
+            correctCount: 0,
+            timer: 20,
+            timerInterval: null,
+            answered: false,
+            surahCache: {}
+        };
+
+        // Efek suara sintetis ringan menggunakan Web Audio API
+        function playGameSound(type) {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+
+                if (type === 'correct') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(523.25, ctx.currentTime);
+                    osc.frequency.setValueAtTime(659.25, ctx.currentTime + 0.1);
+                    osc.frequency.setValueAtTime(783.99, ctx.currentTime + 0.2);
+                    gain.gain.setValueAtTime(0.15, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.4);
+                    osc.start();
+                    osc.stop(ctx.currentTime + 0.4);
+                } else {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(220, ctx.currentTime);
+                    osc.frequency.linearRampToValueAtTime(140, ctx.currentTime + 0.3);
+                    gain.gain.setValueAtTime(0.12, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+                    osc.start();
+                    osc.stop(ctx.currentTime + 0.35);
+                }
+            } catch (e) {}
+        }
+
+        function openGameView() {
+            stopAudio();
+            clearInterval(gameState.timerInterval);
+            document.getElementById('view-home').classList.add('hidden');
+            document.getElementById('view-detail').classList.add('hidden');
+            document.getElementById('view-game').classList.remove('hidden');
+
+            document.getElementById('game-lobby').classList.remove('hidden');
+            document.getElementById('game-loading').classList.add('hidden');
+            document.getElementById('game-arena').classList.add('hidden');
+            document.getElementById('game-result').classList.add('hidden');
+
+            const high = localStorage.getItem('quran_game_highscore') || '0';
+            document.getElementById('game-highscore').textContent = high;
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            // Inisialisasi / refresh 3D preview karakter di lobby
+            setTimeout(() => init3DScene('lobby'), 50);
+        }
+
+        function exitGameView() {
+            clearInterval(gameState.timerInterval);
+            stopAudio();
+            stop3DAnimation();
+            showHomeView();
+        }
+
+        async function fetchSurahCached(nomor) {
+            if (gameState.surahCache[nomor]) return gameState.surahCache[nomor];
+            const res = await fetch(`${API_BASE}/surat/${nomor}`);
+            const json = await res.json();
+            if (json.code === 200) {
+                gameState.surahCache[nomor] = json.data;
+                return json.data;
+            }
+            throw new Error('Gagal memuat data surah');
+        }
+
+        async function startGame(mode) {
+            gameState.mode = mode;
+            gameState.questions = [];
+            gameState.currentIndex = 0;
+            gameState.score = 0;
+            gameState.lives = 3;
+            gameState.streak = 0;
+            gameState.correctCount = 0;
+            gameState.answered = false;
+
+            document.getElementById('game-lobby').classList.add('hidden');
+            document.getElementById('game-result').classList.add('hidden');
+            document.getElementById('game-arena').classList.add('hidden');
+            document.getElementById('game-loading').classList.remove('hidden');
+
+            try {
+                if (allSurahs.length === 0) {
+                    const res = await fetch(`${API_BASE}/surat`);
+                    const json = await res.json();
+                    if (json.code === 200) allSurahs = json.data;
+                }
+
+                // Ambil sampel surah populer & juz amma
+                const poolSurahNums = [1, 18, 36, 55, 56, 67];
+                for (let i = 78; i <= 114; i++) poolSurahNums.push(i);
+
+                // Acak dan ambil 6 surah untuk membentuk 10 soal
+                const shuffledNums = poolSurahNums.sort(() => Math.random() - 0.5).slice(0, 6);
+                const loadedSurahs = await Promise.all(shuffledNums.map(n => fetchSurahCached(n)));
+
+                // Bangun 10 soal sesuai mode
+                for (let i = 0; i < 10; i++) {
+                    const surah = loadedSurahs[i % loadedSurahs.length];
+                    const maxIdx = mode === 'lanjut_ayat' ? Math.max(0, surah.ayat.length - 2) : surah.ayat.length - 1;
+                    const ayatIdx = Math.floor(Math.random() * (maxIdx + 1));
+                    const ayat = surah.ayat[ayatIdx];
+
+                    if (mode === 'lanjut_ayat' && surah.ayat[ayatIdx + 1]) {
+                        const nextAyat = surah.ayat[ayatIdx + 1];
+                        const distractors = [];
+                        while (distractors.length < 3) {
+                            const randS = loadedSurahs[Math.floor(Math.random() * loadedSurahs.length)];
+                            const randA = randS.ayat[Math.floor(Math.random() * randS.ayat.length)];
+                            if (randA.teksArab !== nextAyat.teksArab && !distractors.some(d => d.label === randA.teksArab)) {
+                                distractors.push({ label: randA.teksArab, isArabic: true, isCorrect: false });
+                            }
+                        }
+                        const options = [
+                            { label: nextAyat.teksArab, isArabic: true, isCorrect: true },
+                            ...distractors
+                        ].sort(() => Math.random() - 0.5);
+
+                        gameState.questions.push({
+                            promptLabel: `Lanjutkan ayat setelah QS. ${surah.namaLatin} : ${ayat.nomorAyat}`,
+                            arabicText: ayat.teksArab,
+                            audioUrl: null,
+                            options,
+                            info: `QS. ${surah.namaLatin} Ayat ${nextAyat.nomorAyat}: "${nextAyat.teksIndonesia}"`
+                        });
+                    } else if (mode === 'tebak_audio') {
+                        const audioUrl = ayat.audio['05'] || Object.values(ayat.audio)[0];
+                        const distractors = [];
+                        while (distractors.length < 3) {
+                            const randS = allSurahs[Math.floor(Math.random() * allSurahs.length)];
+                            if (randS.nomor !== surah.nomor && !distractors.some(d => d.label.startsWith(randS.namaLatin))) {
+                                distractors.push({ label: `${randS.namaLatin} (${randS.arti})`, isArabic: false, isCorrect: false });
+                            }
+                        }
+                        const options = [
+                            { label: `${surah.namaLatin} (${surah.arti})`, isArabic: false, isCorrect: true },
+                            ...distractors
+                        ].sort(() => Math.random() - 0.5);
+
+                        gameState.questions.push({
+                            promptLabel: 'Dengarkan lantunan ayat berikut, dari surah manakah ini?',
+                            arabicText: null,
+                            audioUrl,
+                            options,
+                            info: `QS. ${surah.namaLatin} Ayat ${ayat.nomorAyat}: "${ayat.teksIndonesia}"`
+                        });
+                    } else {
+                        // Mode default: tebak_surah
+                        const distractors = [];
+                        while (distractors.length < 3) {
+                            const randS = allSurahs[Math.floor(Math.random() * allSurahs.length)];
+                            if (randS.nomor !== surah.nomor && !distractors.some(d => d.label.startsWith(randS.namaLatin))) {
+                                distractors.push({ label: `${randS.namaLatin} (${randS.arti})`, isArabic: false, isCorrect: false });
+                            }
+                        }
+                        const options = [
+                            { label: `${surah.namaLatin} (${surah.arti})`, isArabic: false, isCorrect: true },
+                            ...distractors
+                        ].sort(() => Math.random() - 0.5);
+
+                        gameState.questions.push({
+                            promptLabel: 'Potongan ayat berikut terdapat pada surah apa?',
+                            arabicText: ayat.teksArab,
+                            audioUrl: null,
+                            options,
+                            info: `QS. ${surah.namaLatin} Ayat ${ayat.nomorAyat}: "${ayat.teksIndonesia}"`
+                        });
+                    }
+                }
+
+                document.getElementById('game-loading').classList.add('hidden');
+                document.getElementById('game-arena').classList.remove('hidden');
+                setTimeout(() => init3DScene('arena'), 50);
+                renderGameQuestion();
+
+            } catch (err) {
+                console.error(err);
+                document.getElementById('game-loading').classList.add('hidden');
+                document.getElementById('game-lobby').classList.remove('hidden');
+                showToast('Gagal menyiapkan soal kuis. Periksa koneksi internet.');
+            }
+        }
+
+        function updateGameLivesUI() {
+            const container = document.getElementById('game-lives');
+            if (!container) return;
+            let html = '';
+            for (let i = 0; i < 3; i++) {
+                const active = i < gameState.lives;
+                html += `<i data-lucide="heart" class="w-4 h-4 ${active ? 'text-rose-500 fill-rose-500' : 'text-slate-300 dark:text-slate-600'}"></i>`;
+            }
+            container.innerHTML = html;
+            lucide.createIcons();
+        }
+
+        function renderGameQuestion() {
+            clearInterval(gameState.timerInterval);
+            stopAudio();
+            gameState.answered = false;
+            gameState.timer = 20;
+
+            const q = gameState.questions[gameState.currentIndex];
+            document.getElementById('game-q-num').textContent = gameState.currentIndex + 1;
+            document.getElementById('game-score').textContent = gameState.score;
+            updateGameLivesUI();
+
+            // Update Streak
+            const streakBadge = document.getElementById('game-streak-badge');
+            if (gameState.streak >= 2) {
+                streakBadge.classList.remove('hidden');
+                streakBadge.textContent = `🔥 ${gameState.streak}x`;
+            } else {
+                streakBadge.classList.add('hidden');
+            }
+
+            setCharacterMood('idle', 'Hmm, apa ya jawabannya?');
+
+            const cardContainer = document.getElementById('game-question-card');
+            cardContainer.innerHTML = `
+                <div class="text-center space-y-3">
+                    <p class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">${q.promptLabel}</p>
+                    ${q.arabicText ? `<p dir="rtl" class="font-arabic text-2xl sm:text-3xl leading-loose text-slate-900 dark:text-white bg-slate-50 dark:bg-slate-900/60 p-4 rounded-2xl border border-slate-100 dark:border-slate-700">${q.arabicText}</p>` : ''}
+                    ${q.audioUrl ? `
+                        <div class="py-3">
+                            <button onclick="playQuizAudio('${q.audioUrl}')" class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white font-semibold text-sm shadow transition">
+                                <i data-lucide="volume-2" class="w-5 h-5"></i> Putar Lantunan Ayat
+                            </button>
+                        </div>
+                    ` : ''}
+                </div>
+
+                <div id="game-options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    ${q.options.map((opt, idx) => `
+                        <button onclick="selectGameAnswer(${idx})" id="opt-btn-${idx}"
+                            class="p-4 rounded-2xl border-2 border-slate-200 dark:border-slate-700 hover:border-emerald-500 dark:hover:border-emerald-500 bg-slate-50/70 dark:bg-slate-900/40 text-left transition font-medium ${opt.isArabic ? 'font-arabic text-xl text-right leading-relaxed' : 'text-sm text-slate-800 dark:text-slate-100'}">
+                            ${opt.label}
+                        </button>
+                    `).join('')}
+                </div>
+
+                <div id="game-feedback-box" class="hidden p-4 rounded-2xl text-sm flex flex-col sm:flex-row items-center justify-between gap-3">
+                    <p id="game-feedback-text" class="font-medium"></p>
+                    <button onclick="nextGameQuestion()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs shrink-0 transition">
+                        Lanjut &rarr;
+                    </button>
+                </div>
+            `;
+            lucide.createIcons();
+
+            if (q.audioUrl) {
+                playQuizAudio(q.audioUrl);
+            }
+
+            // Mulai Timer 20 Detik
+            const timerBar = document.getElementById('game-timer-bar');
+            timerBar.style.width = '100%';
+            timerBar.className = 'bg-emerald-500 h-full w-full transition-all duration-100';
+
+            gameState.timerInterval = setInterval(() => {
+                gameState.timer -= 0.1;
+                const pct = Math.max(0, (gameState.timer / 20) * 100);
+                timerBar.style.width = `${pct}%`;
+                if (pct < 30) {
+                    timerBar.className = 'bg-rose-500 h-full transition-all duration-100';
+                } else if (pct < 60) {
+                    timerBar.className = 'bg-amber-500 h-full transition-all duration-100';
+                }
+                if (gameState.timer <= 0) {
+                    clearInterval(gameState.timerInterval);
+                    handleTimeOut();
+                }
+            }, 100);
+        }
+
+        function playQuizAudio(url) {
+            audioEl.src = url;
+            audioEl.play().catch(() => {});
+        }
+
+        function revealQuestionInfo(isSuccess, message) {
+            const q = gameState.questions[gameState.currentIndex];
+            q.options.forEach((opt, idx) => {
+                const btn = document.getElementById(`opt-btn-${idx}`);
+                if (!btn) return;
+                btn.disabled = true;
+                if (opt.isCorrect) {
+                    btn.className = btn.className.replace('border-slate-200 dark:border-slate-700', 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-200');
+                }
+            });
+
+            updateGameLivesUI();
+            const fbBox = document.getElementById('game-feedback-box');
+            const fbText = document.getElementById('game-feedback-text');
+            fbBox.classList.remove('hidden');
+            fbBox.className = `p-4 rounded-2xl text-sm flex flex-col sm:flex-row items-center justify-between gap-3 ${isSuccess ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800' : 'bg-rose-50 dark:bg-rose-950/50 text-rose-800 dark:text-rose-200 border border-rose-200 dark:border-rose-800'}`;
+            fbText.textContent = message;
+        }
+
+        function handleTimeOut() {
+            if (gameState.answered) return;
+            gameState.answered = true;
+            gameState.streak = 0;
+            gameState.lives--;
+            playGameSound('wrong');
+            setCharacterMood('sad', 'Yah, waktunya habis!');
+
+            const q = gameState.questions[gameState.currentIndex];
+            revealQuestionInfo(false, `Waktu habis! ${q.info}`);
+        }
+
+        function selectGameAnswer(idx) {
+            if (gameState.answered) return;
+            gameState.answered = true;
+            clearInterval(gameState.timerInterval);
+
+            const q = gameState.questions[gameState.currentIndex];
+            const chosen = q.options[idx];
+            const chosenBtn = document.getElementById(`opt-btn-${idx}`);
+
+            if (chosen.isCorrect) {
+                playGameSound('correct');
+                gameState.streak++;
+                gameState.correctCount++;
+                const timeBonus = Math.round(gameState.timer * 5);
+                const streakBonus = gameState.streak > 1 ? (gameState.streak * 10) : 0;
+                const earned = 100 + timeBonus + streakBonus;
+                gameState.score += earned;
+                document.getElementById('game-score').textContent = gameState.score;
+
+                setCharacterMood('celebrate', 'Alhamdulillah! Benar! 🎉');
+                revealQuestionInfo(true, `Benar! (+${earned} poin) — ${q.info}`);
+            } else {
+                playGameSound('wrong');
+                gameState.streak = 0;
+                gameState.lives--;
+                if (chosenBtn) {
+                    chosenBtn.className = chosenBtn.className.replace('border-slate-200 dark:border-slate-700', 'border-rose-500 bg-rose-50 dark:bg-rose-950/60 text-rose-800 dark:text-rose-200');
+                }
+                setCharacterMood('sad', 'Astaghfirullah, kurang tepat!');
+                revealQuestionInfo(false, `Kurang tepat. ${q.info}`);
+            }
+        }
+
+        function nextGameQuestion() {
+            if (gameState.lives <= 0 || gameState.currentIndex >= gameState.questions.length - 1) {
+                finishGame();
+            } else {
+                gameState.currentIndex++;
+                renderGameQuestion();
+            }
+        }
+
+        function finishGame() {
+            clearInterval(gameState.timerInterval);
+            stopAudio();
+            document.getElementById('game-arena').classList.add('hidden');
+            document.getElementById('game-result').classList.remove('hidden');
+            setTimeout(() => {
+                init3DScene('result');
+                setCharacterMood(gameState.lives > 0 ? 'celebrate' : 'sad');
+            }, 50);
+
+            const prevHigh = parseInt(localStorage.getItem('quran_game_highscore') || '0', 10);
+            if (gameState.score > prevHigh) {
+                localStorage.setItem('quran_game_highscore', String(gameState.score));
+            }
+
+            document.getElementById('result-title').textContent = gameState.lives > 0 ? 'MasyaAllah, Hebat!' : 'Tetap Semangat Belajar!';
+            document.getElementById('result-subtitle').textContent = gameState.lives > 0
+                ? 'Kamu berhasil menyelesaikan petualangan kuis Al-Qur\'an!'
+                : 'Nyawa habis. Yuk muraja\'ah lagi agar semakin hafal!';
+            document.getElementById('result-final-score').textContent = gameState.score;
+            document.getElementById('result-correct-count').textContent = `${gameState.correctCount} / 10`;
+        }
+
+        // ================= ENGINE 3D KARAKTER & DUNIA INTERAKTIF (THREE.JS) =================
+        let characterConfig = {
+            style: 'ikhwan',        // 'ikhwan' atau 'akhwat'
+            outfitColor: '#059669',
+            headwearColor: '#1e293b',
+            skinColor: '#fed7aa',
+            glasses: false,
+            quran: true
+        };
+
+        let threeState = {
+            scene: null,
+            camera: null,
+            renderer: null,
+            characterGroup: null,
+            leftArm: null,
+            rightArm: null,
+            leftLeg: null,
+            rightLeg: null,
+            sceneryGroup: null,
+            animFrameId: null,
+            activeMode: null, // 'lobby', 'arena', 'result'
+            mood: 'idle',       // 'idle', 'celebrate', 'sad'
+            moodTimer: 0,
+            userRotationY: 0.3,
+            isDragging: false,
+            prevMouseX: 0,
+            clock: new THREE.Clock()
+        };
+
+        function loadCharacterConfig() {
+            const saved = localStorage.getItem('quran_3d_character');
+            if (saved) {
+                try {
+                    characterConfig = { ...characterConfig, ...JSON.parse(saved) };
+                } catch (e) {}
+            }
+            updateCharacterCustomizerUI();
+        }
+
+        function saveCharacterConfig() {
+            localStorage.setItem('quran_3d_character', JSON.stringify(characterConfig));
+        }
+
+        function updateCharacterConfig(key, value) {
+            characterConfig[key] = value;
+            saveCharacterConfig();
+            updateCharacterCustomizerUI();
+            rebuild3DCharacter();
+        }
+
+        function toggleCharacterAccessory(acc) {
+            characterConfig[acc] = !characterConfig[acc];
+            saveCharacterConfig();
+            updateCharacterCustomizerUI();
+            rebuild3DCharacter();
+        }
+
+        function randomizeCharacter() {
+            const styles = ['ikhwan', 'akhwat'];
+            const outfits = ['#059669', '#f8fafc', '#0284c7', '#7c3aed', '#e11d48', '#d97706'];
+            const headwears = ['#1e293b', '#ffffff', '#047857', '#f59e0b', '#ec4899'];
+            const skins = ['#ffedd5', '#fed7aa', '#d99b66', '#8d5524'];
+
+            characterConfig.style = styles[Math.floor(Math.random() * styles.length)];
+            characterConfig.outfitColor = outfits[Math.floor(Math.random() * outfits.length)];
+            characterConfig.headwearColor = headwears[Math.floor(Math.random() * headwears.length)];
+            characterConfig.skinColor = skins[Math.floor(Math.random() * skins.length)];
+            characterConfig.glasses = Math.random() > 0.5;
+            characterConfig.quran = Math.random() > 0.3;
+
+            saveCharacterConfig();
+            updateCharacterCustomizerUI();
+            rebuild3DCharacter();
+        }
+
+        function updateCharacterCustomizerUI() {
+            const btnIkhwan = document.getElementById('btn-style-ikhwan');
+            const btnAkhwat = document.getElementById('btn-style-akhwat');
+            if (btnIkhwan && btnAkhwat) {
+                const activeClass = 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300';
+                const inactiveClass = 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300';
+                btnIkhwan.className = `py-2.5 px-3 rounded-xl border-2 text-xs font-bold flex items-center justify-center gap-2 transition ${characterConfig.style === 'ikhwan' ? activeClass : inactiveClass}`;
+                btnAkhwat.className = `py-2.5 px-3 rounded-xl border-2 text-xs font-bold flex items-center justify-center gap-2 transition ${characterConfig.style === 'akhwat' ? activeClass : inactiveClass}`;
+            }
+
+            const btnGlasses = document.getElementById('btn-acc-glasses');
+            const btnQuran = document.getElementById('btn-acc-quran');
+            if (btnGlasses) {
+                btnGlasses.className = characterConfig.glasses
+                    ? 'px-3 py-1.5 rounded-xl border border-emerald-500 bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 text-xs font-semibold transition'
+                    : 'px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-500 text-xs font-semibold transition';
+            }
+            if (btnQuran) {
+                btnQuran.className = characterConfig.quran
+                    ? 'px-3 py-1.5 rounded-xl border border-emerald-500 bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 text-xs font-semibold transition'
+                    : 'px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-500 text-xs font-semibold transition';
+            }
+        }
+
+        function setCharacterMood(mood, speechText = '') {
+            threeState.mood = mood;
+            threeState.moodTimer = 2.5;
+            const bubble = document.getElementById('character-speech-bubble');
+            if (bubble) {
+                if (speechText) {
+                    bubble.textContent = speechText;
+                    bubble.classList.remove('hidden');
+                    setTimeout(() => bubble.classList.add('hidden'), 2400);
+                } else {
+                    bubble.classList.add('hidden');
+                }
+            }
+        }
+
+        function stop3DAnimation() {
+            if (threeState.animFrameId) {
+                cancelAnimationFrame(threeState.animFrameId);
+                threeState.animFrameId = null;
+            }
+        }
+
+        function build3DCharacterMesh() {
+            const root = new THREE.Group();
+
+            const skinMat = new THREE.MeshStandardMaterial({ color: characterConfig.skinColor, roughness: 0.6 });
+            const outfitMat = new THREE.MeshStandardMaterial({ color: characterConfig.outfitColor, roughness: 0.5 });
+            const headwearMat = new THREE.MeshStandardMaterial({ color: characterConfig.headwearColor, roughness: 0.5 });
+            const eyeMat = new THREE.MeshStandardMaterial({ color: '#0f172a', roughness: 0.2 });
+            const shoeMat = new THREE.MeshStandardMaterial({ color: '#334155', roughness: 0.7 });
+            const goldMat = new THREE.MeshStandardMaterial({ color: '#fbbf24', metalness: 0.5, roughness: 0.3 });
+
+            // 1. Kepala
+            const headGroup = new THREE.Group();
+            headGroup.position.y = 1.55;
+            const headMesh = new THREE.Mesh(new THREE.SphereGeometry(0.36, 24, 24), skinMat);
+            headMesh.castShadow = true;
+            headGroup.add(headMesh);
+
+            // Mata Kiri & Kanan
+            const leftEye = new THREE.Mesh(new THREE.SphereGeometry(0.045, 12, 12), eyeMat);
+            leftEye.position.set(-0.12, 0.04, 0.33);
+            const rightEye = new THREE.Mesh(new THREE.SphereGeometry(0.045, 12, 12), eyeMat);
+            rightEye.position.set(0.12, 0.04, 0.33);
+            headGroup.add(leftEye, rightEye);
+
+            // Senyum
+            const smileGeo = new THREE.TorusGeometry(0.07, 0.015, 8, 16, Math.PI);
+            const smileMesh = new THREE.Mesh(smileGeo, eyeMat);
+            smileMesh.rotation.z = Math.PI;
+            smileMesh.position.set(0, -0.07, 0.34);
+            headGroup.add(smileMesh);
+
+            // Kacamata (Opsional)
+            if (characterConfig.glasses) {
+                const frameMat = new THREE.MeshStandardMaterial({ color: '#1e293b', metalness: 0.6, roughness: 0.2 });
+                const leftRim = new THREE.Mesh(new THREE.TorusGeometry(0.085, 0.015, 8, 20), frameMat);
+                leftRim.position.set(-0.12, 0.04, 0.35);
+                const rightRim = new THREE.Mesh(new THREE.TorusGeometry(0.085, 0.015, 8, 20), frameMat);
+                rightRim.position.set(0.12, 0.04, 0.35);
+                const bridge = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.015, 0.015), frameMat);
+                bridge.position.set(0, 0.05, 0.35);
+                headGroup.add(leftRim, rightRim, bridge);
+            }
+
+            // Tutup Kepala: Peci (Ikhwan) atau Hijab (Akhwat)
+            if (characterConfig.style === 'ikhwan') {
+                const peci = new THREE.Mesh(new THREE.CylinderGeometry(0.31, 0.33, 0.22, 24), headwearMat);
+                peci.position.set(0, 0.28, 0);
+                peci.castShadow = true;
+                headGroup.add(peci);
+            } else {
+                // Kerudung / Hijab
+                const hijabHood = new THREE.Mesh(new THREE.SphereGeometry(0.41, 24, 24), headwearMat);
+                hijabHood.position.set(0, 0.02, -0.04);
+                hijabHood.castShadow = true;
+                headGroup.add(hijabHood);
+
+                const hijabShawl = new THREE.Mesh(new THREE.ConeGeometry(0.48, 0.75, 24), headwearMat);
+                hijabShawl.position.set(0, -0.35, -0.02);
+                hijabShawl.castShadow = true;
+                headGroup.add(hijabShawl);
+            }
+            root.add(headGroup);
+
+            // 2. Badan / Busana
+            if (characterConfig.style === 'ikhwan') {
+                const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.34, 0.75, 20), outfitMat);
+                torso.position.y = 0.85;
+                torso.castShadow = true;
+                root.add(torso);
+
+                // Aksen Kancing Koko
+                const placket = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.45, 0.04), goldMat);
+                placket.position.set(0, 0.98, 0.29);
+                root.add(placket);
+            } else {
+                // Gamis panjang anggun
+                const gamis = new THREE.Mesh(new THREE.CylinderGeometry(0.27, 0.48, 1.15, 24), outfitMat);
+                gamis.position.y = 0.65;
+                gamis.castShadow = true;
+                root.add(gamis);
+            }
+
+            // 3. Lengan Kiri & Kanan
+            const leftArm = new THREE.Group();
+            leftArm.position.set(-0.38, 1.12, 0);
+            const leftSleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.08, 0.5, 16), outfitMat);
+            leftSleeve.position.y = -0.22;
+            leftSleeve.castShadow = true;
+            const leftHand = new THREE.Mesh(new THREE.SphereGeometry(0.085, 12, 12), skinMat);
+            leftHand.position.y = -0.48;
+            leftArm.add(leftSleeve, leftHand);
+            root.add(leftArm);
+
+            const rightArm = new THREE.Group();
+            rightArm.position.set(0.38, 1.12, 0);
+            const rightSleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.08, 0.5, 16), outfitMat);
+            rightSleeve.position.y = -0.22;
+            rightSleeve.castShadow = true;
+            const rightHand = new THREE.Mesh(new THREE.SphereGeometry(0.085, 12, 12), skinMat);
+            rightHand.position.y = -0.48;
+            rightArm.add(rightSleeve, rightHand);
+
+            // Mushaf Al-Qur'an di tangan kanan (Opsional)
+            if (characterConfig.quran) {
+                const quranGroup = new THREE.Group();
+                const cover = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.30, 0.06), new THREE.MeshStandardMaterial({ color: '#065f46', roughness: 0.4 }));
+                const pages = new THREE.Mesh(new THREE.BoxGeometry(0.21, 0.27, 0.065), new THREE.MeshStandardMaterial({ color: '#fef3c7' }));
+                const ornament = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.16, 0.068), goldMat);
+                quranGroup.add(cover, pages, ornament);
+                quranGroup.position.set(-0.08, -0.45, 0.16);
+                quranGroup.rotation.set(-0.5, 0.2, 0.1);
+                rightArm.add(quranGroup);
+                rightArm.rotation.x = -0.45;
+            }
+            root.add(rightArm);
+
+            // 4. Kaki Kiri & Kanan
+            const leftLeg = new THREE.Group();
+            leftLeg.position.set(-0.15, 0.48, 0);
+            const leftLegMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.09, 0.45, 16), shoeMat);
+            leftLegMesh.position.y = -0.22;
+            leftLeg.add(leftLegMesh);
+
+            const rightLeg = new THREE.Group();
+            rightLeg.position.set(0.15, 0.48, 0);
+            const rightLegMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.09, 0.45, 16), shoeMat);
+            rightLegMesh.position.y = -0.22;
+            rightLeg.add(rightLegMesh);
+
+            root.add(leftLeg, rightLeg);
+
+            threeState.leftArm = leftArm;
+            threeState.rightArm = rightArm;
+            threeState.leftLeg = leftLeg;
+            threeState.rightLeg = rightLeg;
+
+            return root;
+        }
+
+        function rebuild3DCharacter() {
+            if (!threeState.scene) return;
+            if (threeState.characterGroup) {
+                threeState.scene.remove(threeState.characterGroup);
+            }
+            threeState.characterGroup = build3DCharacterMesh();
+            threeState.scene.add(threeState.characterGroup);
+        }
+
+        function buildIslamicGardenScenery(isArena) {
+            const group = new THREE.Group();
+
+            // Lantai Rumput Hijau
+            const ground = new THREE.Mesh(
+                new THREE.CylinderGeometry(isArena ? 14 : 3.2, isArena ? 14 : 3.2, 0.3, 32),
+                new THREE.MeshStandardMaterial({ color: '#10b981', roughness: 0.8 })
+            );
+            ground.position.y = -0.15;
+            ground.receiveShadow = true;
+            group.add(ground);
+
+            // Jalan Setapak Marmer Krem
+            const path = new THREE.Mesh(
+                new THREE.BoxGeometry(1.4, 0.04, isArena ? 24 : 4),
+                new THREE.MeshStandardMaterial({ color: '#fef3c7', roughness: 0.5 })
+            );
+            path.position.y = 0.01;
+            path.receiveShadow = true;
+            group.add(path);
+
+            // Ornamen Pilar / Lentera & Pepohonan di sisi jalan
+            const treeTrunkMat = new THREE.MeshStandardMaterial({ color: '#92400e', roughness: 0.8 });
+            const treeLeafMat = new THREE.MeshStandardMaterial({ color: '#047857', roughness: 0.6 });
+            const lanternMat = new THREE.MeshStandardMaterial({ color: '#fbbf24', emissive: '#f59e0b', emissiveIntensity: 0.4 });
+
+            const positions = isArena
+                ? [[-2.2, -3], [2.2, -3], [-2.5, -8], [2.5, -8], [-2.2, 2], [2.2, 2]]
+                : [[-1.6, -1.2], [1.6, -1.2]];
+
+            positions.forEach(([x, z], idx) => {
+                if (idx % 2 === 0) {
+                    // Pohon bergaya low-poly
+                    const tree = new THREE.Group();
+                    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.16, 0.8, 12), treeTrunkMat);
+                    trunk.position.y = 0.4;
+                    const leaves = new THREE.Mesh(new THREE.DodecahedronGeometry(0.55), treeLeafMat);
+                    leaves.position.y = 1.05;
+                    leaves.castShadow = true;
+                    tree.add(trunk, leaves);
+                    tree.position.set(x, 0, z);
+                    group.add(tree);
+                } else {
+                    // Lentera Taman Islami
+                    const lamp = new THREE.Group();
+                    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.07, 1.1, 10), new THREE.MeshStandardMaterial({ color: '#334155' }));
+                    pole.position.y = 0.55;
+                    const bulb = new THREE.Mesh(new THREE.OctahedronGeometry(0.18), lanternMat);
+                    bulb.position.y = 1.2;
+                    lamp.add(pole, bulb);
+                    lamp.position.set(x, 0, z);
+                    group.add(lamp);
+                }
+            });
+
+            return group;
+        }
+
+        function init3DScene(mode) {
+            stop3DAnimation();
+            threeState.activeMode = mode;
+
+            const containerId = mode === 'lobby'
+                ? 'three-lobby-container'
+                : mode === 'arena'
+                    ? 'three-arena-container'
+                    : 'three-result-container';
+
+            const container = document.getElementById(containerId);
+            if (!container) return;
+
+            container.innerHTML = '';
+            const width = container.clientWidth || 320;
+            const height = container.clientHeight || 240;
+
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
+
+            if (mode === 'arena') {
+                camera.position.set(2.4, 1.9, 3.2);
+                camera.lookAt(0, 1.0, 0);
+            } else {
+                camera.position.set(0, 1.45, 3.3);
+                camera.lookAt(0, 1.05, 0);
+            }
+
+            const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(width, height);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.shadowMap.enabled = true;
+            container.appendChild(renderer.domElement);
+
+            // Pencahayaan Hangat & Lembut
+            const hemiLight = new THREE.HemisphereLight(0xffffff, 0x065f46, 0.95);
+            hemiLight.position.set(0, 10, 0);
+            scene.add(hemiLight);
+
+            const dirLight = new THREE.DirectionalLight(0xfffbeb, 0.85);
+            dirLight.position.set(4, 7, 5);
+            dirLight.castShadow = true;
+            scene.add(dirLight);
+
+            threeState.scene = scene;
+            threeState.camera = camera;
+            threeState.renderer = renderer;
+
+            // Lingkungan Taman & Karakter 3D
+            threeState.sceneryGroup = buildIslamicGardenScenery(mode === 'arena');
+            scene.add(threeState.sceneryGroup);
+
+            threeState.characterGroup = build3DCharacterMesh();
+            scene.add(threeState.characterGroup);
+
+            // Interaksi Rotasi 360 derajat di Lobby
+            if (mode === 'lobby') {
+                const onDown = (clientX) => {
+                    threeState.isDragging = true;
+                    threeState.prevMouseX = clientX;
+                };
+                const onMove = (clientX) => {
+                    if (!threeState.isDragging) return;
+                    const deltaX = clientX - threeState.prevMouseX;
+                    threeState.userRotationY += deltaX * 0.015;
+                    threeState.prevMouseX = clientX;
+                };
+                const onUp = () => { threeState.isDragging = false; };
+
+                renderer.domElement.addEventListener('mousedown', e => onDown(e.clientX));
+                window.addEventListener('mousemove', e => onMove(e.clientX));
+                window.addEventListener('mouseup', onUp);
+
+                renderer.domElement.addEventListener('touchstart', e => {
+                    if (e.touches.length > 0) onDown(e.touches[0].clientX);
+                }, { passive: true });
+                renderer.domElement.addEventListener('touchmove', e => {
+                    if (e.touches.length > 0) onMove(e.touches[0].clientX);
+                }, { passive: true });
+                renderer.domElement.addEventListener('touchend', onUp);
+            }
+
+            // Responsif saat resize layar
+            const handleResize = () => {
+                if (!container || threeState.activeMode !== mode) return;
+                const newW = container.clientWidth;
+                const newH = container.clientHeight;
+                if (newW > 0 && newH > 0) {
+                    camera.aspect = newW / newH;
+                    camera.updateProjectionMatrix();
+                    renderer.setSize(newW, newH);
+                }
+            };
+            window.addEventListener('resize', handleResize);
+
+            // Loop Animasi 3D
+            function animate3D() {
+                threeState.animFrameId = requestAnimationFrame(animate3D);
+                const dt = threeState.clock.getDelta();
+                const elapsed = threeState.clock.getElapsedTime();
+
+                if (threeState.characterGroup) {
+                    if (threeState.activeMode === 'lobby') {
+                        if (!threeState.isDragging) {
+                            threeState.userRotationY += dt * 0.4;
+                        }
+                        threeState.characterGroup.rotation.y = threeState.userRotationY;
+                        threeState.characterGroup.position.y = Math.sin(elapsed * 2.5) * 0.03;
+                    } else if (threeState.activeMode === 'arena') {
+                        if (threeState.mood === 'celebrate') {
+                            // Melompat gembira & berputar
+                            threeState.characterGroup.position.y = Math.abs(Math.sin(elapsed * 9)) * 0.45;
+                            threeState.characterGroup.rotation.y += dt * 6;
+                            if (threeState.leftArm) threeState.leftArm.rotation.z = -2.4;
+                            threeState.moodTimer -= dt;
+                            if (threeState.moodTimer <= 0) {
+                                threeState.mood = 'idle';
+                                threeState.characterGroup.rotation.y = 0;
+                                if (threeState.leftArm) threeState.leftArm.rotation.z = 0;
+                            }
+                        } else if (threeState.mood === 'sad') {
+                            // Geleng kepala pelan
+                            threeState.characterGroup.position.y = 0;
+                            threeState.characterGroup.rotation.y = Math.sin(elapsed * 12) * 0.25;
+                            threeState.moodTimer -= dt;
+                            if (threeState.moodTimer <= 0) {
+                                threeState.mood = 'idle';
+                                threeState.characterGroup.rotation.y = 0;
+                            }
+                        } else {
+                            // Animasi berjalan maju menyusuri taman
+                            threeState.characterGroup.rotation.y = 0;
+                            threeState.characterGroup.position.y = Math.abs(Math.sin(elapsed * 6)) * 0.05;
+                            if (threeState.leftLeg) threeState.leftLeg.rotation.x = Math.sin(elapsed * 6) * 0.4;
+                            if (threeState.rightLeg) threeState.rightLeg.rotation.x = -Math.sin(elapsed * 6) * 0.4;
+                            if (threeState.leftArm) threeState.leftArm.rotation.x = -Math.sin(elapsed * 6) * 0.3;
+
+                            // Gerakkan pemandangan agar terasa berjalan maju
+                            if (threeState.sceneryGroup) {
+                                threeState.sceneryGroup.position.z += dt * 1.4;
+                                if (threeState.sceneryGroup.position.z > 5) {
+                                    threeState.sceneryGroup.position.z = 0;
+                                }
+                            }
+                        }
+                    } else if (threeState.activeMode === 'result') {
+                        threeState.characterGroup.rotation.y += dt * 1.2;
+                        if (threeState.mood === 'celebrate') {
+                            threeState.characterGroup.position.y = Math.abs(Math.sin(elapsed * 6)) * 0.25;
+                        }
+                    }
+                }
+
+                renderer.render(scene, camera);
+            }
+
+            animate3D();
+        }
+    </script>
 </body>
 </html>
