@@ -547,6 +547,268 @@
             setupKeyboardControls();
         }
 
+        function setWeather(modeId) {
+            const idx = weatherModes.findIndex(w => w.id === modeId);
+            if (idx === -1) return;
+            currentWeatherIdx = idx;
+            const w = weatherModes[idx];
+            if (scene) {
+                scene.background = new THREE.Color(w.bg);
+                scene.fog = new THREE.FogExp2(w.fog, 0.035);
+            }
+            if (sunLight) {
+                sunLight.color = new THREE.Color(w.sunColor);
+                sunLight.intensity = w.sunIntensity;
+            }
+            if (ambientLight) {
+                ambientLight.color = new THREE.Color(w.ambColor);
+            }
+            if (rainMesh) {
+                rainMesh.visible = w.rain;
+            }
+            const iconEl = document.getElementById('weather-icon');
+            if (iconEl) iconEl.textContent = w.icon;
+            const menuLabel = document.getElementById('menu-weather-label');
+            if (menuLabel) menuLabel.textContent = w.name;
+        }
+
+        function cycleTimeOfDay() {
+            const nextIdx = (currentWeatherIdx + 1) % weatherModes.length;
+            setWeather(weatherModes[nextIdx].id);
+            playChoiceSound();
+        }
+
+        function buildEnvironment() {
+            // Jalan aspal Bandung 1990
+            const roadGeo = new THREE.PlaneGeometry(30, 30);
+            const roadMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.85 });
+            const road = new THREE.Mesh(roadGeo, roadMat);
+            road.rotation.x = -Math.PI / 2;
+            road.receiveShadow = true;
+            scene.add(road);
+
+            // Trotoar depan SMA
+            const sidewalkGeo = new THREE.BoxGeometry(24, 0.16, 6);
+            const sidewalkMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.75 });
+            const sidewalk = new THREE.Mesh(sidewalkGeo, sidewalkMat);
+            sidewalk.position.set(0, 0.08, -2.5);
+            sidewalk.receiveShadow = true;
+            scene.add(sidewalk);
+
+            // Pilar Gerbang SMA Bandung
+            const pillarGeo = new THREE.BoxGeometry(0.65, 3.2, 0.65);
+            const pillarMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.5 });
+            const leftPillar = new THREE.Mesh(pillarGeo, pillarMat);
+            leftPillar.position.set(-2.2, 1.6, -2.8);
+            leftPillar.castShadow = true;
+            scene.add(leftPillar);
+
+            const rightPillar = new THREE.Mesh(pillarGeo, pillarMat);
+            rightPillar.position.set(2.2, 1.6, -2.8);
+            rightPillar.castShadow = true;
+            scene.add(rightPillar);
+
+            // Palang Papan Nama Sekolah
+            const signGeo = new THREE.BoxGeometry(5.2, 0.55, 0.25);
+            const signMat = new THREE.MeshStandardMaterial({ color: 0x1e3a8a, roughness: 0.4 });
+            const sign = new THREE.Mesh(signGeo, signMat);
+            sign.position.set(0, 3.1, -2.8);
+            scene.add(sign);
+
+            // Pohon Rindang Jalan Buah Batu
+            const trunkGeo = new THREE.CylinderGeometry(0.22, 0.32, 2.4, 8);
+            const trunkMat = new THREE.MeshStandardMaterial({ color: 0x78350f });
+            const leavesGeo = new THREE.DodecahedronGeometry(1.5, 1);
+            const leavesMat = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.8 });
+
+            [[-4.2, -2.4], [4.5, -2.2], [-5.2, 1.5], [5.0, 1.8]].forEach(([tx, tz]) => {
+                const trunk = new THREE.Mesh(trunkGeo, trunkMat);
+                trunk.position.set(tx, 1.2, tz);
+                trunk.castShadow = true;
+                scene.add(trunk);
+
+                const leaves = new THREE.Mesh(leavesGeo, leavesMat);
+                leaves.position.set(tx, 3.1, tz);
+                leaves.castShadow = true;
+                scene.add(leaves);
+            });
+        }
+
+        function createPersonMesh(shirtColor, pantsColor, hairColor, isFemale = false) {
+            const group = new THREE.Group();
+
+            // Kaki
+            const legGeo = new THREE.CylinderGeometry(0.11, 0.1, 0.85, 10);
+            const legMat = new THREE.MeshStandardMaterial({ color: pantsColor });
+            const leftLeg = new THREE.Mesh(legGeo, legMat);
+            leftLeg.position.set(-0.14, 0.425, 0);
+            leftLeg.castShadow = true;
+            group.add(leftLeg);
+
+            const rightLeg = new THREE.Mesh(legGeo, legMat);
+            rightLeg.position.set(0.14, 0.425, 0);
+            rightLeg.castShadow = true;
+            group.add(rightLeg);
+
+            // Badan / Seragam & Jaket Jeans
+            const torsoGeo = new THREE.CylinderGeometry(0.22, 0.2, 0.78, 12);
+            const torsoMat = new THREE.MeshStandardMaterial({ color: shirtColor });
+            const torso = new THREE.Mesh(torsoGeo, torsoMat);
+            torso.position.y = 1.22;
+            torso.castShadow = true;
+            group.add(torso);
+
+            // Lengan Kiri & Kanan
+            const armGeo = new THREE.CylinderGeometry(0.075, 0.065, 0.65, 8);
+            const leftArm = new THREE.Mesh(armGeo, torsoMat);
+            leftArm.position.set(-0.29, 1.25, 0);
+            leftArm.rotation.z = 0.15;
+            group.add(leftArm);
+
+            const rightArm = new THREE.Mesh(armGeo, torsoMat);
+            rightArm.position.set(0.29, 1.25, 0);
+            rightArm.rotation.z = -0.15;
+            group.add(rightArm);
+            group.userData.rightArm = rightArm;
+
+            // Kepala
+            const headGroup = new THREE.Group();
+            headGroup.position.y = 1.84;
+            const headGeo = new THREE.SphereGeometry(0.24, 16, 16);
+            const skinMat = new THREE.MeshStandardMaterial({ color: 0xfde68a, roughness: 0.6 });
+            const headMesh = new THREE.Mesh(headGeo, skinMat);
+            headMesh.castShadow = true;
+            headGroup.add(headMesh);
+
+            // Rambut
+            const hairMat = new THREE.MeshStandardMaterial({ color: hairColor, roughness: 0.7 });
+            const hairTop = new THREE.Mesh(new THREE.SphereGeometry(0.255, 16, 16, 0, Math.PI * 2, 0, Math.PI * 0.58), hairMat);
+            hairTop.position.y = 0.03;
+            headGroup.add(hairTop);
+
+            if (isFemale) {
+                const backHair = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.45, 0.22), hairMat);
+                backHair.position.set(0, -0.12, -0.14);
+                headGroup.add(backHair);
+            }
+
+            group.add(headGroup);
+            group.userData.head = headGroup;
+            return group;
+        }
+
+        function buildCharacters() {
+            // Dilan: Jaket jeans biru klasik + celana abu SMA
+            dilanGroup = createPersonMesh(0x2563eb, 0x64748b, 0x1e1b18, false);
+            dilanGroup.position.set(-0.85, 0, 0.3);
+            dilanGroup.rotation.y = 0.35;
+            scene.add(dilanGroup);
+
+            // Milea: Seragam putih abu-abu + rambut panjang terurai
+            mileaGroup = createPersonMesh(0xf8fafc, 0x475569, 0x0f172a, true);
+            mileaGroup.position.set(0.85, 0, 0.3);
+            mileaGroup.rotation.y = -0.35;
+            scene.add(mileaGroup);
+        }
+
+        function buildMotorcycle() {
+            motorcycleGroup = new THREE.Group();
+
+            // Roda Depan & Belakang
+            const wheelGeo = new THREE.TorusGeometry(0.32, 0.09, 10, 20);
+            const wheelMat = new THREE.MeshStandardMaterial({ color: 0x0f172a });
+            const frontWheel = new THREE.Mesh(wheelGeo, wheelMat);
+            frontWheel.position.set(0.68, 0.4, 0);
+            motorcycleGroup.add(frontWheel);
+
+            const backWheel = new THREE.Mesh(wheelGeo, wheelMat);
+            backWheel.position.set(-0.68, 0.4, 0);
+            motorcycleGroup.add(backWheel);
+
+            // Tangki Klasik CB100 Merah Marun
+            const tankGeo = new THREE.BoxGeometry(0.65, 0.28, 0.34);
+            const tankMat = new THREE.MeshStandardMaterial({ color: 0xb91c1c, metalness: 0.4, roughness: 0.3 });
+            const tank = new THREE.Mesh(tankGeo, tankMat);
+            tank.position.set(0.15, 0.85, 0);
+            tank.castShadow = true;
+            motorcycleGroup.add(tank);
+
+            // Jok Hitam Panjang
+            const seatGeo = new THREE.BoxGeometry(0.75, 0.16, 0.32);
+            const seatMat = new THREE.MeshStandardMaterial({ color: 0x1e293b });
+            const seat = new THREE.Mesh(seatGeo, seatMat);
+            seat.position.set(-0.42, 0.8, 0);
+            motorcycleGroup.add(seat);
+
+            // Lampu Depan Klasik
+            const lamp = new THREE.Mesh(
+                new THREE.SphereGeometry(0.11, 12, 12),
+                new THREE.MeshBasicMaterial({ color: 0xfef08a })
+            );
+            lamp.position.set(0.75, 0.92, 0);
+            motorcycleGroup.add(lamp);
+
+            motorcycleGroup.position.set(-2.3, 0, -0.6);
+            motorcycleGroup.rotation.y = 0.5;
+            scene.add(motorcycleGroup);
+        }
+
+        function buildFloatingLeaves() {
+            const count = 80;
+            const positions = new Float32Array(count * 3);
+            for (let i = 0; i < count * 3; i += 3) {
+                positions[i] = (Math.random() - 0.5) * 14;
+                positions[i + 1] = Math.random() * 6;
+                positions[i + 2] = (Math.random() - 0.5) * 10;
+            }
+            const geo = new THREE.BufferGeometry();
+            geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+            const mat = new THREE.PointsMaterial({ color: 0xfbbf24, size: 0.12, transparent: true, opacity: 0.75 });
+            particlesMesh = new THREE.Points(geo, mat);
+            scene.add(particlesMesh);
+        }
+
+        function buildRainSystem() {
+            const count = 450;
+            const positions = new Float32Array(count * 3);
+            for (let i = 0; i < count * 3; i += 3) {
+                positions[i] = (Math.random() - 0.5) * 16;
+                positions[i + 1] = Math.random() * 8;
+                positions[i + 2] = (Math.random() - 0.5) * 14;
+            }
+            const geo = new THREE.BufferGeometry();
+            geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+            const mat = new THREE.PointsMaterial({ color: 0x93c5fd, size: 0.08, transparent: true, opacity: 0.65 });
+            rainMesh = new THREE.Points(geo, mat);
+            rainMesh.visible = false;
+            scene.add(rainMesh);
+        }
+
+        function setupCameraControls() {
+            const dom = renderer.domElement;
+            dom.addEventListener('pointerdown', (e) => {
+                isDragging = true;
+                prevMouse = { x: e.clientX, y: e.clientY };
+            });
+            window.addEventListener('pointerup', () => {
+                isDragging = false;
+            });
+            window.addEventListener('pointermove', (e) => {
+                if (!isDragging || gameMode !== 'vn') return;
+                const dx = e.clientX - prevMouse.x;
+                const dy = e.clientY - prevMouse.y;
+                prevMouse = { x: e.clientX, y: e.clientY };
+                currentCameraAngle.theta = Math.max(-0.9, Math.min(0.9, currentCameraAngle.theta - dx * 0.006));
+                currentCameraAngle.phi = Math.max(-0.05, Math.min(0.45, currentCameraAngle.phi + dy * 0.005));
+            });
+            window.addEventListener('resize', () => {
+                if (!camera || !renderer) return;
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+        }
+
         function buildTargetMarker() {
             const ringGeo = new THREE.RingGeometry(0.45, 0.65, 32);
             const ringMat = new THREE.MeshBasicMaterial({ color: 0xfbbf24, side: THREE.DoubleSide, transparent: true, opacity: 0.85 });
@@ -1133,14 +1395,30 @@
                 dialogEl.textContent = fullCurrentText;
                 dialogEl.classList.remove('typing-cursor');
 
-                if (node.choices && node.choices.length > 0) {
+                if (node.triggerMiniGame) {
+                    document.getElementById('next-indicator').textContent = 'Klik untuk buka TTS Dilan ▾';
+                } else if (node.choices && node.choices.length > 0) {
                     document.getElementById('next-indicator').classList.add('hidden');
                     renderChoices(node.choices);
                 } else {
                     document.getElementById('next-indicator').textContent = 'Klik untuk lanjut ▾';
                     scheduleAutoNext();
                 }
-            });
+                return;
+            }
+
+            // Jika memicu mini-game TTS Dilan
+            if (node.triggerMiniGame) {
+                playChoiceSound();
+                document.getElementById('minigame-modal').classList.remove('hidden');
+                return;
+            }
+
+            // Jika tidak ada pilihan, lanjut ke node berikutnya
+            if (!node.choices && node.next) {
+                playChoiceSound();
+                loadNode(node.next);
+            }
         }
 
         function exitInteractiveModes() {
@@ -1278,37 +1556,6 @@
             updateAffectionUI();
             playChoiceSound();
             loadNode('gameplay_ride_bandung');
-        }
-                return;
-            }
-
-            // Jika memicu mini-game TTS Dilan
-            if (node.triggerMiniGame) {
-                playChoiceSound();
-                document.getElementById('minigame-modal').classList.remove('hidden');
-                return;
-            }
-
-            // Jika tidak ada pilihan, lanjut ke node berikutnya
-            if (!node.choices && node.next) {
-                playChoiceSound();
-                loadNode(node.next);
-            }
-        }
-
-        function answerMiniGame(ans) {
-            document.getElementById('minigame-modal').classList.add('hidden');
-            unlockCollectible('item_tts');
-            if (ans === 'Rindu') {
-                affectionScore += 20;
-                showToast('🎉', 'Jawaban Tepat! +20% Baper Milea!');
-            } else {
-                affectionScore += 10;
-                showToast('😄', 'Dilan tertawa: "Jawabannya RINDU, Milea!"');
-            }
-            updateAffectionUI();
-            playChoiceSound();
-            loadNode('scene_rain');
         }
 
         function renderChoices(choices) {
