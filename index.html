@@ -260,37 +260,37 @@
     </div>
   </div>
 
-          <!-- Settings Content -->
-          <div id="modal-settings" class="modal-section hidden">
-            <span class="text-xs uppercase tracking-widest text-violet-400 font-semibold">Pengaturan Sistem</span>
-            <h3 class="font-display text-2xl font-bold text-white mt-1 mb-4">Bahasa, Audio & Grafis</h3>
-            <div class="space-y-4 text-sm">
-              <div>
-                <label class="block text-slate-300 mb-1.5 font-medium">Gaya Bahasa (Language Style)</label>
-                <select id="select-language" class="w-full bg-slate-900/90 border border-violet-500/30 rounded-xl px-3.5 py-2.5 text-white focus:outline-none">
-                  <option value="formal" selected>Bahasa Indonesia (Formal / Sastra)</option>
-                  <option value="jaksel">Bahasa Indonesia (Jaksel / Kasual)</option>
-                  <option value="jawa">Bahasa Indonesia (Logat Jawa)</option>
-                </select>
-              </div>
-              <div class="flex items-center justify-between bg-slate-900/60 border border-violet-500/20 rounded-xl px-3.5 py-2.5">
-                <span class="text-slate-300 font-medium">Suara & Musik Latar (Audio)</span>
-                <button id="btn-toggle-audio" class="px-3 py-1 rounded-lg bg-violet-600 text-xs font-bold text-white cursor-pointer">
-                  🔊 Aktif
-                </button>
-              </div>
-              <div>
-                <label class="block text-slate-300 mb-1.5 font-medium">Kualitas Grafis</label>
-                <select id="select-quality" class="w-full bg-slate-900/90 border border-violet-500/30 rounded-xl px-3.5 py-2.5 text-white focus:outline-none">
-                  <option value="high">Tinggi (Bayangan + DPR Tinggi)</option>
-                  <option value="medium" selected>Seimbang (Direkomendasikan)</option>
-                  <option value="low">Performa (Hemat Baterai / Mobile)</option>
-                </select>
-              </div>
-              <div>
-                <label class="block text-slate-300 mb-1.5 font-medium">Sensitivitas Kamera</label>
-                <input id="range-sensitivity" type="range" min="0.5" max="2.5" step="0.1" value="1.2" class="w-full accent-violet-500">
-              </div>
+  <!-- =========================================================
+       UI LAYER 3: SECONDARY MODALS (UNIVERSE, CHARACTERS, SETTINGS, CREDITS)
+       ========================================================= -->
+  <div id="info-modal-backdrop" class="fixed inset-0 z-30 hidden bg-black/75 backdrop-blur-md flex items-center justify-center p-4">
+    <div id="info-modal-card" class="glass-panel max-w-xl w-full rounded-3xl p-6 sm:p-8 relative">
+      <button id="btn-close-info-modal" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-slate-300 hover:text-white cursor-pointer">
+        ✕
+      </button>
+
+      <!-- Universe Content -->
+      <div id="modal-universe" class="modal-section hidden">
+        <span class="text-xs uppercase tracking-widest text-violet-400 font-semibold">Connected Lore</span>
+        <h3 class="font-display text-2xl font-bold text-white mt-1 mb-3">The Arunika Universe</h3>
+        <p class="text-sm text-slate-300 leading-relaxed mb-4">
+          Every story on SANOPALZ unfolds across interconnected districts of a stylized Indonesian literary universe. Choices made in one district echo across timelines, cafes, and campuses.
+        </p>
+        <div class="p-3.5 rounded-2xl bg-violet-950/50 border border-violet-500/25 text-xs text-violet-200">
+          <strong>Licensing & IP Integrity:</strong> All Wattpad and literary adaptations require explicit written permission from original authors and rights holders.
+        </div>
+      </div>
+
+      <!-- Characters Content -->
+      <div id="modal-characters" class="modal-section hidden">
+        <span class="text-xs uppercase tracking-widest text-violet-400 font-semibold">Featured Cast</span>
+        <h3 class="font-display text-2xl font-bold text-white mt-1 mb-4">Characters</h3>
+        <div class="space-y-3">
+          <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10 flex items-center gap-4">
+            <div class="w-12 h-12 rounded-xl bg-violet-600/40 border border-violet-400/40 flex items-center justify-center font-bold text-violet-200">AR</div>
+            <div>
+              <h4 class="font-bold text-white text-sm">Arka Pratama</h4>
+              <p class="text-xs text-slate-300 mt-0.5">Transfer student at SMA Arunika who observes the world through sketches and quiet curiosity.</p>
             </div>
           </div>
           <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10 flex items-center gap-4">
@@ -305,19 +305,33 @@
 
       <!-- Settings Content -->
       <div id="modal-settings" class="modal-section hidden">
-        <span class="text-xs uppercase tracking-widest text-violet-400 font-semibold">System Preferences</span>
-        <h3 class="font-display text-2xl font-bold text-white mt-1 mb-4">Graphics & Controls</h3>
+        <span class="text-xs uppercase tracking-widest text-violet-400 font-semibold">Pengaturan Sistem</span>
+        <h3 class="font-display text-2xl font-bold text-white mt-1 mb-4">Bahasa, Audio & Grafis</h3>
         <div class="space-y-4 text-sm">
           <div>
-            <label class="block text-slate-300 mb-1.5 font-medium">Graphics Quality</label>
+            <label class="block text-slate-300 mb-1.5 font-medium">Gaya Bahasa (Language Style)</label>
+            <select id="select-language" class="w-full bg-slate-900/90 border border-violet-500/30 rounded-xl px-3.5 py-2.5 text-white focus:outline-none">
+              <option value="formal" selected>Bahasa Indonesia (Formal / Sastra)</option>
+              <option value="jaksel">Bahasa Indonesia (Jaksel / Kasual)</option>
+              <option value="jawa">Bahasa Indonesia (Logat Jawa)</option>
+            </select>
+          </div>
+          <div class="flex items-center justify-between bg-slate-900/60 border border-violet-500/20 rounded-xl px-3.5 py-2.5">
+            <span class="text-slate-300 font-medium">Suara & Musik Latar (Audio)</span>
+            <button id="btn-toggle-audio" class="px-3 py-1 rounded-lg bg-violet-600 text-xs font-bold text-white cursor-pointer">
+              🔊 Aktif
+            </button>
+          </div>
+          <div>
+            <label class="block text-slate-300 mb-1.5 font-medium">Kualitas Grafis</label>
             <select id="select-quality" class="w-full bg-slate-900/90 border border-violet-500/30 rounded-xl px-3.5 py-2.5 text-white focus:outline-none">
-              <option value="high">High (Shadows + High DPR)</option>
-              <option value="medium" selected>Balanced (Recommended)</option>
-              <option value="low">Performance (Mobile / Battery Saver)</option>
+              <option value="high">Tinggi (Bayangan + DPR Tinggi)</option>
+              <option value="medium" selected>Seimbang (Direkomendasikan)</option>
+              <option value="low">Performa (Hemat Baterai / Mobile)</option>
             </select>
           </div>
           <div>
-            <label class="block text-slate-300 mb-1.5 font-medium">Camera Sensitivity</label>
+            <label class="block text-slate-300 mb-1.5 font-medium">Sensitivitas Kamera</label>
             <input id="range-sensitivity" type="range" min="0.5" max="2.5" step="0.1" value="1.2" class="w-full accent-violet-500">
           </div>
         </div>
