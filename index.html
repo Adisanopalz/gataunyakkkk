@@ -1,1849 +1,1421 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Visual Novel 3D - Dilan: Dia adalah Dilanku Tahun 1990</title>
-    <!-- Tailwind CSS untuk UI yang responsif dan modern -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Three.js untuk lingkungan 3D -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-    <!-- Tone.js untuk efek suara & musik latar prosedural -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
-    <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
-    
-    <style>
-        body {
-            margin: 0;
-            overflow: hidden;
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            background-color: #0f172a;
-            user-select: none;
-        }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SANOPALZ — Stories Beyond Pages</title>
+  
+  <!-- Google Fonts: Cinzel for title, Plus Jakarta Sans for clean UI -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Three.js & GSAP -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
 
-        .handwriting {
-            font-family: 'Patrick Hand', cursive;
-        }
+  <style>
+    :root {
+      --bg-dark: #09080f;
+      --accent-purple: #8b5cf6;
+      --accent-glow: rgba(139, 92, 246, 0.45);
+      --glass-bg: rgba(15, 13, 26, 0.72);
+      --glass-border: rgba(167, 139, 250, 0.22);
+    }
 
-        /* Animasi melayang untuk UI */
-        @keyframes float {
-            0%, 100% { transform: translateY(0px); }
-            50% { transform: translateY(-6px); }
-        }
-        .animate-float {
-            animation: float 3s ease-in-out infinite;
-        }
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+    }
 
-        /* Efek kaca (Glassmorphism) untuk kotak dialog */
-        .vn-dialog-box {
-            background: rgba(15, 23, 42, 0.85);
-            backdrop-filter: blur(14px);
-            -webkit-backdrop-filter: blur(14px);
-            border: 1px solid rgba(255, 255, 255, 0.15);
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
-        }
+    body, html {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg-dark);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      color: #f8fafc;
+    }
 
-        /* Scrollbar kustom untuk Backlog & Galeri */
-        ::-webkit-scrollbar {
-            width: 6px;
-        }
-        ::-webkit-scrollbar-track {
-            background: rgba(15, 23, 42, 0.5);
-        }
-        ::-webkit-scrollbar-thumb {
-            background: rgba(251, 191, 36, 0.4);
-            border-radius: 9999px;
-        }
+    .font-display {
+      font-family: 'Cinzel', serif;
+    }
 
-        /* Kursor berkedip untuk teks ketikan */
-        .typing-cursor::after {
-            content: '▋';
-            animation: blink 1s step-start infinite;
-            color: #fbbf24;
-            margin-left: 2px;
-        }
+    /* Fullscreen 3D Canvas */
+    #game-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 1;
+    }
 
-        @keyframes blink {
-            50% { opacity: 0; }
-        }
+    /* Glassmorphism Panels */
+    .glass-panel {
+      background: var(--glass-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.65);
+    }
 
-        /* Tombol pilihan dengan efek hover */
-        .choice-btn {
-            background: linear-gradient(135deg, rgba(30, 41, 59, 0.9), rgba(15, 23, 42, 0.95));
-            border: 1px solid rgba(251, 191, 36, 0.4);
-            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-        .choice-btn:hover {
-            background: linear-gradient(135deg, #f59e0b, #d97706);
-            color: #0f172a;
-            transform: translateY(-2px) scale(1.01);
-            box-shadow: 0 10px 25px -5px rgba(245, 158, 11, 0.5);
-            border-color: #fef3c7;
-        }
+    .purple-btn {
+      background: linear-gradient(135deg, #7c3aed 0%, #5b21b6 100%);
+      border: 1px solid rgba(196, 181, 253, 0.35);
+      box-shadow: 0 4px 20px rgba(124, 58, 237, 0.4);
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
 
-        canvas {
-            display: block;
-            width: 100vw;
-            height: 100vh;
-            cursor: grab;
-        }
-        canvas:active {
-            cursor: grabbing;
-        }
-    </style>
+    .purple-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 28px rgba(139, 92, 246, 0.65);
+      border-color: rgba(221, 214, 254, 0.7);
+    }
+
+    .purple-btn:active {
+      transform: translateY(0px);
+    }
+
+    .nav-item {
+      position: relative;
+      transition: all 0.2s ease;
+    }
+
+    .nav-item::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 3px;
+      height: 0%;
+      background: #a78bfa;
+      border-radius: 4px;
+      transition: height 0.2s ease;
+    }
+
+    .nav-item:hover::before {
+      height: 70%;
+    }
+
+    /* Custom Scrollbar for Story Library */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 13, 26, 0.4);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(139, 92, 246, 0.4);
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(139, 92, 246, 0.7);
+    }
+
+    /* Mobile Virtual Joystick */
+    #joystick-zone {
+      position: fixed;
+      bottom: 28px;
+      left: 28px;
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: rgba(15, 13, 26, 0.45);
+      border: 2px solid rgba(167, 139, 250, 0.35);
+      backdrop-filter: blur(6px);
+      z-index: 30;
+      touch-action: none;
+    }
+
+    #joystick-knob {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 48px;
+      height: 48px;
+      margin-top: -24px;
+      margin-left: -24px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #c4b5fd, #7c3aed);
+      box-shadow: 0 0 16px rgba(139, 92, 246, 0.7);
+      pointer-events: none;
+    }
+
+    /* Subtle Vignette */
+    .vignette {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at center, transparent 55%, rgba(5, 4, 10, 0.75) 100%);
+      z-index: 2;
+    }
+  </style>
 </head>
-<body class="text-slate-100">
+<body>
 
-    <!-- Canvas 3D Three.js -->
-    <div id="canvas-container" class="fixed inset-0 z-0"></div>
+  <!-- 3D Viewport -->
+  <canvas id="game-canvas"></canvas>
+  <div class="vignette"></div>
 
-    <!-- Header / Top Bar: Status Cinta & Kontrol -->
-    <div id="top-bar" class="fixed top-0 left-0 right-0 z-20 p-4 flex flex-wrap justify-between items-center pointer-events-none hidden">
-        <!-- Indikator Romansa / Baper Meter -->
-        <div class="pointer-events-auto bg-slate-900/80 backdrop-blur-md border border-slate-700/70 rounded-full px-4 py-2 flex items-center gap-3 shadow-lg">
-            <span class="text-rose-400 text-lg animate-pulse">❤️</span>
-            <div class="flex flex-col">
-                <span class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Tingkat Baper Milea</span>
-                <div class="w-32 sm:w-44 h-2.5 bg-slate-800 rounded-full overflow-hidden mt-0.5">
-                    <div id="affection-bar" class="h-full bg-gradient-to-r from-rose-500 to-amber-400 transition-all duration-500" style="width: 30%;"></div>
-                </div>
-            </div>
-            <span id="affection-text" class="text-xs font-bold text-amber-300">30%</span>
+  <!-- =========================================================
+       UI LAYER 1: MAIN MENU (CINEMATIC OPENING SCREEN)
+       ========================================================= -->
+  <div id="main-menu" class="fixed inset-0 z-20 flex flex-col justify-between p-6 sm:p-12 transition-opacity duration-500">
+    <!-- Top Bar -->
+    <div class="flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-500 to-indigo-700 flex items-center justify-center shadow-lg shadow-violet-500/30 border border-violet-300/30">
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+          </svg>
         </div>
-
-        <!-- Lokasi & Waktu Cerita -->
-        <div class="pointer-events-auto bg-slate-900/80 backdrop-blur-md border border-slate-700/70 rounded-full px-4 py-1.5 text-xs sm:text-sm text-amber-200 font-medium shadow-lg hidden md:flex items-center gap-2">
-            <span id="weather-icon">☀️</span>
-            <span>Bandung, Sept 1990</span>
-            <span class="text-slate-500">•</span>
-            <span id="scene-location" class="text-slate-300">Gerbang SMA</span>
+        <div>
+          <span class="text-xs uppercase tracking-[0.25em] text-violet-300/80 block font-semibold">Interactive 3D Novel Engine</span>
+          <span class="text-xs text-slate-400">v0.3.0 • Phase 1–3 Prototype</span>
         </div>
+      </div>
 
-        <!-- Tombol Kontrol Fitur Lengkap -->
-        <div class="pointer-events-auto flex items-center gap-1.5 sm:gap-2">
-            <!-- Fitur 1: Auto-Play -->
-            <button id="btn-auto" onclick="toggleAutoPlay()" class="bg-slate-900/80 hover:bg-slate-800 backdrop-blur-md border border-slate-700 rounded-full px-3 py-2 text-xs font-semibold text-slate-300 transition shadow-lg" title="Mode Baca Otomatis">
-                ▶ Auto
-            </button>
-            <!-- Fitur 2: Riwayat Dialog (Backlog) -->
-            <button onclick="openHistoryModal()" class="bg-slate-900/80 hover:bg-slate-800 backdrop-blur-md border border-slate-700 rounded-full p-2 text-xs sm:text-sm text-sky-300 transition shadow-lg" title="Riwayat Percakapan">
-                📜
-            </button>
-            <!-- Fitur 3: Save / Load Progress -->
-            <button onclick="saveGame()" class="bg-slate-900/80 hover:bg-slate-800 backdrop-blur-md border border-slate-700 rounded-full p-2 text-xs sm:text-sm text-emerald-300 transition shadow-lg" title="Simpan Cerita">
-                💾
-            </button>
-            <!-- Fitur 4: Buku Harian & Quotes Wattpad -->
-            <button onclick="openDiaryModal()" class="bg-slate-900/80 hover:bg-slate-800 backdrop-blur-md border border-slate-700 rounded-full p-2 text-xs sm:text-sm text-rose-300 transition shadow-lg" title="Buku Harian & Quotes">
-                📔
-            </button>
-            <!-- Fitur 5: Mode Foto (Sembunyikan UI) -->
-            <button onclick="togglePhotoMode()" class="bg-slate-900/80 hover:bg-slate-800 backdrop-blur-md border border-slate-700 rounded-full p-2 text-xs sm:text-sm text-purple-300 transition shadow-lg" title="Mode Foto 3D">
-                📷
-            </button>
-            <button id="btn-audio" onclick="toggleAudio()" class="bg-slate-900/80 hover:bg-slate-800 backdrop-blur-md border border-slate-700 rounded-full p-2 text-xs sm:text-sm text-amber-300 transition shadow-lg" title="Suara / Musik">
-                🔊
-            </button>
-            <button onclick="openCreditsModal()" class="bg-slate-900/80 hover:bg-slate-800 backdrop-blur-md border border-slate-700 rounded-full px-3 py-2 text-xs font-semibold text-slate-200 transition shadow-lg">
-                ℹ️
-            </button>
-        </div>
+      <button id="btn-fullscreen-menu" class="glass-panel px-3.5 py-2 rounded-xl text-xs font-medium text-slate-200 hover:text-white hover:border-violet-400/50 transition flex items-center gap-2">
+        <svg class="w-4 h-4 text-violet-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+        </svg>
+        <span class="hidden sm:inline">Fullscreen</span>
+      </button>
     </div>
 
-    <!-- Tombol Keluar dari Mode Foto -->
-    <button id="exit-photo-btn" onclick="togglePhotoMode()" class="fixed bottom-6 right-6 z-40 bg-slate-900/85 hover:bg-amber-500 hover:text-slate-950 text-white border border-amber-400/50 rounded-full px-4 py-2 text-xs font-bold shadow-xl transition hidden">
-        👁️ Tampilkan UI
-    </button>
+    <!-- Center / Left Branding & Navigation -->
+    <div class="my-auto max-w-xl">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-violet-950/60 border border-violet-500/30 text-violet-300 text-xs font-medium mb-4">
+        <span class="w-2 h-2 rounded-full bg-violet-400 animate-pulse"></span>
+        Connected Indonesian Literary Universe
+      </div>
+      
+      <h1 class="font-display text-5xl sm:text-7xl font-extrabold tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-white via-violet-100 to-violet-400 drop-shadow-[0_4px_24px_rgba(139,92,246,0.45)]">
+        SANOPALZ
+      </h1>
+      <p class="mt-2 text-lg sm:text-xl text-violet-200/90 font-light tracking-wide">
+        Stories Beyond Pages.
+      </p>
 
-    <!-- HUD Misi & Gameplay Real-Time (Berjalan / Motoran / Cutscene) -->
-    <div id="gameplay-hud" class="fixed inset-x-0 top-16 z-20 flex flex-col items-center pointer-events-none hidden">
-        <!-- Banner Misi Interaktif -->
-        <div id="mission-banner" class="bg-slate-950/85 backdrop-blur-md border border-amber-400/50 px-5 py-2.5 rounded-2xl shadow-2xl text-center max-w-md mx-4">
-            <span id="mission-tag" class="text-[10px] uppercase tracking-widest font-bold text-amber-400 block">🎮 Mode Eksplorasi Real-Time</span>
-            <p id="mission-text" class="text-xs sm:text-sm font-semibold text-white mt-0.5">Gerakkan karakter menuju titik tujuan!</p>
-            <div id="mission-progress-wrap" class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden mt-2 hidden">
-                <div id="mission-progress-bar" class="h-full bg-amber-400 transition-all duration-150" style="width: 0%;"></div>
-            </div>
-        </div>
+      <!-- Primary Actions -->
+      <div class="mt-8 flex flex-wrap items-center gap-4">
+        <button id="btn-quick-play" class="purple-btn px-8 py-4 rounded-2xl font-semibold text-white tracking-wide flex items-center gap-3 text-base cursor-pointer">
+          <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          Play Featured Story
+        </button>
+
+        <button id="btn-open-library" class="glass-panel px-7 py-4 rounded-2xl font-semibold text-violet-100 hover:bg-violet-900/30 hover:border-violet-400/50 transition flex items-center gap-2.5 text-base cursor-pointer">
+          <svg class="w-5 h-5 text-violet-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+          </svg>
+          Story Library
+        </button>
+      </div>
+
+      <!-- Secondary Menu Links -->
+      <nav class="mt-8 flex flex-wrap gap-x-6 gap-y-3 text-sm font-medium text-slate-300">
+        <button data-modal="modal-universe" class="nav-item pl-3 py-1 hover:text-violet-300 cursor-pointer">Universe</button>
+        <button data-modal="modal-characters" class="nav-item pl-3 py-1 hover:text-violet-300 cursor-pointer">Characters</button>
+        <button data-modal="modal-settings" class="nav-item pl-3 py-1 hover:text-violet-300 cursor-pointer">Settings</button>
+        <button data-modal="modal-credits" class="nav-item pl-3 py-1 hover:text-violet-300 cursor-pointer">Credits</button>
+      </nav>
     </div>
 
-    <!-- Kontrol Virtual Analog / D-Pad (Mobile & Desktop) untuk Gameplay Real-Time -->
-    <div id="realtime-controls" class="fixed bottom-6 inset-x-0 z-20 px-6 flex justify-between items-end pointer-events-none hidden">
-        <!-- D-Pad / Joystick Kiri -->
-        <div class="pointer-events-auto grid grid-cols-3 gap-1.5 w-36 h-36 bg-slate-900/60 backdrop-blur-md p-2.5 rounded-full border border-white/15 shadow-2xl">
-            <div></div>
-            <button id="btn-up" onpointerdown="setMoveInput('up', true)" onpointerup="setMoveInput('up', false)" onpointerleave="setMoveInput('up', false)" class="bg-slate-800/90 active:bg-amber-500 active:text-slate-950 rounded-xl flex items-center justify-center font-bold text-white shadow">▲</button>
-            <div></div>
-            <button id="btn-left" onpointerdown="setMoveInput('left', true)" onpointerup="setMoveInput('left', false)" onpointerleave="setMoveInput('left', false)" class="bg-slate-800/90 active:bg-amber-500 active:text-slate-950 rounded-xl flex items-center justify-center font-bold text-white shadow">◀</button>
-            <div class="bg-amber-400/20 rounded-full flex items-center justify-center text-[10px] text-amber-300 font-bold">WASD</div>
-            <button id="btn-right" onpointerdown="setMoveInput('right', true)" onpointerup="setMoveInput('right', false)" onpointerleave="setMoveInput('right', false)" class="bg-slate-800/90 active:bg-amber-500 active:text-slate-950 rounded-xl flex items-center justify-center font-bold text-white shadow">▶</button>
-            <div></div>
-            <button id="btn-down" onpointerdown="setMoveInput('down', true)" onpointerup="setMoveInput('down', false)" onpointerleave="setMoveInput('down', false)" class="bg-slate-800/90 active:bg-amber-500 active:text-slate-950 rounded-xl flex items-center justify-center font-bold text-white shadow">▼</button>
-            <div></div>
-        </div>
+    <!-- Footer -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-400 border-t border-white/10 pt-4">
+      <div>Made with love by <span class="text-violet-300 font-semibold">Sanopalz</span>.</div>
+      <div>All adaptations require formal written permission from original rights holders.</div>
+    </div>
+  </div>
 
-        <!-- Tombol Aksi Kontekstual Kanan (Interaksi / Gas Motor / Teduh) -->
-        <div class="pointer-events-auto flex flex-col items-end gap-2">
-            <span class="text-[11px] bg-black/60 text-slate-300 px-3 py-1 rounded-full border border-white/10 hidden sm:inline-block">
-                Gunakan tombol <strong>W A S D / Panah</strong> atau D-Pad
-            </span>
-            <button id="btn-action" onclick="triggerRealtimeAction()" class="px-6 py-4 rounded-full bg-gradient-to-r from-amber-500 to-orange-500 active:scale-95 text-slate-950 font-extrabold text-sm shadow-[0_0_25px_rgba(245,158,11,0.5)] border-2 border-amber-200 transition">
-                ✨ Interaksi
-            </button>
+  <!-- =========================================================
+       UI LAYER 2: STORY HUB / LIBRARY MODAL
+       ========================================================= -->
+  <div id="story-library" class="fixed inset-0 z-30 hidden bg-black/75 backdrop-blur-md p-4 sm:p-8 overflow-y-auto">
+    <div class="max-w-6xl mx-auto">
+      <div class="flex items-center justify-between mb-6">
+        <div>
+          <span class="text-xs uppercase tracking-widest text-violet-400 font-semibold">SANOPALZ Catalog</span>
+          <h2 class="font-display text-2xl sm:text-4xl font-bold text-white mt-1">Story Library</h2>
         </div>
+        <button id="btn-close-library" class="glass-panel px-4 py-2.5 rounded-xl text-sm font-medium text-slate-200 hover:text-white hover:border-violet-400/50 transition cursor-pointer">
+          ← Back to Menu
+        </button>
+      </div>
+
+      <!-- Story Cards Grid -->
+      <div id="story-cards-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Populated dynamically from Story Metadata JSON -->
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       UI LAYER 3: INFO MODALS (UNIVERSE, CHARACTERS, SETTINGS, CREDITS)
+       ========================================================= -->
+  <div id="info-modal-backdrop" class="fixed inset-0 z-40 hidden bg-black/75 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="glass-panel max-w-lg w-full rounded-3xl p-6 sm:p-8 relative border border-violet-400/30">
+      <button id="btn-close-info-modal" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-white/5 hover:bg-white/15 flex items-center justify-center text-slate-300 hover:text-white cursor-pointer">
+        ✕
+      </button>
+
+      <!-- Universe Content -->
+      <div id="modal-universe" class="modal-section hidden">
+        <span class="text-xs uppercase tracking-widest text-violet-400 font-semibold">Connected World</span>
+        <h3 class="font-display text-2xl font-bold text-white mt-1 mb-3">The Arunika Universe</h3>
+        <p class="text-sm text-slate-300 leading-relaxed mb-4">
+          SANOPALZ weaves licensed Indonesian stories into a shared, living 3D world. Walk through SMA Arunika's sun-drenched courtyard, step inside bustling neighborhood cafes, and cross paths with characters from interconnected novels.
+        </p>
+        <div class="p-3.5 rounded-2xl bg-violet-950/40 border border-violet-500/20 text-xs text-violet-200">
+          <strong>Rights & Licensing Policy:</strong> Every literary adaptation on SANOPALZ is produced exclusively with written authorization from the original author or copyright holder.
+        </div>
+      </div>
+
+      <!-- Characters Content -->
+      <div id="modal-characters" class="modal-section hidden">
+        <span class="text-xs uppercase tracking-widest text-violet-400 font-semibold">Featured Cast</span>
+        <h3 class="font-display text-2xl font-bold text-white mt-1 mb-4">Senja di Arunika</h3>
+        <div class="space-y-3">
+          <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10 flex items-center gap-4">
+            <div class="w-12 h-12 rounded-xl bg-indigo-600/40 border border-indigo-400/40 flex items-center justify-center font-bold text-indigo-200">AR</div>
+            <div>
+              <h4 class="font-bold text-white text-sm">Arka Pratama</h4>
+              <p class="text-xs text-slate-300 mt-0.5">A quiet transfer student carrying a sketchbook full of unfinished twilight landscapes.</p>
+            </div>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10 flex items-center gap-4">
+            <div class="w-12 h-12 rounded-xl bg-rose-600/40 border border-rose-400/40 flex items-center justify-center font-bold text-rose-200">NA</div>
+            <div>
+              <h4 class="font-bold text-white text-sm">Nara Kirana</h4>
+              <p class="text-xs text-slate-300 mt-0.5">Student council archivist who spends every golden hour by the courtyard fountain.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Settings Content -->
+      <div id="modal-settings" class="modal-section hidden">
+        <span class="text-xs uppercase tracking-widest text-violet-400 font-semibold">System Preferences</span>
+        <h3 class="font-display text-2xl font-bold text-white mt-1 mb-4">Graphics & Controls</h3>
+        <div class="space-y-4 text-sm">
+          <div>
+            <label class="block text-slate-300 mb-1.5 font-medium">Graphics Quality</label>
+            <select id="select-quality" class="w-full bg-slate-900/90 border border-violet-500/30 rounded-xl px-3.5 py-2.5 text-white focus:outline-none">
+              <option value="high">High (Shadows + High DPR)</option>
+              <option value="medium" selected>Balanced (Recommended)</option>
+              <option value="low">Performance (Mobile / Battery Saver)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-slate-300 mb-1.5 font-medium">Camera Sensitivity</label>
+            <input id="range-sensitivity" type="range" min="0.5" max="2.5" step="0.1" value="1.2" class="w-full accent-violet-500">
+          </div>
+        </div>
+      </div>
+
+      <!-- Credits Content -->
+      <div id="modal-credits" class="modal-section hidden">
+        <span class="text-xs uppercase tracking-widest text-violet-400 font-semibold">About the Platform</span>
+        <h3 class="font-display text-2xl font-bold text-white mt-1 mb-3">Credits</h3>
+        <p class="text-sm text-slate-300 leading-relaxed mb-3">
+          <strong>SANOPALZ</strong> — <em>Stories Beyond Pages.</em><br>
+          Browser-based 3D Interactive Visual Novel Platform built with Three.js, GSAP, and Web Audio.
+        </p>
+        <p class="text-xs text-violet-300 font-medium">
+          Made with love by Sanopalz.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       UI LAYER 4: IN-GAME HUD (THIRD-PERSON EXPLORATION)
+       ========================================================= -->
+  <div id="game-hud" class="fixed inset-0 z-20 pointer-events-none hidden">
+    <!-- Top Left: Location & Story Indicator -->
+    <div class="fixed top-4 left-4 sm:top-6 sm:left-6 pointer-events-auto flex items-center gap-3">
+      <button id="btn-pause-menu" class="glass-panel px-3.5 py-2 rounded-xl text-xs font-semibold text-white hover:border-violet-400/60 transition cursor-pointer">
+        ☰ Menu
+      </button>
+      <div class="glass-panel px-4 py-2 rounded-xl">
+        <div class="text-[10px] uppercase tracking-widest text-violet-400 font-bold">Chapter 01 • Senja di Arunika</div>
+        <div id="hud-zone-name" class="text-xs sm:text-sm font-semibold text-white">SMA Arunika — Courtyard</div>
+      </div>
     </div>
 
-    <!-- Letterbox Cutscene Sinematik -->
-    <div id="cutscene-bars" class="fixed inset-0 z-10 pointer-events-none hidden">
-        <div class="fixed top-0 inset-x-0 h-12 bg-black/95 transition-all duration-500"></div>
-        <div class="fixed bottom-0 inset-x-0 h-12 bg-black/95 transition-all duration-500"></div>
-        <div class="fixed top-3 right-5 text-[11px] font-bold tracking-widest uppercase text-amber-400/90 flex items-center gap-2">
-            <span class="w-2 h-2 rounded-full bg-rose-500 animate-ping"></span> CINEMATIC CUTSCENE 1990
-        </div>
+    <!-- Top Right: Affinity & Controls Hint -->
+    <div class="fixed top-4 right-4 sm:top-6 sm:right-6 flex flex-col items-end gap-2">
+      <div class="glass-panel px-3.5 py-2 rounded-xl flex items-center gap-2 text-xs">
+        <span class="text-rose-400">♥</span>
+        <span class="text-slate-300">Nara Affinity:</span>
+        <span id="hud-affinity" class="font-bold text-white">10</span>
+      </div>
+      <div class="hidden md:block glass-panel px-3 py-1.5 rounded-lg text-[11px] text-slate-300">
+        <span class="text-violet-300 font-semibold">WASD</span> Move • <span class="text-violet-300 font-semibold">SPACE</span> Jump • <span class="text-violet-300 font-semibold">Drag Mouse</span> Camera • <span class="text-violet-300 font-semibold">E</span> Interact
+      </div>
     </div>
 
-    <!-- Notifikasi Toast (Save / Item / Pencapaian) -->
-    <div id="toast-notification" class="fixed top-20 right-4 z-50 bg-slate-900/95 border border-amber-400/60 text-amber-200 px-4 py-2.5 rounded-2xl shadow-2xl text-xs sm:text-sm font-semibold flex items-center gap-2 transform translate-x-full opacity-0 transition-all duration-300 pointer-events-none">
-        <span id="toast-icon">✨</span>
-        <span id="toast-message">Notifikasi</span>
+    <!-- Center Proximity Interaction Prompt -->
+    <div id="interaction-prompt" class="fixed bottom-32 sm:bottom-28 left-1/2 -translate-x-1/2 pointer-events-auto hidden">
+      <button id="btn-interact" class="purple-btn px-5 py-2.5 rounded-full text-sm font-semibold text-white flex items-center gap-2.5 shadow-xl cursor-pointer">
+        <span class="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center text-xs font-bold">E</span>
+        <span id="interaction-label">Talk to Nara</span>
+      </button>
     </div>
 
-    <!-- Petunjuk Kamera 3D -->
-    <div id="camera-hint" class="fixed top-20 left-1/2 -translate-x-1/2 z-10 pointer-events-none opacity-80 transition-opacity duration-500 hidden">
-        <span class="bg-black/50 backdrop-blur-sm text-slate-300 text-[11px] px-3 py-1 rounded-full border border-white/10">
-            🖱️ Geser layar untuk memutar sudut kamera 3D
-        </span>
+    <!-- Mobile Touch Controls -->
+    <div id="joystick-zone" class="pointer-events-auto md:hidden">
+      <div id="joystick-knob"></div>
     </div>
 
-    <!-- Layar Judul (Main Menu) -->
-    <div id="title-screen" class="fixed inset-0 z-30 flex flex-col items-center justify-center p-4 bg-gradient-to-b from-slate-950/75 via-slate-900/60 to-slate-950/90 backdrop-blur-[3px]">
-        <div class="max-w-xl w-full text-center space-y-6 animate-float">
-            <div class="inline-block px-4 py-1.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 text-xs font-bold tracking-widest uppercase">
-                Adaptasi Cerita Populer Wattpad
-            </div>
-            
-            <h1 class="text-4xl sm:text-6xl font-extrabold tracking-tight text-white drop-shadow-[0_4px_20px_rgba(251,191,36,0.3)]">
-                DILAN <span class="text-amber-400 handwriting font-normal">1990</span>
-            </h1>
-            
-            <p class="text-slate-300 text-sm sm:text-base max-w-md mx-auto leading-relaxed">
-                "Jangan rindu. Berat. Kamu gak akan kuat, biar aku saja." — Rasakan kembali kisah romansa klasik Bandung tahun 90-an dalam dunia 3D interaktif.
-            </p>
-
-            <div class="pt-4 flex flex-col sm:flex-row items-center justify-center gap-3">
-                <button onclick="startGame()" class="w-full sm:w-auto px-8 py-3.5 rounded-full bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-bold text-base shadow-[0_0_30px_rgba(245,158,11,0.4)] transition transform hover:scale-105 active:scale-95">
-                    ▶ Mulai Cerita Baru
-                </button>
-                <button id="btn-continue" onclick="loadSavedGame()" class="w-full sm:w-auto px-6 py-3.5 rounded-full bg-emerald-600/90 hover:bg-emerald-500 text-white font-bold text-sm shadow-lg transition hidden">
-                    📂 Lanjutkan Save
-                </button>
-                <button onclick="openCreditsModal()" class="w-full sm:w-auto px-6 py-3.5 rounded-full bg-slate-800/80 hover:bg-slate-700/80 border border-slate-600 text-slate-200 font-semibold text-sm transition">
-                    📜 Kredit & Info
-                </button>
-            </div>
-
-            <!-- Menu Cepat di Layar Awal (Suasana 3D & Quotes) -->
-            <div class="pt-2 flex flex-wrap justify-center gap-2 text-xs">
-                <button onclick="cycleTimeOfDay()" class="px-3.5 py-1.5 rounded-full bg-slate-900/80 hover:bg-slate-800 border border-slate-700 text-amber-300 transition">
-                    🌅 Ubah Suasana 3D: <span id="menu-weather-label">Senja Bandung</span>
-                </button>
-                <button onclick="openDiaryModal()" class="px-3.5 py-1.5 rounded-full bg-slate-900/80 hover:bg-slate-800 border border-slate-700 text-rose-300 transition">
-                    📔 Koleksi Quotes & Hadiah (<span id="menu-quotes-count">0</span>/5)
-                </button>
-            </div>
-        </div>
-
-        <!-- Watermark Pembuat di Layar Awal -->
-        <div class="absolute bottom-6 text-center space-y-1">
-            <p class="text-xs sm:text-sm font-medium text-amber-300/90 tracking-wide">
-                ✨ Made with love by <span class="font-bold text-white">sanopalz</span> ✨
-            </p>
-            <p class="text-[11px] text-slate-400">
-                Cerita Asli Wattpad & Novel oleh <span class="text-slate-200 font-semibold">Pidi Baiq</span>
-            </p>
-        </div>
+    <div class="fixed bottom-7 right-7 flex flex-col gap-3 pointer-events-auto md:hidden">
+      <button id="btn-mobile-jump" class="w-14 h-14 rounded-full glass-panel border-violet-400/40 flex items-center justify-center text-xs font-bold text-white active:scale-95">
+        JUMP
+      </button>
+      <button id="btn-mobile-interact" class="w-14 h-14 rounded-full purple-btn flex items-center justify-center text-xs font-bold text-white active:scale-95">
+        TALK
+      </button>
     </div>
+  </div>
 
-    <!-- Area Interaksi Visual Novel (Pilihan & Kotak Dialog) -->
-    <div id="vn-ui" class="fixed inset-x-0 bottom-0 z-20 p-3 sm:p-6 flex flex-col items-center pointer-events-none hidden">
-        
-        <!-- Container Pilihan Cabang Cerita -->
-        <div id="choices-container" class="w-full max-w-2xl mb-4 flex flex-col gap-2.5 pointer-events-auto hidden">
-            <!-- Tombol pilihan diisi lewat JavaScript -->
+  <!-- =========================================================
+       UI LAYER 5: VISUAL NOVEL DIALOGUE OVERLAY
+       ========================================================= -->
+  <div id="dialogue-overlay" class="fixed inset-0 z-30 hidden flex flex-col justify-end p-4 sm:p-8 bg-gradient-to-t from-black/80 via-transparent to-transparent">
+    <div class="max-w-3xl w-full mx-auto">
+      <!-- Branching Choices Container -->
+      <div id="dialogue-choices" class="flex flex-col gap-2.5 mb-4"></div>
+
+      <!-- Dialogue Box -->
+      <div class="glass-panel rounded-3xl p-5 sm:p-7 border border-violet-400/35 relative">
+        <div class="flex items-center justify-between mb-2">
+          <span id="dialogue-speaker" class="px-3.5 py-1 rounded-full bg-violet-600/40 border border-violet-400/40 text-violet-200 text-xs font-bold tracking-wide">
+            Nara
+          </span>
+          <span id="dialogue-progress" class="text-xs text-slate-400">1 / 4</span>
         </div>
-
-        <!-- Kotak Dialog Utama (Klik untuk lanjut) -->
-        <div id="dialog-box" onclick="handleDialogClick()" class="w-full max-w-3xl vn-dialog-box rounded-3xl p-5 sm:p-6 pointer-events-auto cursor-pointer transition hover:border-amber-400/50">
-            <!-- Tag Nama Karakter & Ekspresi -->
-            <div class="flex items-center justify-between mb-2.5">
-                <div id="speaker-badge" class="inline-block px-4 py-1 rounded-full text-xs sm:text-sm font-bold tracking-wide shadow-md bg-amber-500 text-slate-950">
-                    Dilan
-                </div>
-                <span id="expression-badge" class="text-xs text-slate-300 bg-slate-800/80 px-3 py-1 rounded-full border border-slate-700">
-                    😊 Tersenyum
-                </span>
-            </div>
-
-            <!-- Teks Dialog -->
-            <p id="dialog-text" class="text-slate-100 text-base sm:text-lg leading-relaxed min-h-[3.5rem] sm:min-h-[4rem]">
-                <!-- Teks ketikan muncul di sini -->
-            </p>
-
-            <!-- Footer Kotak Dialog -->
-            <div class="flex justify-between items-center mt-3 pt-2 border-t border-white/10 text-[11px] text-slate-400">
-                <span>made with love by <strong class="text-amber-300">sanopalz</strong></span>
-                <span id="next-indicator" class="text-amber-400 font-semibold animate-pulse">Klik untuk lanjut ▾</span>
-            </div>
+        <p id="dialogue-text" class="text-sm sm:text-base text-slate-100 leading-relaxed min-h-[3.5rem]">
+          ...
+        </p>
+        <div class="mt-4 flex justify-end">
+          <button id="btn-dialogue-next" class="purple-btn px-5 py-2 rounded-xl text-xs font-semibold text-white cursor-pointer">
+            Continue ▸
+          </button>
         </div>
+      </div>
     </div>
+  </div>
 
-    <!-- Layar Akhir (Ending Screen) -->
-    <div id="ending-screen" class="fixed inset-0 z-30 flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-md hidden">
-        <div class="max-w-lg w-full vn-dialog-box rounded-3xl p-6 sm:p-8 text-center space-y-5 border border-amber-400/30">
-            <div id="ending-badge" class="inline-block px-3 py-1 rounded-full bg-rose-500/20 text-rose-300 text-xs font-bold uppercase tracking-wider">
-                Ending Tercapai
-            </div>
-            <h2 id="ending-title" class="text-2xl sm:text-3xl font-bold text-amber-300">
-                Ramalan yang Jadi Kenyataan
-            </h2>
-            <p id="ending-desc" class="text-slate-300 text-sm sm:text-base leading-relaxed">
-                Deskripsi ending...
-            </p>
-            <div class="bg-slate-900/70 rounded-xl p-4 border border-slate-700/60 text-xs text-slate-400 space-y-1">
-                <p>Skor Baper Milea: <strong id="final-score" class="text-amber-400">100%</strong></p>
-                <p>Hadiah & Quotes Terkumpul: <strong id="final-collectibles" class="text-rose-400">0/5</strong></p>
-                <p>Karya Asli Wattpad: <strong class="text-slate-200">Dilan: Dia adalah Dilanku Tahun 1990 (Pidi Baiq)</strong></p>
-                <p class="text-amber-300 pt-1">Made with love by <strong>sanopalz</strong></p>
-            </div>
-            <div class="pt-2 flex flex-col sm:flex-row gap-3 justify-center">
-                <button onclick="restartGame()" class="px-6 py-3 rounded-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm transition shadow-lg">
-                    🔄 Mainkan Ulang Cerita
-                </button>
-                <button onclick="openDiaryModal()" class="px-6 py-3 rounded-full bg-rose-600/90 hover:bg-rose-500 text-white font-semibold text-sm transition">
-                    📔 Buka Buku Harian
-                </button>
-                <button onclick="openCreditsModal()" class="px-6 py-3 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm border border-slate-600 transition">
-                    📜 Kredit
-                </button>
-            </div>
-        </div>
-    </div>
+  <!-- =========================================================
+       MODULAR APPLICATION SCRIPT (ES MODULE ARCHITECTURE)
+       ========================================================= -->
+  <script type="module">
+    /**
+     * =========================================================================
+     * 1. STORY DATA DEFINITIONS (Separated from Engine Logic)
+     * Mirrors: public/stories/senja-di-arunika/metadata.json & chapter-01.json
+     * =========================================================================
+     */
+    const STORY_CATALOG = [
+      {
+        id: "senja-di-arunika",
+        title: "SENJA DI ARUNIKA",
+        author: "Alya Prameswari (Original IP)",
+        genre: "Romance / Slice of Life Drama",
+        synopsis: "Beneath the amber skies of Arunika High, transfer student Arka crosses paths with Nara—a quiet archivist guarding an unsent letter from last summer.",
+        chapters: 1,
+        status: "Playable Demo",
+        rating: "13+",
+        accentColor: "#8b5cf6",
+        featured: true
+      },
+      {
+        id: "jejak-kopi-mentari",
+        title: "JEJAK KOPI & MENTARI",
+        author: "Raka Mahendra (Original IP)",
+        genre: "Youth / Mystery",
+        synopsis: "Every rainy Tuesday at Kedai Sudut Kota, a mysterious barista leaves a riddle written on a paper cup sleeve.",
+        chapters: 5,
+        status: "In Production",
+        rating: "13+",
+        accentColor: "#ec4899",
+        featured: false
+      },
+      {
+        id: "langit-di-atas-stasiun",
+        title: "LANGIT DI ATAS STASIUN",
+        author: "Nadia Kusuma (Original IP)",
+        genre: "Drama / Coming of Age",
+        synopsis: "Two childhood friends reunite on the commuter platform between Jakarta and Bogor after seven years apart.",
+        chapters: 8,
+        status: "Coming Soon",
+        rating: "15+",
+        accentColor: "#06b6d4",
+        featured: false
+      }
+    ];
 
-    <!-- Modal Riwayat Percakapan (Backlog) -->
-    <div id="history-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm hidden">
-        <div class="max-w-xl w-full bg-slate-900 border border-slate-700 rounded-3xl p-6 space-y-4 shadow-2xl relative flex flex-col max-h-[80vh]">
-            <div class="flex justify-between items-center border-b border-slate-800 pb-3">
-                <h3 class="text-lg font-bold text-sky-300 flex items-center gap-2">📜 Riwayat Percakapan (Backlog)</h3>
-                <button onclick="closeModal('history-modal')" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center text-sm font-bold">✕</button>
-            </div>
-            <div id="history-list" class="overflow-y-auto space-y-3 pr-2 text-sm">
-                <p class="text-slate-500 text-center py-6">Belum ada percakapan yang tercatat.</p>
-            </div>
-        </div>
-    </div>
-
-    <!-- Modal Buku Harian Milea (Koleksi Quotes Wattpad & Hadiah Unik Dilan) -->
-    <div id="diary-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm hidden">
-        <div class="max-w-xl w-full bg-slate-900 border border-slate-700 rounded-3xl p-6 space-y-4 shadow-2xl relative flex flex-col max-h-[85vh]">
-            <div class="flex justify-between items-center border-b border-slate-800 pb-3">
-                <div>
-                    <h3 class="text-lg font-bold text-rose-300 flex items-center gap-2">📔 Buku Harian & Kenangan 1990</h3>
-                    <p class="text-[11px] text-slate-400">Kumpulkan kutipan ikonik Wattpad & hadiah unik dari Dilan!</p>
-                </div>
-                <button onclick="closeModal('diary-modal')" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center text-sm font-bold">✕</button>
-            </div>
-            <div id="diary-list" class="overflow-y-auto space-y-3 pr-2 text-xs sm:text-sm">
-                <!-- Diisi melalui JavaScript -->
-            </div>
-        </div>
-    </div>
-
-    <!-- Modal Mini-Game Tebak TTS Dilan -->
-    <div id="minigame-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md hidden">
-        <div class="max-w-md w-full bg-slate-900 border-2 border-amber-400/50 rounded-3xl p-6 space-y-4 shadow-2xl text-center">
-            <span class="inline-block px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 text-xs font-bold">🎁 Tantangan TTS Dilan</span>
-            <h3 class="text-xl font-bold text-white">Teka-Teki Silang Spesial</h3>
-            <p class="text-slate-300 text-sm leading-relaxed">
-                "Aku sudah mengisi semua kotak TTS ini untukmu, Milea. Tinggal satu pertanyaan terakhir yang harus kamu jawab..."
-            </p>
-            <div class="bg-slate-950 p-4 rounded-2xl border border-slate-800 text-amber-200 font-semibold text-sm">
-                Pertanyaan: Apa yang paling berat menurut Dilan? (1 Kata)
-            </div>
-            <div class="grid grid-cols-2 gap-2.5 pt-1">
-                <button onclick="answerMiniGame('Rindu')" class="py-2.5 rounded-xl bg-slate-800 hover:bg-amber-500 hover:text-slate-950 font-bold text-sm transition border border-slate-700">RINDU</button>
-                <button onclick="answerMiniGame('Tugas')" class="py-2.5 rounded-xl bg-slate-800 hover:bg-amber-500 hover:text-slate-950 font-bold text-sm transition border border-slate-700">TUGAS</button>
-                <button onclick="answerMiniGame('Motor')" class="py-2.5 rounded-xl bg-slate-800 hover:bg-amber-500 hover:text-slate-950 font-bold text-sm transition border border-slate-700">MOTOR</button>
-                <button onclick="answerMiniGame('Hujan')" class="py-2.5 rounded-xl bg-slate-800 hover:bg-amber-500 hover:text-slate-950 font-bold text-sm transition border border-slate-700">HUJAN</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Modal Kredit Lengkap (Wattpad Novel & Pembuat) -->
-    <div id="credits-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm hidden">
-        <div class="max-w-md w-full bg-slate-900 border border-slate-700 rounded-3xl p-6 space-y-4 shadow-2xl relative">
-            <button onclick="closeCreditsModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center text-sm font-bold">
-                ✕
-            </button>
-
-            <div class="text-center space-y-1">
-                <span class="text-2xl">📖</span>
-                <h3 class="text-xl font-bold text-white">Kredit & Apresiasi Karya</h3>
-                <p class="text-xs text-amber-400 font-medium">Made with love by sanopalz</p>
-            </div>
-
-            <div class="space-y-3 text-xs sm:text-sm text-slate-300 bg-slate-950/60 p-4 rounded-2xl border border-slate-800">
-                <div>
-                    <h4 class="font-bold text-amber-300 uppercase text-[11px] tracking-wider">Sumber Cerita Asli (Wattpad & Novel)</h4>
-                    <p class="mt-1"><strong>Judul:</strong> Dilan: Dia adalah Dilanku Tahun 1990</p>
-                    <p><strong>Penulis Asli:</strong> Pidi Baiq (Ayah Pidi)</p>
-                    <p class="text-slate-400 text-xs mt-1">
-                        Cerita ini pertama kali dipublikasikan secara bersambung di platform Wattpad oleh akun resmi Pidi Baiq dan menjadi fenomena sastra remaja Indonesia sebelum diterbitkan menjadi novel best-seller dan film layar lebar.
-                    </p>
-                </div>
-                <hr class="border-slate-800">
-                <div>
-                    <h4 class="font-bold text-rose-400 uppercase text-[11px] tracking-wider">Pengembang Visual Novel 3D</h4>
-                    <p class="mt-1">Konsep, Pemrograman 3D (Three.js), Audio Interaktif (Tone.js), & Desain UI:</p>
-                    <p class="text-base font-bold text-white mt-0.5">💖 Made with love by sanopalz</p>
-                </div>
-            </div>
-
-            <button onclick="closeCreditsModal()" class="w-full py-2.5 rounded-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm transition">
-                Tutup
-            </button>
-        </div>
-    </div>
-
-    <script>
-        /**
-         * ============================================================================
-         * 1. SISTEM AUDIO NOSTALGIA 90-AN (TONE.JS)
-         * ============================================================================
-         */
-        let audioEnabled = true;
-        let audioInitialized = false;
-        let synth = null;
-        let bgmLoop = null;
-
-        function initAudio() {
-            if (audioInitialized || typeof Tone === 'undefined') return;
-            try {
-                Tone.start();
-                synth = new Tone.PolySynth(Tone.Synth, {
-                    oscillator: { type: "triangle" },
-                    envelope: { attack: 0.05, decay: 0.2, sustain: 0.2, release: 0.8 }
-                }).toDestination();
-                synth.volume.value = -10;
-
-                const notes = ["C4", "E4", "G4", "B4", "A4", "F4", "D4", "G4"];
-                let step = 0;
-                bgmLoop = new Tone.Loop((time) => {
-                    if (audioEnabled && synth) {
-                        synth.triggerAttackRelease(notes[step % notes.length], "4n", time, 0.2);
-                        step++;
-                    }
-                }, "2n");
-
-                Tone.Transport.bpm.value = 72;
-                bgmLoop.start(0);
-                Tone.Transport.start();
-                audioInitialized = true;
-            } catch (e) {
-                console.warn("Audio menunggu interaksi user:", e);
+    const CHAPTER_01_DATA = {
+      storyId: "senja-di-arunika",
+      chapter: 1,
+      title: "Twilight at the Courtyard",
+      initialAffinity: 10,
+      nodes: {
+        start: {
+          speaker: "Nara",
+          text: "You're Arka, right? The new transfer student from Bandung. I noticed you sketching the school clocktower earlier.",
+          next: "nara_2"
+        },
+        nara_2: {
+          speaker: "Nara",
+          text: "Most people rush straight to the cafe or the station once the bell rings. What made you stay in the courtyard?",
+          choices: [
+            {
+              label: "“The golden hour light here feels like a painting.”",
+              affinityDelta: 5,
+              next: "choice_art"
+            },
+            {
+              label: "“Honestly, I got lost looking for the main street.”",
+              affinityDelta: 3,
+              next: "choice_lost"
+            },
+            {
+              label: "“I prefer quiet places over crowded hallways.”",
+              affinityDelta: 2,
+              next: "choice_quiet"
             }
+          ]
+        },
+        choice_art: {
+          speaker: "Nara",
+          text: "A painting... I like that. Arunika really does glow differently right before dusk. Want to walk over to the corner cafe together?",
+          next: "ending_warm"
+        },
+        choice_lost: {
+          speaker: "Nara",
+          text: "Haha, the campus corridors can be a maze on your first week! Come on, I'll show you the shortcut toward the cafe.",
+          next: "ending_warm"
+        },
+        choice_quiet: {
+          speaker: "Nara",
+          text: "I understand. Sometimes silence says more than a noisy classroom. I'll be near the fountain if you ever want company.",
+          next: "ending_calm"
+        },
+        ending_warm: {
+          speaker: "System",
+          text: "Chapter 1 Outcome: [Shared Twilight] — Nara invited you to explore the Arunika Cafe district. Feel free to keep exploring the 3D campus!",
+          end: true
+        },
+        ending_calm: {
+          speaker: "System",
+          text: "Chapter 1 Outcome: [Quiet Understanding] — A subtle bond formed in the courtyard. Feel free to keep exploring the 3D campus!",
+          end: true
+        }
+      }
+    };
+
+    /**
+     * =========================================================================
+     * 2. SAVE & SETTINGS MANAGER (LocalStorage)
+     * =========================================================================
+     */
+    class SaveSystem {
+      constructor() {
+        this.storageKey = "sanopalz_save_v1";
+        this.state = this.load();
+      }
+
+      load() {
+        try {
+          const raw = localStorage.getItem(this.storageKey);
+          if (raw) return JSON.parse(raw);
+        } catch (e) {
+          console.warn("Save load fallback:", e);
+        }
+        return {
+          affinity: CHAPTER_01_DATA.initialAffinity,
+          completedChapters: [],
+          quality: "medium",
+          sensitivity: 1.2
+        };
+      }
+
+      save() {
+        try {
+          localStorage.setItem(this.storageKey, JSON.stringify(this.state));
+        } catch (e) {
+          console.warn("Save write error:", e);
+        }
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 3. 3D WORLD & ENVIRONMENT BUILDER (SMA Arunika Campus + Cafe + Street)
+     * =========================================================================
+     */
+    class ArunikaWorld {
+      constructor(scene) {
+        this.scene = scene;
+        this.colliders = []; // AABB bounding boxes { minX, maxX, minZ, maxZ }
+        this.zones = [
+          { name: "SMA Arunika — Courtyard", minX: -18, maxX: 18, minZ: -18, maxZ: 18 },
+          { name: "School Corridor & Classroom Wing", minX: -24, maxX: 24, minZ: -36, maxZ: -18 },
+          { name: "Sudut Arunika Cafe", minX: 18, maxX: 38, minZ: -10, maxZ: 14 },
+          { name: "Arunika City Street", minX: -35, maxX: 35, minZ: 18, maxZ: 36 }
+        ];
+        this.buildAtmosphere();
+        this.buildTerrain();
+        this.buildSchoolBuilding();
+        this.buildCourtyardProps();
+        this.buildCafeArea();
+        this.buildCityStreet();
+      }
+
+      buildAtmosphere() {
+        // Warm Indonesian twilight ("Senja") sky & fog
+        const skyColor = new THREE.Color(0x1b1530);
+        this.scene.background = skyColor;
+        this.scene.fog = new THREE.FogExp2(0x1e1836, 0.014);
+
+        // Ambient hemisphere light (violet zenith, warm sunset horizon)
+        const hemiLight = new THREE.HemisphereLight(0xc4b5fd, 0xf59e0b, 0.75);
+        hemiLight.position.set(0, 40, 0);
+        this.scene.add(hemiLight);
+
+        // Golden hour directional sun light
+        const dirLight = new THREE.DirectionalLight(0xffb76b, 1.35);
+        dirLight.position.set(28, 36, 22);
+        dirLight.castShadow = true;
+        dirLight.shadow.mapSize.width = 1024;
+        dirLight.shadow.mapSize.height = 1024;
+        dirLight.shadow.camera.near = 2;
+        dirLight.shadow.camera.far = 110;
+        const d = 42;
+        dirLight.shadow.camera.left = -d;
+        dirLight.shadow.camera.right = d;
+        dirLight.shadow.camera.top = d;
+        dirLight.shadow.camera.bottom = -d;
+        dirLight.shadow.bias = -0.0005;
+        this.scene.add(dirLight);
+        this.sunLight = dirLight;
+      }
+
+      addBox(w, h, d, x, y, z, color, collide = true, emissive = 0x000000) {
+        const geo = new THREE.BoxGeometry(w, h, d);
+        const mat = new THREE.MeshStandardMaterial({
+          color,
+          roughness: 0.75,
+          metalness: 0.08,
+          emissive,
+          emissiveIntensity: emissive ? 0.45 : 0
+        });
+        const mesh = new THREE.Mesh(geo, mat);
+        mesh.position.set(x, y, z);
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+        this.scene.add(mesh);
+
+        if (collide) {
+          this.colliders.push({
+            minX: x - w / 2 - 0.45,
+            maxX: x + w / 2 + 0.45,
+            minZ: z - d / 2 - 0.45,
+            maxZ: z + d / 2 + 0.45
+          });
+        }
+        return mesh;
+      }
+
+      buildTerrain() {
+        // Main Ground Plane
+        const groundGeo = new THREE.PlaneGeometry(110, 110);
+        const groundMat = new THREE.MeshStandardMaterial({
+          color: 0x262936,
+          roughness: 0.9
+        });
+        const ground = new THREE.Mesh(groundGeo, groundMat);
+        ground.rotation.x = -Math.PI / 2;
+        ground.receiveShadow = true;
+        this.scene.add(ground);
+
+        // Courtyard Central Plaza Tiles
+        this.addBox(28, 0.08, 28, 0, 0.04, 0, 0x3b3852, false);
+        // Grass Lawns
+        this.addBox(10, 0.12, 10, -11, 0.06, -9, 0x2d4a3e, false);
+        this.addBox(10, 0.12, 10, 11, 0.06, -9, 0x2d4a3e, false);
+      }
+
+      buildSchoolBuilding() {
+        // SMA Arunika Main Wing (North side: z = -26)
+        // Left Classroom Block
+        this.addBox(14, 7, 10, -13, 3.5, -27, 0xe2e8f0, true);
+        // Right Classroom Block
+        this.addBox(14, 7, 10, 13, 3.5, -27, 0xe2e8f0, true);
+        // Open Corridor Connecting Roof
+        this.addBox(42, 0.6, 12, 0, 7.2, -26, 0x7c2d12, false);
+        // Back Wall of Corridor
+        this.addBox(12, 7, 1, 0, 3.5, -31.5, 0xcbd5e1, true);
+
+        // Classroom Glowing Windows
+        for (let x of [-16, -10, 10, 16]) {
+          this.addBox(3.2, 2.2, 0.2, x, 3.8, -21.9, 0xfef08a, false, 0xf59e0b);
         }
 
-        function playTypeSound() {
-            if (!audioEnabled || !synth) return;
-            try {
-                synth.triggerAttackRelease("G5", "32n", undefined, 0.15);
-            } catch (e) {}
+        // School Signboard
+        this.addBox(8, 1.2, 0.3, 0, 5.8, -20.2, 0x312e81, false, 0x6366f1);
+      }
+
+      buildCourtyardProps() {
+        // Central Fountain Base
+        this.addBox(4.8, 0.7, 4.8, 0, 0.35, -3, 0x94a3b8, true);
+        // Fountain Water
+        this.addBox(4.0, 0.75, 4.0, 0, 0.38, -3, 0x38bdf8, false, 0x0284c7);
+        // Fountain Pillar
+        this.addBox(1.0, 2.2, 1.0, 0, 1.1, -3, 0xcbd5e1, false);
+
+        // Stylized Sakura / Tabebuia Trees
+        const treeCoords = [
+          [-11, -9], [11, -9], [-13, 8], [13, 8]
+        ];
+        treeCoords.forEach(([tx, tz]) => {
+          // Trunk
+          this.addBox(0.7, 3.4, 0.7, tx, 1.7, tz, 0x5c4033, true);
+          // Foliage Canopy (Anime layered blocks)
+          this.addBox(3.8, 2.2, 3.8, tx, 4.2, tz, 0xf472b6, false, 0x9d174d);
+          this.addBox(2.6, 1.6, 2.6, tx, 5.4, tz, 0xfbcfe8, false);
+        });
+
+        // Wooden Benches
+        this.addBox(2.8, 0.5, 0.9, -6, 0.25, 4, 0x92400e, true);
+        this.addBox(2.8, 0.5, 0.9, 6, 0.25, 4, 0x92400e, true);
+      }
+
+      buildCafeArea() {
+        // East Side: Sudut Arunika Cafe (x = 26)
+        this.addBox(10, 5.5, 12, 27, 2.75, 2, 0x451a03, true);
+        // Cafe Awning
+        this.addBox(3.2, 0.25, 11, 20.8, 3.4, 2, 0x8b5cf6, false);
+        // Warm Cafe Window
+        this.addBox(0.2, 2.4, 7, 21.9, 2.2, 2, 0xfde68a, false, 0xf59e0b);
+        // Outdoor Cafe Tables
+        this.addBox(1.4, 0.8, 1.4, 19.5, 0.4, -1, 0xf8fafc, true);
+        this.addBox(1.4, 0.8, 1.4, 19.5, 0.4, 5, 0xf8fafc, true);
+      }
+
+      buildCityStreet() {
+        // South Side: Asphalt Road (z = 23)
+        this.addBox(80, 0.06, 9, 0, 0.03, 23, 0x18181b, false);
+        // Dashed Road Markings
+        for (let x = -32; x <= 32; x += 8) {
+          this.addBox(3.5, 0.08, 0.3, x, 0.04, 23, 0xeab308, false);
+        }
+        // Street Lamps
+        for (let x of [-18, 0, 18]) {
+          this.addBox(0.3, 5.5, 0.3, x, 2.75, 17.5, 0x334155, true);
+          this.addBox(0.9, 0.3, 0.9, x, 5.5, 17.5, 0xfef08a, false, 0xfacc15);
+        }
+        // Perimeter Boundary Walls (Prevent falling off world)
+        this.addBox(80, 3, 1, 0, 1.5, 32, 0x334155, true);
+        this.addBox(1, 3, 70, -36, 1.5, 0, 0x334155, true);
+        this.addBox(1, 3, 70, 36, 1.5, 0, 0x334155, true);
+      }
+
+      getZoneAt(x, z) {
+        for (const zone of this.zones) {
+          if (x >= zone.minX && x <= zone.maxX && z >= zone.minZ && z <= zone.maxZ) {
+            return zone.name;
+          }
+        }
+        return "Arunika District";
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 4. STYLIZED 3D ANIME CHARACTER GENERATOR (Player & NPCs)
+     * =========================================================================
+     */
+    function createAnimeCharacter({ hairColor, outfitColor, accentColor, isFemale = false }) {
+      const group = new THREE.Group();
+
+      const skinMat = new THREE.MeshStandardMaterial({ color: 0xffedd5, roughness: 0.6 });
+      const hairMat = new THREE.MeshStandardMaterial({ color: hairColor, roughness: 0.45 });
+      const outfitMat = new THREE.MeshStandardMaterial({ color: outfitColor, roughness: 0.65 });
+      const accentMat = new THREE.MeshStandardMaterial({ color: accentColor, roughness: 0.5 });
+
+      // Legs
+      const legGeo = new THREE.BoxGeometry(0.24, 0.75, 0.24);
+      const leftLeg = new THREE.Mesh(legGeo, isFemale ? skinMat : outfitMat);
+      leftLeg.position.set(-0.16, 0.375, 0);
+      leftLeg.castShadow = true;
+
+      const rightLeg = new THREE.Mesh(legGeo, isFemale ? skinMat : outfitMat);
+      rightLeg.position.set(0.16, 0.375, 0);
+      rightLeg.castShadow = true;
+
+      // Torso (School Uniform Blazer)
+      const torsoGeo = new THREE.BoxGeometry(0.62, 0.78, 0.34);
+      const torso = new THREE.Mesh(torsoGeo, outfitMat);
+      torso.position.set(0, 1.12, 0);
+      torso.castShadow = true;
+
+      // Uniform Tie / Ribbon
+      const tie = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.28, 0.06), accentMat);
+      tie.position.set(0, 1.32, 0.18);
+
+      // Skirt for female uniform
+      if (isFemale) {
+        const skirt = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.44, 0.36, 12), accentMat);
+        skirt.position.set(0, 0.68, 0);
+        skirt.castShadow = true;
+        group.add(skirt);
+      }
+
+      // Arms
+      const armGeo = new THREE.BoxGeometry(0.18, 0.68, 0.18);
+      const leftArm = new THREE.Mesh(armGeo, outfitMat);
+      leftArm.position.set(-0.43, 1.12, 0);
+      leftArm.castShadow = true;
+
+      const rightArm = new THREE.Mesh(armGeo, outfitMat);
+      rightArm.position.set(0.43, 1.12, 0);
+      rightArm.castShadow = true;
+
+      // Head
+      const head = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.52, 0.50), skinMat);
+      head.position.set(0, 1.82, 0);
+      head.castShadow = true;
+
+      // Stylized Anime Hair Crown & Bangs
+      const hairTop = new THREE.Mesh(new THREE.BoxGeometry(0.60, 0.24, 0.58), hairMat);
+      hairTop.position.set(0, 2.04, -0.02);
+      const hairBack = new THREE.Mesh(
+        new THREE.BoxGeometry(0.58, isFemale ? 0.72 : 0.45, 0.18),
+        hairMat
+      );
+      hairBack.position.set(0, isFemale ? 1.68 : 1.82, -0.24);
+
+      // Anime Eyes
+      const eyeMat = new THREE.MeshBasicMaterial({ color: 0x1e1b4b });
+      const leftEye = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.10, 0.04), eyeMat);
+      leftEye.position.set(-0.13, 1.80, 0.25);
+      const rightEye = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.10, 0.04), eyeMat);
+      rightEye.position.set(0.13, 1.80, 0.25);
+
+      group.add(leftLeg, rightLeg, torso, tie, leftArm, rightArm, head, hairTop, hairBack, leftEye, rightEye);
+
+      return {
+        mesh: group,
+        limbs: { leftLeg, rightLeg, leftArm, rightArm }
+      };
+    }
+
+    /**
+     * =========================================================================
+     * 5. THIRD-PERSON PLAYER CONTROLLER & CAMERA RIG
+     * =========================================================================
+     */
+    class PlayerController {
+      constructor(scene, world) {
+        this.world = world;
+        this.character = createAnimeCharacter({
+          hairColor: 0x1e1b4b,
+          outfitColor: 0x1e293b,
+          accentColor: 0x8b5cf6,
+          isFemale: false
+        });
+        this.mesh = this.character.mesh;
+        this.mesh.position.set(0, 0, 8);
+        scene.add(this.mesh);
+
+        // Physics state
+        this.velocity = new THREE.Vector3();
+        this.speed = 7.5;
+        this.jumpForce = 9.5;
+        this.gravity = 24.0;
+        this.isGrounded = true;
+        this.walkCycle = 0;
+
+        // Input state
+        this.keys = {};
+        this.joystick = { x: 0, y: 0 };
+
+        // Camera Orbit angles
+        this.camYaw = 0;
+        this.camPitch = 0.32;
+        this.camDistance = 6.2;
+      }
+
+      jump() {
+        if (this.isGrounded) {
+          this.velocity.y = this.jumpForce;
+          this.isGrounded = false;
+        }
+      }
+
+      checkCollision(nextX, nextZ) {
+        for (const box of this.world.colliders) {
+          if (nextX > box.minX && nextX < box.maxX && nextZ > box.minZ && nextZ < box.maxZ) {
+            return true;
+          }
+        }
+        return false;
+      }
+
+      update(dt, camera, isDialogueActive) {
+        if (isDialogueActive) return;
+
+        // Gather movement direction
+        let forwardInput = 0;
+        let rightInput = 0;
+
+        if (this.keys["KeyW"] || this.keys["ArrowUp"]) forwardInput += 1;
+        if (this.keys["KeyS"] || this.keys["ArrowDown"]) forwardInput -= 1;
+        if (this.keys["KeyD"] || this.keys["ArrowRight"]) rightInput += 1;
+        if (this.keys["KeyA"] || this.keys["ArrowLeft"]) rightInput -= 1;
+
+        // Merge mobile virtual joystick
+        if (Math.abs(this.joystick.x) > 0.05 || Math.abs(this.joystick.y) > 0.05) {
+          rightInput = this.joystick.x;
+          forwardInput = -this.joystick.y;
         }
 
-        function playChoiceSound() {
-            if (!audioEnabled || !synth) return;
-            try {
-                synth.triggerAttackRelease(["C5", "E5", "G5"], "8n", undefined, 0.4);
-            } catch (e) {}
+        const moveDir = new THREE.Vector3();
+        if (forwardInput !== 0 || rightInput !== 0) {
+          const forwardVec = new THREE.Vector3(-Math.sin(this.camYaw), 0, -Math.cos(this.camYaw));
+          const rightVec = new THREE.Vector3(Math.cos(this.camYaw), 0, -Math.sin(this.camYaw));
+
+          moveDir.addScaledVector(forwardVec, forwardInput);
+          moveDir.addScaledVector(rightVec, rightInput);
+          if (moveDir.lengthSq() > 1) moveDir.normalize();
+
+          // Smooth character rotation toward movement direction
+          const targetAngle = Math.atan2(moveDir.x, moveDir.z);
+          let diff = targetAngle - this.mesh.rotation.y;
+          while (diff < -Math.PI) diff += Math.PI * 2;
+          while (diff > Math.PI) diff -= Math.PI * 2;
+          this.mesh.rotation.y += diff * Math.min(1, dt * 12);
+
+          // Apply X and Z movement separately for smooth wall sliding
+          const stepX = moveDir.x * this.speed * dt;
+          const stepZ = moveDir.z * this.speed * dt;
+
+          if (!this.checkCollision(this.mesh.position.x + stepX, this.mesh.position.z)) {
+            this.mesh.position.x += stepX;
+          }
+          if (!this.checkCollision(this.mesh.position.x, this.mesh.position.z + stepZ)) {
+            this.mesh.position.z += stepZ;
+          }
+
+          // Animate limbs
+          this.walkCycle += dt * 11;
+          const swing = Math.sin(this.walkCycle) * 0.55;
+          this.character.limbs.leftLeg.rotation.x = swing;
+          this.character.limbs.rightLeg.rotation.x = -swing;
+          this.character.limbs.leftArm.rotation.x = -swing * 0.7;
+          this.character.limbs.rightArm.rotation.x = swing * 0.7;
+        } else {
+          // Return limbs to idle pose
+          this.character.limbs.leftLeg.rotation.x *= 0.8;
+          this.character.limbs.rightLeg.rotation.x *= 0.8;
+          this.character.limbs.leftArm.rotation.x *= 0.8;
+          this.character.limbs.rightArm.rotation.x *= 0.8;
         }
 
-        function toggleAudio() {
-            audioEnabled = !audioEnabled;
-            const btn = document.getElementById('btn-audio');
-            btn.textContent = audioEnabled ? "🔊" : "🔇";
-            if (audioEnabled && !audioInitialized) initAudio();
+        // Gravity & Jump Physics
+        this.velocity.y -= this.gravity * dt;
+        this.mesh.position.y += this.velocity.y * dt;
+
+        if (this.mesh.position.y <= 0) {
+          this.mesh.position.y = 0;
+          this.velocity.y = 0;
+          this.isGrounded = true;
         }
 
-        /**
-         * ============================================================================
-         * 2. DUNIA 3D VISUAL NOVEL (THREE.JS) + SISTEM CUACA & WAKTU BANDUNG
-         * ============================================================================
-         */
-        let scene, camera, renderer;
-        let dilanGroup, mileaGroup, motorcycleGroup;
-        let targetRingMesh, targetBeaconMesh;
-        let particlesMesh, rainMesh;
-        let ambientLight, sunLight, rimLight;
-        let currentCameraAngle = { theta: 0, phi: 0.15 };
+        // Smooth Third-Person Camera Follow
+        const targetFocus = new THREE.Vector3(
+          this.mesh.position.x,
+          this.mesh.position.y + 1.55,
+          this.mesh.position.z
+        );
+
+        const offsetX = Math.sin(this.camYaw) * Math.cos(this.camPitch) * this.camDistance;
+        const offsetY = Math.sin(this.camPitch) * this.camDistance;
+        const offsetZ = Math.cos(this.camYaw) * Math.cos(this.camPitch) * this.camDistance;
+
+        const desiredCamPos = new THREE.Vector3(
+          targetFocus.x + offsetX,
+          Math.max(0.8, targetFocus.y + offsetY),
+          targetFocus.z + offsetZ
+        );
+
+        camera.position.lerp(desiredCamPos, Math.min(1, dt * 10));
+        camera.lookAt(targetFocus);
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 6. VISUAL NOVEL ENGINE (Dialogue, Branching Choices, Relationship)
+     * =========================================================================
+     */
+    class VisualNovelEngine {
+      constructor(saveSystem, onAffinityChange) {
+        this.saveSystem = saveSystem;
+        this.onAffinityChange = onAffinityChange;
+        this.active = false;
+        this.currentNodeKey = null;
+        this.stepCount = 0;
+
+        this.overlay = document.getElementById("dialogue-overlay");
+        this.speakerEl = document.getElementById("dialogue-speaker");
+        this.textEl = document.getElementById("dialogue-text");
+        this.choicesEl = document.getElementById("dialogue-choices");
+        this.progressEl = document.getElementById("dialogue-progress");
+        this.nextBtn = document.getElementById("btn-dialogue-next");
+
+        this.nextBtn.addEventListener("click", () => this.advance());
+      }
+
+      startChapter(nodeKey = "start") {
+        this.active = true;
+        this.stepCount = 0;
+        this.overlay.classList.remove("hidden");
+        this.renderNode(nodeKey);
+      }
+
+      renderNode(key) {
+        const node = CHAPTER_01_DATA.nodes[key];
+        if (!node) return this.close();
+
+        this.currentNodeKey = key;
+        this.stepCount++;
+        this.speakerEl.textContent = node.speaker;
+        this.textEl.textContent = node.text;
+        this.progressEl.textContent = `Scene ${this.stepCount}`;
+        this.choicesEl.innerHTML = "";
+
+        if (node.choices && node.choices.length > 0) {
+          this.nextBtn.classList.add("hidden");
+          node.choices.forEach((choice) => {
+            const btn = document.createElement("button");
+            btn.className = "glass-panel hover:bg-violet-900/50 hover:border-violet-400 text-left px-5 py-3.5 rounded-2xl text-sm font-medium text-white transition cursor-pointer flex items-center justify-between";
+            btn.innerHTML = `<span>${choice.label}</span><span class="text-xs text-violet-300 font-semibold">+${choice.affinityDelta} ♥</span>`;
+            btn.addEventListener("click", () => {
+              this.saveSystem.state.affinity += choice.affinityDelta;
+              this.saveSystem.save();
+              this.onAffinityChange(this.saveSystem.state.affinity);
+              this.renderNode(choice.next);
+            });
+            this.choicesEl.appendChild(btn);
+          });
+        } else {
+          this.nextBtn.classList.remove("hidden");
+          this.nextBtn.textContent = node.end ? "Finish Scene ✓" : "Continue ▸";
+        }
+      }
+
+      advance() {
+        const node = CHAPTER_01_DATA.nodes[this.currentNodeKey];
+        if (!node || node.end) {
+          this.close();
+          return;
+        }
+        if (node.next) {
+          this.renderNode(node.next);
+        }
+      }
+
+      close() {
+        this.active = false;
+        this.overlay.classList.add("hidden");
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 7. MAIN APPLICATION ORCHESTRATOR
+     * =========================================================================
+     */
+    class SanopalzApp {
+      constructor() {
+        this.mode = "MENU"; // "MENU" | "PLAYING"
+        this.saveSystem = new SaveSystem();
+
+        // Setup Three.js Renderer
+        this.canvas = document.getElementById("game-canvas");
+        this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: true });
+        this.renderer.setSize(window.innerWidth, window.innerHeight);
+        this.renderer.shadowMap.enabled = true;
+        this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        this.applyQuality(this.saveSystem.state.quality);
+
+        // Scene & Camera
+        this.scene = new THREE.Scene();
+        this.camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 200);
+
+        // Build World & Characters
+        this.world = new ArunikaWorld(this.scene);
+        this.player = new PlayerController(this.scene, this.world);
+
+        // Spawn NPC: Nara near Courtyard Fountain
+        this.nara = createAnimeCharacter({
+          hairColor: 0x4c1d95,
+          outfitColor: 0xf8fafc,
+          accentColor: 0xe11d48,
+          isFemale: true
+        });
+        this.nara.mesh.position.set(2.5, 0, -1.5);
+        this.nara.mesh.rotation.y = -0.4;
+        this.scene.add(this.nara.mesh);
+
+        // Visual Novel Engine
+        this.vnEngine = new VisualNovelEngine(this.saveSystem, (val) => {
+          document.getElementById("hud-affinity").textContent = val;
+        });
+        document.getElementById("hud-affinity").textContent = this.saveSystem.state.affinity;
+
+        this.clock = new THREE.Clock();
+        this.menuAngle = 0;
+        this.canInteract = false;
+
+        this.renderStoryLibrary();
+        this.bindEvents();
+        this.animate();
+      }
+
+      applyQuality(level) {
+        if (level === "high") {
+          this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+          this.renderer.shadowMap.enabled = true;
+        } else if (level === "medium") {
+          this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+          this.renderer.shadowMap.enabled = true;
+        } else {
+          this.renderer.setPixelRatio(1);
+          this.renderer.shadowMap.enabled = false;
+        }
+      }
+
+      renderStoryLibrary() {
+        const container = document.getElementById("story-cards-container");
+        container.innerHTML = "";
+
+        STORY_CATALOG.forEach((story) => {
+          const card = document.createElement("div");
+          card.className = "glass-panel rounded-3xl overflow-hidden flex flex-col justify-between border border-violet-500/25 hover:border-violet-400/60 transition group";
+          
+          card.innerHTML = `
+            <div>
+              <!-- Stylized Cover Banner -->
+              <div class="h-44 relative p-5 flex flex-col justify-between overflow-hidden" style="background: linear-gradient(135deg, #1e1b4b 0%, ${story.accentColor}55 100%);">
+                <div class="flex items-center justify-between">
+                  <span class="px-2.5 py-1 rounded-lg bg-black/50 backdrop-blur-md text-[11px] font-semibold text-violet-200 border border-white/10">
+                    ${story.genre}
+                  </span>
+                  <span class="px-2.5 py-1 rounded-lg bg-violet-600/80 text-[11px] font-bold text-white">
+                    ${story.rating}
+                  </span>
+                </div>
+                <div>
+                  <span class="text-[11px] uppercase tracking-wider text-violet-200/80 font-semibold">${story.status}</span>
+                  <h3 class="font-display text-xl font-bold text-white mt-0.5">${story.title}</h3>
+                </div>
+              </div>
+
+              <div class="p-5">
+                <div class="flex items-center justify-between text-xs text-slate-400 mb-3">
+                  <span>By <strong class="text-slate-200">${story.author}</strong></span>
+                  <span>${story.chapters} Chapter${story.chapters > 1 ? "s" : ""}</span>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                  ${story.synopsis}
+                </p>
+              </div>
+            </div>
+
+            <div class="px-5 pb-5">
+              <button data-story="${story.id}" class="story-play-btn w-full py-3 rounded-xl font-semibold text-sm text-white transition cursor-pointer ${story.featured ? 'purple-btn' : 'bg-white/10 hover:bg-white/15 text-slate-300'}">
+                ${story.featured ? "▶ Play Chapter 1" : "Coming Soon"}
+              </button>
+            </div>
+          `;
+          container.appendChild(card);
+        });
+
+        // Bind play buttons inside library
+        document.querySelectorAll(".story-play-btn").forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            const id = e.currentTarget.getAttribute("data-story");
+            if (id === "senja-di-arunika") {
+              this.startGameplay();
+            }
+          });
+        });
+      }
+
+      startGameplay() {
+        this.mode = "PLAYING";
+        document.getElementById("main-menu").classList.add("hidden");
+        document.getElementById("story-library").classList.add("hidden");
+        document.getElementById("game-hud").classList.remove("hidden");
+
+        // Trigger introductory dialogue on first launch
+        gsap.to(this.camera.position, {
+          duration: 1.1,
+          ease: "power2.out"
+        });
+      }
+
+      returnToMenu() {
+        this.mode = "MENU";
+        this.vnEngine.close();
+        document.getElementById("game-hud").classList.add("hidden");
+        document.getElementById("main-menu").classList.remove("hidden");
+      }
+
+      bindEvents() {
+        // Window Resize
+        window.addEventListener("resize", () => {
+          this.camera.aspect = window.innerWidth / window.innerHeight;
+          this.camera.updateProjectionMatrix();
+          this.renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // Menu Navigation
+        document.getElementById("btn-quick-play").addEventListener("click", () => this.startGameplay());
+        document.getElementById("btn-open-library").addEventListener("click", () => {
+          document.getElementById("story-library").classList.remove("hidden");
+        });
+        document.getElementById("btn-close-library").addEventListener("click", () => {
+          document.getElementById("story-library").classList.add("hidden");
+        });
+        document.getElementById("btn-pause-menu").addEventListener("click", () => this.returnToMenu());
+
+        // Info Modals
+        const backdrop = document.getElementById("info-modal-backdrop");
+        document.querySelectorAll("[data-modal]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const targetId = btn.getAttribute("data-modal");
+            document.querySelectorAll(".modal-section").forEach((s) => s.classList.add("hidden"));
+            document.getElementById(targetId).classList.remove("hidden");
+            backdrop.classList.remove("hidden");
+          });
+        });
+
+        document.getElementById("btn-close-info-modal").addEventListener("click", () => {
+          backdrop.classList.add("hidden");
+        });
+
+        // Graphics Settings
+        document.getElementById("select-quality").addEventListener("change", (e) => {
+          this.saveSystem.state.quality = e.target.value;
+          this.saveSystem.save();
+          this.applyQuality(e.target.value);
+        });
+
+        document.getElementById("range-sensitivity").addEventListener("input", (e) => {
+          this.saveSystem.state.sensitivity = parseFloat(e.target.value);
+          this.saveSystem.save();
+        });
+
+        // Fullscreen Toggle
+        document.getElementById("btn-fullscreen-menu").addEventListener("click", () => {
+          if (!document.fullscreenElement) {
+            document.documentElement.requestFullscreen().catch(() => {});
+          } else {
+            document.exitFullscreen().catch(() => {});
+          }
+        });
+
+        // Keyboard Movement & Interaction
+        window.addEventListener("keydown", (e) => {
+          this.player.keys[e.code] = true;
+          if (e.code === "Space" && this.mode === "PLAYING" && !this.vnEngine.active) {
+            this.player.jump();
+          }
+          if (e.code === "KeyE" && this.mode === "PLAYING" && this.canInteract && !this.vnEngine.active) {
+            this.vnEngine.startChapter("start");
+          }
+        });
+
+        window.addEventListener("keyup", (e) => {
+          this.player.keys[e.code] = false;
+        });
+
+        // Mouse Camera Orbit (Drag on canvas)
         let isDragging = false;
-        let prevMouse = { x: 0, y: 0 };
-        let clock = new THREE.Clock();
+        let prevX = 0;
+        let prevY = 0;
 
-        // Mode Interaktif Real-Time & Cutscene
-        let gameMode = 'vn'; // 'vn' | 'cutscene' | 'walk' | 'ride' | 'shelter'
-        let moveInput = { up: false, down: false, left: false, right: false };
-        let activeMission = null;
-        let cutsceneState = null;
-        let rideDistance = 0;
-        let rideObstacles = [];
+        this.canvas.addEventListener("mousedown", (e) => {
+          isDragging = true;
+          prevX = e.clientX;
+          prevY = e.clientY;
+        });
 
-        // Status Suasana 3D (Senja, Pagi Cerah, Hujan Rintik Bandung)
-        const weatherModes = [
-            { id: 'sunset', name: 'Senja Bandung', icon: '🌅', bg: 0x1e293b, fog: 0x1e293b, sunColor: 0xfbbf24, sunIntensity: 1.2, ambColor: 0xffe4e6, rain: false },
-            { id: 'morning', name: 'Pagi Cerah 1990', icon: '☀️', bg: 0x0284c7, fog: 0x38bdf8, sunColor: 0xffffff, sunIntensity: 1.4, ambColor: 0xe0f2fe, rain: false },
-            { id: 'rain', name: 'Hujan Romantis', icon: '🌧️', bg: 0x0f172a, fog: 0x0f172a, sunColor: 0x94a3b8, sunIntensity: 0.6, ambColor: 0x64748b, rain: true }
-        ];
-        let currentWeatherIdx = 0;
+        window.addEventListener("mouseup", () => {
+          isDragging = false;
+        });
 
-        function init3DScene() {
-            const container = document.getElementById('canvas-container');
-            scene = new THREE.Scene();
-            scene.background = new THREE.Color(0x1e293b);
-            scene.fog = new THREE.FogExp2(0x1e293b, 0.035);
+        window.addEventListener("mousemove", (e) => {
+          if (!isDragging || this.mode !== "PLAYING" || this.vnEngine.active) return;
+          const sens = this.saveSystem.state.sensitivity * 0.005;
+          this.player.camYaw -= (e.clientX - prevX) * sens;
+          this.player.camPitch = Math.max(0.08, Math.min(1.1, this.player.camPitch + (e.clientY - prevY) * sens));
+          prevX = e.clientX;
+          prevY = e.clientY;
+        });
 
-            camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
-            camera.position.set(0, 2.3, 5.8);
+        // Touch Camera Orbit (Right side of screen)
+        let touchCamId = null;
+        let lastTouchX = 0;
+        let lastTouchY = 0;
 
-            renderer = new THREE.WebGLRenderer({ antialias: true });
-            renderer.setSize(window.innerWidth, window.innerHeight);
-            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-            renderer.shadowMap.enabled = true;
-            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-            container.appendChild(renderer.domElement);
-
-            // Pencahayaan Hangat Senja Bandung
-            ambientLight = new THREE.AmbientLight(0xffe4e6, 0.65);
-            scene.add(ambientLight);
-
-            sunLight = new THREE.DirectionalLight(0xfbbf24, 1.2);
-            sunLight.position.set(6, 10, 7);
-            sunLight.castShadow = true;
-            sunLight.shadow.mapSize.width = 1024;
-            sunLight.shadow.mapSize.height = 1024;
-            scene.add(sunLight);
-
-            rimLight = new THREE.PointLight(0x38bdf8, 0.8, 15);
-            rimLight.position.set(-4, 3, -3);
-            scene.add(rimLight);
-
-            buildEnvironment();
-            buildCharacters();
-            buildMotorcycle();
-            buildTargetMarker();
-            buildFloatingLeaves();
-            buildRainSystem();
-            setupCameraControls();
-            setupKeyboardControls();
-        }
-
-        function setWeather(modeId) {
-            const idx = weatherModes.findIndex(w => w.id === modeId);
-            if (idx === -1) return;
-            currentWeatherIdx = idx;
-            const w = weatherModes[idx];
-            if (scene) {
-                scene.background = new THREE.Color(w.bg);
-                scene.fog = new THREE.FogExp2(w.fog, 0.035);
+        this.canvas.addEventListener("touchstart", (e) => {
+          for (const t of e.changedTouches) {
+            if (t.clientX > window.innerWidth * 0.35 && touchCamId === null) {
+              touchCamId = t.identifier;
+              lastTouchX = t.clientX;
+              lastTouchY = t.clientY;
             }
-            if (sunLight) {
-                sunLight.color = new THREE.Color(w.sunColor);
-                sunLight.intensity = w.sunIntensity;
+          }
+        }, { passive: true });
+
+        this.canvas.addEventListener("touchmove", (e) => {
+          if (this.mode !== "PLAYING" || this.vnEngine.active) return;
+          for (const t of e.changedTouches) {
+            if (t.identifier === touchCamId) {
+              const sens = this.saveSystem.state.sensitivity * 0.007;
+              this.player.camYaw -= (t.clientX - lastTouchX) * sens;
+              this.player.camPitch = Math.max(0.08, Math.min(1.1, this.player.camPitch + (t.clientY - lastTouchY) * sens));
+              lastTouchX = t.clientX;
+              lastTouchY = t.clientY;
             }
-            if (ambientLight) {
-                ambientLight.color = new THREE.Color(w.ambColor);
-            }
-            if (rainMesh) {
-                rainMesh.visible = w.rain;
-            }
-            const iconEl = document.getElementById('weather-icon');
-            if (iconEl) iconEl.textContent = w.icon;
-            const menuLabel = document.getElementById('menu-weather-label');
-            if (menuLabel) menuLabel.textContent = w.name;
-        }
+          }
+        }, { passive: true });
 
-        function cycleTimeOfDay() {
-            const nextIdx = (currentWeatherIdx + 1) % weatherModes.length;
-            setWeather(weatherModes[nextIdx].id);
-            playChoiceSound();
-        }
+        this.canvas.addEventListener("touchend", (e) => {
+          for (const t of e.changedTouches) {
+            if (t.identifier === touchCamId) touchCamId = null;
+          }
+        });
 
-        function buildEnvironment() {
-            // Jalan aspal Bandung 1990
-            const roadGeo = new THREE.PlaneGeometry(30, 30);
-            const roadMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.85 });
-            const road = new THREE.Mesh(roadGeo, roadMat);
-            road.rotation.x = -Math.PI / 2;
-            road.receiveShadow = true;
-            scene.add(road);
+        // Mobile Virtual Joystick
+        const joyZone = document.getElementById("joystick-zone");
+        const joyKnob = document.getElementById("joystick-knob");
+        const maxRadius = 38;
 
-            // Trotoar depan SMA
-            const sidewalkGeo = new THREE.BoxGeometry(24, 0.16, 6);
-            const sidewalkMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.75 });
-            const sidewalk = new THREE.Mesh(sidewalkGeo, sidewalkMat);
-            sidewalk.position.set(0, 0.08, -2.5);
-            sidewalk.receiveShadow = true;
-            scene.add(sidewalk);
+        const handleJoystickMove = (clientX, clientY) => {
+          const rect = joyZone.getBoundingClientRect();
+          const centerX = rect.left + rect.width / 2;
+          const centerY = rect.top + rect.height / 2;
+          let dx = clientX - centerX;
+          let dy = clientY - centerY;
+          const dist = Math.hypot(dx, dy);
 
-            // Pilar Gerbang SMA Bandung
-            const pillarGeo = new THREE.BoxGeometry(0.65, 3.2, 0.65);
-            const pillarMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.5 });
-            const leftPillar = new THREE.Mesh(pillarGeo, pillarMat);
-            leftPillar.position.set(-2.2, 1.6, -2.8);
-            leftPillar.castShadow = true;
-            scene.add(leftPillar);
+          if (dist > maxRadius) {
+            dx = (dx / dist) * maxRadius;
+            dy = (dy / dist) * maxRadius;
+          }
 
-            const rightPillar = new THREE.Mesh(pillarGeo, pillarMat);
-            rightPillar.position.set(2.2, 1.6, -2.8);
-            rightPillar.castShadow = true;
-            scene.add(rightPillar);
+          joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
+          this.player.joystick.x = dx / maxRadius;
+          this.player.joystick.y = dy / maxRadius;
+        };
 
-            // Palang Papan Nama Sekolah
-            const signGeo = new THREE.BoxGeometry(5.2, 0.55, 0.25);
-            const signMat = new THREE.MeshStandardMaterial({ color: 0x1e3a8a, roughness: 0.4 });
-            const sign = new THREE.Mesh(signGeo, signMat);
-            sign.position.set(0, 3.1, -2.8);
-            scene.add(sign);
+        joyZone.addEventListener("touchstart", (e) => {
+          e.preventDefault();
+          const t = e.changedTouches[0];
+          handleJoystickMove(t.clientX, t.clientY);
+        });
 
-            // Pohon Rindang Jalan Buah Batu
-            const trunkGeo = new THREE.CylinderGeometry(0.22, 0.32, 2.4, 8);
-            const trunkMat = new THREE.MeshStandardMaterial({ color: 0x78350f });
-            const leavesGeo = new THREE.DodecahedronGeometry(1.5, 1);
-            const leavesMat = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.8 });
+        joyZone.addEventListener("touchmove", (e) => {
+          e.preventDefault();
+          const t = e.changedTouches[0];
+          handleJoystickMove(t.clientX, t.clientY);
+        });
 
-            [[-4.2, -2.4], [4.5, -2.2], [-5.2, 1.5], [5.0, 1.8]].forEach(([tx, tz]) => {
-                const trunk = new THREE.Mesh(trunkGeo, trunkMat);
-                trunk.position.set(tx, 1.2, tz);
-                trunk.castShadow = true;
-                scene.add(trunk);
+        const resetJoystick = () => {
+          joyKnob.style.transform = `translate(0px, 0px)`;
+          this.player.joystick.x = 0;
+          this.player.joystick.y = 0;
+        };
 
-                const leaves = new THREE.Mesh(leavesGeo, leavesMat);
-                leaves.position.set(tx, 3.1, tz);
-                leaves.castShadow = true;
-                scene.add(leaves);
-            });
-        }
+        joyZone.addEventListener("touchend", resetJoystick);
+        joyZone.addEventListener("touchcancel", resetJoystick);
 
-        function createPersonMesh(shirtColor, pantsColor, hairColor, isFemale = false) {
-            const group = new THREE.Group();
+        // Mobile & Desktop Interaction Buttons
+        document.getElementById("btn-interact").addEventListener("click", () => {
+          if (this.canInteract && !this.vnEngine.active) this.vnEngine.startChapter("start");
+        });
+        document.getElementById("btn-mobile-interact").addEventListener("click", () => {
+          if (this.canInteract && !this.vnEngine.active) this.vnEngine.startChapter("start");
+        });
+        document.getElementById("btn-mobile-jump").addEventListener("click", () => {
+          if (this.mode === "PLAYING" && !this.vnEngine.active) this.player.jump();
+        });
+      }
 
-            // Kaki
-            const legGeo = new THREE.CylinderGeometry(0.11, 0.1, 0.85, 10);
-            const legMat = new THREE.MeshStandardMaterial({ color: pantsColor });
-            const leftLeg = new THREE.Mesh(legGeo, legMat);
-            leftLeg.position.set(-0.14, 0.425, 0);
-            leftLeg.castShadow = true;
-            group.add(leftLeg);
+      animate() {
+        requestAnimationFrame(() => this.animate());
+        const dt = Math.min(this.clock.getDelta(), 0.05);
 
-            const rightLeg = new THREE.Mesh(legGeo, legMat);
-            rightLeg.position.set(0.14, 0.425, 0);
-            rightLeg.castShadow = true;
-            group.add(rightLeg);
+        if (this.mode === "MENU") {
+          // Cinematic slow orbit around SMA Arunika Courtyard
+          this.menuAngle += dt * 0.14;
+          this.camera.position.set(
+            Math.sin(this.menuAngle) * 18,
+            7.5,
+            Math.cos(this.menuAngle) * 18
+          );
+          this.camera.lookAt(0, 2.2, -6);
+        } else if (this.mode === "PLAYING") {
+          this.player.update(dt, this.camera, this.vnEngine.active);
 
-            // Badan / Seragam & Jaket Jeans
-            const torsoGeo = new THREE.CylinderGeometry(0.22, 0.2, 0.78, 12);
-            const torsoMat = new THREE.MeshStandardMaterial({ color: shirtColor });
-            const torso = new THREE.Mesh(torsoGeo, torsoMat);
-            torso.position.y = 1.22;
-            torso.castShadow = true;
-            group.add(torso);
+          // Update Current Zone HUD
+          const zoneName = this.world.getZoneAt(this.player.mesh.position.x, this.player.mesh.position.z);
+          document.getElementById("hud-zone-name").textContent = zoneName;
 
-            // Lengan Kiri & Kanan
-            const armGeo = new THREE.CylinderGeometry(0.075, 0.065, 0.65, 8);
-            const leftArm = new THREE.Mesh(armGeo, torsoMat);
-            leftArm.position.set(-0.29, 1.25, 0);
-            leftArm.rotation.z = 0.15;
-            group.add(leftArm);
+          // Check Proximity to Nara NPC
+          const distToNara = this.player.mesh.position.distanceTo(this.nara.mesh.position);
+          const promptEl = document.getElementById("interaction-prompt");
 
-            const rightArm = new THREE.Mesh(armGeo, torsoMat);
-            rightArm.position.set(0.29, 1.25, 0);
-            rightArm.rotation.z = -0.15;
-            group.add(rightArm);
-            group.userData.rightArm = rightArm;
-
-            // Kepala
-            const headGroup = new THREE.Group();
-            headGroup.position.y = 1.84;
-            const headGeo = new THREE.SphereGeometry(0.24, 16, 16);
-            const skinMat = new THREE.MeshStandardMaterial({ color: 0xfde68a, roughness: 0.6 });
-            const headMesh = new THREE.Mesh(headGeo, skinMat);
-            headMesh.castShadow = true;
-            headGroup.add(headMesh);
-
-            // Rambut
-            const hairMat = new THREE.MeshStandardMaterial({ color: hairColor, roughness: 0.7 });
-            const hairTop = new THREE.Mesh(new THREE.SphereGeometry(0.255, 16, 16, 0, Math.PI * 2, 0, Math.PI * 0.58), hairMat);
-            hairTop.position.y = 0.03;
-            headGroup.add(hairTop);
-
-            if (isFemale) {
-                const backHair = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.45, 0.22), hairMat);
-                backHair.position.set(0, -0.12, -0.14);
-                headGroup.add(backHair);
-            }
-
-            group.add(headGroup);
-            group.userData.head = headGroup;
-            return group;
-        }
-
-        function buildCharacters() {
-            // Dilan: Jaket jeans biru klasik + celana abu SMA
-            dilanGroup = createPersonMesh(0x2563eb, 0x64748b, 0x1e1b18, false);
-            dilanGroup.position.set(-0.85, 0, 0.3);
-            dilanGroup.rotation.y = 0.35;
-            scene.add(dilanGroup);
-
-            // Milea: Seragam putih abu-abu + rambut panjang terurai
-            mileaGroup = createPersonMesh(0xf8fafc, 0x475569, 0x0f172a, true);
-            mileaGroup.position.set(0.85, 0, 0.3);
-            mileaGroup.rotation.y = -0.35;
-            scene.add(mileaGroup);
-        }
-
-        function buildMotorcycle() {
-            motorcycleGroup = new THREE.Group();
-
-            // Roda Depan & Belakang
-            const wheelGeo = new THREE.TorusGeometry(0.32, 0.09, 10, 20);
-            const wheelMat = new THREE.MeshStandardMaterial({ color: 0x0f172a });
-            const frontWheel = new THREE.Mesh(wheelGeo, wheelMat);
-            frontWheel.position.set(0.68, 0.4, 0);
-            motorcycleGroup.add(frontWheel);
-
-            const backWheel = new THREE.Mesh(wheelGeo, wheelMat);
-            backWheel.position.set(-0.68, 0.4, 0);
-            motorcycleGroup.add(backWheel);
-
-            // Tangki Klasik CB100 Merah Marun
-            const tankGeo = new THREE.BoxGeometry(0.65, 0.28, 0.34);
-            const tankMat = new THREE.MeshStandardMaterial({ color: 0xb91c1c, metalness: 0.4, roughness: 0.3 });
-            const tank = new THREE.Mesh(tankGeo, tankMat);
-            tank.position.set(0.15, 0.85, 0);
-            tank.castShadow = true;
-            motorcycleGroup.add(tank);
-
-            // Jok Hitam Panjang
-            const seatGeo = new THREE.BoxGeometry(0.75, 0.16, 0.32);
-            const seatMat = new THREE.MeshStandardMaterial({ color: 0x1e293b });
-            const seat = new THREE.Mesh(seatGeo, seatMat);
-            seat.position.set(-0.42, 0.8, 0);
-            motorcycleGroup.add(seat);
-
-            // Lampu Depan Klasik
-            const lamp = new THREE.Mesh(
-                new THREE.SphereGeometry(0.11, 12, 12),
-                new THREE.MeshBasicMaterial({ color: 0xfef08a })
+          if (distToNara < 3.4 && !this.vnEngine.active) {
+            this.canInteract = true;
+            promptEl.classList.remove("hidden");
+            // Gently turn Nara toward Arka
+            const angleToPlayer = Math.atan2(
+              this.player.mesh.position.x - this.nara.mesh.position.x,
+              this.player.mesh.position.z - this.nara.mesh.position.z
             );
-            lamp.position.set(0.75, 0.92, 0);
-            motorcycleGroup.add(lamp);
-
-            motorcycleGroup.position.set(-2.3, 0, -0.6);
-            motorcycleGroup.rotation.y = 0.5;
-            scene.add(motorcycleGroup);
+            this.nara.mesh.rotation.y += (angleToPlayer - this.nara.mesh.rotation.y) * dt * 5;
+          } else {
+            this.canInteract = false;
+            promptEl.classList.add("hidden");
+          }
         }
 
-        function buildFloatingLeaves() {
-            const count = 80;
-            const positions = new Float32Array(count * 3);
-            for (let i = 0; i < count * 3; i += 3) {
-                positions[i] = (Math.random() - 0.5) * 14;
-                positions[i + 1] = Math.random() * 6;
-                positions[i + 2] = (Math.random() - 0.5) * 10;
-            }
-            const geo = new THREE.BufferGeometry();
-            geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-            const mat = new THREE.PointsMaterial({ color: 0xfbbf24, size: 0.12, transparent: true, opacity: 0.75 });
-            particlesMesh = new THREE.Points(geo, mat);
-            scene.add(particlesMesh);
-        }
-
-        function buildRainSystem() {
-            const count = 450;
-            const positions = new Float32Array(count * 3);
-            for (let i = 0; i < count * 3; i += 3) {
-                positions[i] = (Math.random() - 0.5) * 16;
-                positions[i + 1] = Math.random() * 8;
-                positions[i + 2] = (Math.random() - 0.5) * 14;
-            }
-            const geo = new THREE.BufferGeometry();
-            geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-            const mat = new THREE.PointsMaterial({ color: 0x93c5fd, size: 0.08, transparent: true, opacity: 0.65 });
-            rainMesh = new THREE.Points(geo, mat);
-            rainMesh.visible = false;
-            scene.add(rainMesh);
-        }
-
-        function setupCameraControls() {
-            const dom = renderer.domElement;
-            dom.addEventListener('pointerdown', (e) => {
-                isDragging = true;
-                prevMouse = { x: e.clientX, y: e.clientY };
-            });
-            window.addEventListener('pointerup', () => {
-                isDragging = false;
-            });
-            window.addEventListener('pointermove', (e) => {
-                if (!isDragging || gameMode !== 'vn') return;
-                const dx = e.clientX - prevMouse.x;
-                const dy = e.clientY - prevMouse.y;
-                prevMouse = { x: e.clientX, y: e.clientY };
-                currentCameraAngle.theta = Math.max(-0.9, Math.min(0.9, currentCameraAngle.theta - dx * 0.006));
-                currentCameraAngle.phi = Math.max(-0.05, Math.min(0.45, currentCameraAngle.phi + dy * 0.005));
-            });
-            window.addEventListener('resize', () => {
-                if (!camera || !renderer) return;
-                camera.aspect = window.innerWidth / window.innerHeight;
-                camera.updateProjectionMatrix();
-                renderer.setSize(window.innerWidth, window.innerHeight);
-            });
-        }
-
-        function buildTargetMarker() {
-            const ringGeo = new THREE.RingGeometry(0.45, 0.65, 32);
-            const ringMat = new THREE.MeshBasicMaterial({ color: 0xfbbf24, side: THREE.DoubleSide, transparent: true, opacity: 0.85 });
-            targetRingMesh = new THREE.Mesh(ringGeo, ringMat);
-            targetRingMesh.rotation.x = -Math.PI / 2;
-            targetRingMesh.position.y = 0.04;
-            targetRingMesh.visible = false;
-            scene.add(targetRingMesh);
-
-            const beaconGeo = new THREE.CylinderGeometry(0.15, 0.45, 2.2, 16, 1, true);
-            const beaconMat = new THREE.MeshBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0.25, side: THREE.DoubleSide });
-            targetBeaconMesh = new THREE.Mesh(beaconGeo, beaconMat);
-            targetBeaconMesh.position.y = 1.1;
-            targetBeaconMesh.visible = false;
-            scene.add(targetBeaconMesh);
-        }
-
-        function setMoveInput(dir, state) {
-            moveInput[dir] = state;
-        }
-
-        function setupKeyboardControls() {
-            window.addEventListener('keydown', (e) => {
-                const k = e.key.toLowerCase();
-                if (k === 'w' || k === 'arrowup') moveInput.up = true;
-                if (k === 's' || k === 'arrowdown') moveInput.down = true;
-                if (k === 'a' || k === 'arrowleft') moveInput.left = true;
-                if (k === 'd' || k === 'arrowright') moveInput.right = true;
-                if (k === ' ' || k === 'enter') {
-                    if (gameMode !== 'vn' && gameMode !== 'cutscene') triggerRealtimeAction();
-                }
-            });
-            window.addEventListener('keyup', (e) => {
-                const k = e.key.toLowerCase();
-                if (k === 'w' || k === 'arrowup') moveInput.up = false;
-                if (k === 's' || k === 'arrowdown') moveInput.down = false;
-                if (k === 'a' || k === 'arrowleft') moveInput.left = false;
-                if (k === 'd' || k === 'arrowright') moveInput.right = false;
-            });
-        }
-
-        /**
-         * ============================================================================
-         * 3. NASKAH CERITA VISUAL NOVEL (LEBIH PANJANG + 5 BAB + COLLECTIBLES)
-         * ============================================================================
-         */
-        const collectiblesData = [
-            { id: 'quote_ramal', title: 'Ramalan Kantin', type: 'Quote Wattpad', desc: '"Aku ramal, nanti kita akan bertemu di kantin."' },
-            { id: 'quote_rindu', title: 'Teori Rindu Berat', type: 'Quote Wattpad', desc: '"Jangan rindu. Berat. Kamu gak akan kuat, biar aku saja."' },
-            { id: 'item_tts', title: 'Buku TTS Terisi Penuh', type: 'Hadiah Unik Dilan', desc: 'Hadiah ulang tahun paling antimainstream: TTS yang sudah diisi semua jawabannya agar Milea tidak pusing.' },
-            { id: 'item_cokelat', title: 'Cokelat & Surat Panglima', type: 'Hadiah Unik Dilan', desc: 'Cokelat manis yang dititipkan lewat Bi Eem dengan pesan singkat penuh perhatian.' },
-            { id: 'quote_proklamasi', title: 'Naskah Proklamasi Cinta', type: 'Quote Wattpad', desc: '"Dengan ini menyatakan bahwa Dilan dan Milea resmi berpacaran di Bandung."' }
-        ];
-
-        const storyNodes = {
-            start: {
-                location: "Trotoar Depan SMA",
-                weather: "morning",
-                expression: "🌸 Terkejut",
-                gesture: "none",
-                speaker: "Narator (Milea)",
-                speakerColor: "bg-rose-400 text-slate-950",
-                focus: "center",
-                text: "Bandung, September 1990. Pagi itu udara terasa sejuk. Kamu mengendalikan Milea yang sedang berjalan kaki menuju gerbang sekolah...",
-                next: "gameplay_walk_school"
-            },
-            gameplay_walk_school: {
-                type: "gameplay",
-                mode: "walk",
-                location: "Jalanan Depan SMA",
-                weather: "morning",
-                tag: "🚶 Adegan Interaktif 1: Berjalan ke Gerbang SMA",
-                instruction: "Gerakkan Milea (WASD / D-Pad) menuju titik cahaya kuning di depan gerbang SMA!",
-                targetPos: { x: 0.2, z: -1.8 },
-                actionLabel: "🏫 Masuk Gerbang",
-                next: "cutscene_dilan_arrive"
-            },
-            cutscene_dilan_arrive: {
-                type: "cutscene",
-                cutsceneId: "motor_entrance",
-                location: "Trotoar Depan SMA",
-                weather: "morning",
-                duration: 3.4,
-                next: "dilan_greet"
-            },
-            dilan_greet: {
-                location: "Trotoar Depan SMA",
-                weather: "morning",
-                expression: "😎 Percaya Diri",
-                gesture: "wave",
-                speaker: "Dilan",
-                speakerColor: "bg-amber-400 text-slate-950",
-                focus: "dilan",
-                text: "Selamat pagi, Milea. Kamu Milea, ya?",
-                next: "milea_shock"
-            },
-            milea_shock: {
-                location: "Trotoar Depan SMA",
-                weather: "morning",
-                expression: "😳 Bingung",
-                gesture: "none",
-                speaker: "Milea",
-                speakerColor: "bg-sky-300 text-slate-950",
-                focus: "milea",
-                text: "(Aku menoleh kaget. Anak laki-laki berjaket jeans lusuh itu tersenyum percaya diri seolah kami sudah kenal lama.) Iya... Kok kamu tahu namaku?",
-                next: "dilan_ramal"
-            },
-            dilan_ramal: {
-                location: "Trotoar Depan SMA",
-                weather: "morning",
-                expression: "😏 Gombal Mode",
-                gesture: "nod",
-                unlock: "quote_ramal",
-                speaker: "Dilan",
-                speakerColor: "bg-amber-400 text-slate-950",
-                focus: "dilan",
-                text: "Aku ramal, nanti kita akan bertemu di kantin.",
-                choices: [
-                    {
-                        text: "😄 Tertawa kecil: 'Kamu peramal, ya?'",
-                        affectionDelta: 20,
-                        next: "branch_laugh"
-                    },
-                    {
-                        text: "🤨 Pura-pura cuek: 'Enggak ah, aku bawa bekal.'",
-                        affectionDelta: 12,
-                        next: "branch_shy"
-                    },
-                    {
-                        text: "🙄 Ketus: 'Apaan sih, sok kenal banget.'",
-                        affectionDelta: -8,
-                        next: "branch_cold"
-                    }
-                ]
-            },
-            branch_laugh: {
-                location: "Trotoar Depan SMA",
-                weather: "morning",
-                expression: "😁 Sumringah",
-                gesture: "nod",
-                speaker: "Dilan",
-                speakerColor: "bg-amber-400 text-slate-950",
-                focus: "dilan",
-                text: "Iya, peramal dari Buah Batu. Tapi ramalanku jarang meleset, soalnya aku sendiri yang bakal nyamperin kamu ke kantin nanti.",
-                next: "scene_kantin"
-            },
-            branch_shy: {
-                location: "Trotoar Depan SMA",
-                weather: "morning",
-                expression: "😉 Menggoda",
-                gesture: "nod",
-                speaker: "Dilan",
-                speakerColor: "bg-amber-400 text-slate-950",
-                focus: "dilan",
-                text: "Wah, kebetulan. Aku juga lagi laper, boleh dong aku nemenin kamu makan bekal di kantin? Biar ramalanku tetap sah.",
-                next: "scene_kantin"
-            },
-            branch_cold: {
-                location: "Trotoar Depan SMA",
-                weather: "morning",
-                expression: "😅 Santai",
-                gesture: "wave",
-                speaker: "Dilan",
-                speakerColor: "bg-amber-400 text-slate-950",
-                focus: "dilan",
-                text: "Jangan galak-galak pagi-pagi, Milea. Nanti cantiknya luntur, padahal aku baru mau muji.",
-                next: "gameplay_walk_kantin"
-            },
-            gameplay_walk_kantin: {
-                type: "gameplay",
-                mode: "walk",
-                location: "Halaman Menuju Kantin",
-                weather: "sunset",
-                tag: "🚶 Adegan Interaktif 2: Menuju Kantin Sekolah",
-                instruction: "Istirahat tiba! Gerakkan Milea menuju meja kantin (titik kuning) untuk membuktikan ramalan Dilan.",
-                targetPos: { x: 2.6, z: -1.2 },
-                actionLabel: "🍵 Duduk di Kantin",
-                next: "scene_kantin"
-            },
-            scene_kantin: {
-                location: "Kantin Sekolah",
-                weather: "sunset",
-                expression: "🍵 Santai",
-                gesture: "none",
-                speaker: "Narator (Milea)",
-                speakerColor: "bg-rose-400 text-slate-950",
-                focus: "center",
-                text: "Jam istirahat tiba. Benar saja, Dilan muncul membawa secangkir teh manis dan duduk di depan mejaku tanpa ragu sedikit pun.",
-                next: "dilan_rindu"
-            },
-            dilan_rindu: {
-                location: "Kantin Sekolah",
-                weather: "sunset",
-                expression: "🥺 Serius",
-                gesture: "nod",
-                speaker: "Dilan",
-                speakerColor: "bg-amber-400 text-slate-950",
-                focus: "dilan",
-                text: "Milea, nanti kalau kamu pulang ke Jakarta pas libur... jangan rindu, ya.",
-                next: "milea_why"
-            },
-            milea_why: {
-                location: "Kantin Sekolah",
-                weather: "sunset",
-                expression: "🤔 Penasaran",
-                gesture: "none",
-                speaker: "Milea",
-                speakerColor: "bg-sky-300 text-slate-950",
-                focus: "milea",
-                text: "Kenapa memangnya kalau aku rindu?",
-                next: "dilan_quote"
-            },
-            dilan_quote: {
-                location: "Kantin Sekolah",
-                weather: "sunset",
-                expression: "💖 Legendaris",
-                gesture: "nod",
-                unlock: "quote_rindu",
-                speaker: "Dilan",
-                speakerColor: "bg-amber-400 text-slate-950",
-                focus: "dilan",
-                text: "Jangan rindu. Berat. Kamu gak akan kuat, biar aku saja.",
-                choices: [
-                    {
-                        text: "😊 Tersenyum tersipu: 'Bisa aja gombalnya...'",
-                        affectionDelta: 20,
-                        next: "scene_tts"
-                    },
-                    {
-                        text: "🤭 'Emang seberat apa sih rindu itu, Dilan?'",
-                        affectionDelta: 15,
-                        next: "scene_tts"
-                    }
-                ]
-            },
-            scene_tts: {
-                location: "Depan Rumah Milea",
-                weather: "sunset",
-                expression: "🎁 Kejutan",
-                gesture: "wave",
-                speaker: "Dilan",
-                speakerColor: "bg-amber-400 text-slate-950",
-                focus: "dilan",
-                text: "Selamat ulang tahun, Milea. Ini hadiah buat kamu: buku Teka-Teki Silang. Tapi sudah kuisi semua biar kamu gak usah mikir keras.",
-                triggerMiniGame: true,
-                next: "gameplay_ride_bandung"
-            },
-            gameplay_ride_bandung: {
-                type: "gameplay",
-                mode: "ride",
-                location: "Jalan Buah Batu Bandung",
-                weather: "sunset",
-                tag: "🏍️ Adegan Interaktif 3: Boncengan CB100 Keliling Bandung",
-                instruction: "Kendalikan motor CB100 Dilan & Milea! Tahan Gas (▲ / W) dan belok (◀ ▶) sampai tujuan!",
-                actionLabel: "💨 Geber CB100!",
-                next: "cutscene_rain_start"
-            },
-            cutscene_rain_start: {
-                type: "cutscene",
-                cutsceneId: "rain_jacket",
-                location: "Jalan Buah Batu (Hujan)",
-                weather: "rain",
-                duration: 3.6,
-                next: "scene_rain"
-            },
-            scene_rain: {
-                location: "Jalan Buah Batu (Hujan)",
-                weather: "rain",
-                expression: "🌧️ Romantis",
-                gesture: "nod",
-                unlock: "item_cokelat",
-                speaker: "Dilan",
-                speakerColor: "bg-amber-400 text-slate-950",
-                focus: "dilan",
-                text: "Hujan turun deras di Bandung. Dilan menyodorkan jaket jeans kebanggaannya dan sebatang cokelat hangat untukku.",
-                choices: [
-                    {
-                        text: "🧥 Terima jaketnya: 'Makasih banyak, Dilan...'",
-                        affectionDelta: 20,
-                        next: "scene_proklamasi"
-                    },
-                    {
-                        text: "🍫 'Nanti kamu kedinginan kalau jaketnya buat aku.'",
-                        affectionDelta: 25,
-                        next: "scene_proklamasi"
-                    }
-                ]
-            },
-            scene_proklamasi: {
-                location: "Warung Bi Eem",
-                weather: "sunset",
-                expression: "💍 Resmi",
-                gesture: "wave",
-                unlock: "quote_proklamasi",
-                speaker: "Dilan",
-                speakerColor: "bg-amber-400 text-slate-950",
-                focus: "center",
-                text: "Hari ini di Bandung, di atas materai dan disaksikan langit senja: Dilan dan Milea resmi berpacaran!",
-                next: "cutscene_ending_celebration"
-            },
-            cutscene_ending_celebration: {
-                type: "cutscene",
-                cutsceneId: "proklamasi_orbit",
-                location: "Warung Bi Eem",
-                weather: "sunset",
-                duration: 3.8,
-                next: "check_ending"
-            }
-        };
-
-        /**
-         * ============================================================================
-         * 4. LOGIKA GAMEPLAY, SAVE/LOAD, BACKLOG, AUTO-PLAY & MINI-GAME
-         * ============================================================================
-         */
-        let currentNodeKey = 'start';
-        let affectionScore = 30;
-        let isTyping = false;
-        let fullCurrentText = "";
-        let typingInterval = null;
-        let currentSpeakerFocus = "center";
-        let currentGesture = "none";
-
-        // Fitur Baru State
-        let autoPlayEnabled = false;
-        let autoPlayTimer = null;
-        let photoModeActive = false;
-        let dialogHistory = [];
-        let unlockedCollectibles = new Set();
-
-        function showToast(icon, message) {
-            const toast = document.getElementById('toast-notification');
-            document.getElementById('toast-icon').textContent = icon;
-            document.getElementById('toast-message').textContent = message;
-            toast.classList.remove('translate-x-full', 'opacity-0');
-            setTimeout(() => {
-                toast.classList.add('translate-x-full', 'opacity-0');
-            }, 3000);
-        }
-
-        function checkSavedDataOnBoot() {
-            try {
-                const saved = localStorage.getItem('dilan1990_vn_save');
-                const savedCols = localStorage.getItem('dilan1990_vn_collectibles');
-                if (savedCols) {
-                    JSON.parse(savedCols).forEach(id => unlockedCollectibles.add(id));
-                    document.getElementById('menu-quotes-count').textContent = unlockedCollectibles.size;
-                }
-                if (saved) {
-                    document.getElementById('btn-continue').classList.remove('hidden');
-                }
-            } catch (e) {}
-        }
-
-        function saveGame() {
-            try {
-                const data = {
-                    nodeKey: currentNodeKey,
-                    affection: affectionScore,
-                    history: dialogHistory
-                };
-                localStorage.setItem('dilan1990_vn_save', JSON.stringify(data));
-                localStorage.setItem('dilan1990_vn_collectibles', JSON.stringify([...unlockedCollectibles]));
-                playChoiceSound();
-                showToast('💾', 'Progress cerita berhasil disimpan!');
-            } catch (e) {
-                showToast('⚠️', 'Gagal menyimpan data.');
-            }
-        }
-
-        function loadSavedGame() {
-            try {
-                const raw = localStorage.getItem('dilan1990_vn_save');
-                if (!raw) return;
-                const data = JSON.parse(raw);
-                initAudio();
-                playChoiceSound();
-                document.getElementById('title-screen').classList.add('hidden');
-                document.getElementById('top-bar').classList.remove('hidden');
-                document.getElementById('vn-ui').classList.remove('hidden');
-
-                affectionScore = data.affection || 30;
-                dialogHistory = data.history || [];
-                updateAffectionUI();
-                loadNode(data.nodeKey || 'start');
-                showToast('📂', 'Melanjutkan cerita tersimpan!');
-            } catch (e) {}
-        }
-
-        function toggleAutoPlay() {
-            autoPlayEnabled = !autoPlayEnabled;
-            const btn = document.getElementById('btn-auto');
-            if (autoPlayEnabled) {
-                btn.classList.add('bg-amber-500', 'text-slate-950', 'border-amber-300');
-                btn.classList.remove('bg-slate-900/80', 'text-slate-300');
-                btn.textContent = '⏸ Auto';
-                showToast('▶', 'Mode Baca Otomatis aktif');
-                if (!isTyping) scheduleAutoNext();
-            } else {
-                btn.classList.remove('bg-amber-500', 'text-slate-950', 'border-amber-300');
-                btn.classList.add('bg-slate-900/80', 'text-slate-300');
-                btn.textContent = '▶ Auto';
-                clearTimeout(autoPlayTimer);
-            }
-        }
-
-        function scheduleAutoNext() {
-            clearTimeout(autoPlayTimer);
-            if (!autoPlayEnabled) return;
-            const node = storyNodes[currentNodeKey];
-            if (node && !node.choices && !node.triggerMiniGame && node.next) {
-                autoPlayTimer = setTimeout(() => {
-                    if (autoPlayEnabled && !isTyping) loadNode(node.next);
-                }, 2600);
-            }
-        }
-
-        function togglePhotoMode() {
-            photoModeActive = !photoModeActive;
-            const topBar = document.getElementById('top-bar');
-            const vnUi = document.getElementById('vn-ui');
-            const exitBtn = document.getElementById('exit-photo-btn');
-
-            if (photoModeActive) {
-                topBar.classList.add('hidden');
-                vnUi.classList.add('hidden');
-                exitBtn.classList.remove('hidden');
-                showToast('📷', 'Mode Foto 3D: Geser layar untuk mencari angle terbaik!');
-            } else {
-                topBar.classList.remove('hidden');
-                vnUi.classList.remove('hidden');
-                exitBtn.classList.add('hidden');
-            }
-        }
-
-        function startGame() {
-            initAudio();
-            playChoiceSound();
-            document.getElementById('title-screen').classList.add('hidden');
-            document.getElementById('top-bar').classList.remove('hidden');
-            document.getElementById('vn-ui').classList.remove('hidden');
-            document.getElementById('camera-hint').classList.remove('hidden');
-
-            setTimeout(() => {
-                document.getElementById('camera-hint').classList.add('opacity-0');
-            }, 6000);
-
-            affectionScore = 30;
-            dialogHistory = [];
-            updateAffectionUI();
-            loadNode('start');
-        }
-
-        function restartGame() {
-            playChoiceSound();
-            document.getElementById('ending-screen').classList.add('hidden');
-            document.getElementById('vn-ui').classList.remove('hidden');
-            affectionScore = 30;
-            dialogHistory = [];
-            updateAffectionUI();
-            loadNode('start');
-        }
-
-        function updateAffectionUI() {
-            affectionScore = Math.max(0, Math.min(100, affectionScore));
-            document.getElementById('affection-bar').style.width = affectionScore + '%';
-            document.getElementById('affection-text').textContent = affectionScore + '%';
-        }
-
-        function unlockCollectible(id) {
-            if (!id || unlockedCollectibles.has(id)) return;
-            unlockedCollectibles.add(id);
-            const item = collectiblesData.find(c => c.id === id);
-            if (item) {
-                showToast('📔', `Kenangan Terbuka: ${item.title}`);
-                document.getElementById('menu-quotes-count').textContent = unlockedCollectibles.size;
-                try {
-                    localStorage.setItem('dilan1990_vn_collectibles', JSON.stringify([...unlockedCollectibles]));
-                } catch (e) {}
-            }
-        }
-
-        function loadNode(key) {
-            clearTimeout(autoPlayTimer);
-            if (key === 'check_ending') {
-                exitInteractiveModes();
-                showEnding();
-                return;
-            }
-
-            currentNodeKey = key;
-            const node = storyNodes[key];
-            if (!node) return;
-
-            // Update cuaca 3D otomatis sesuai adegan
-            if (node.weather) setWeather(node.weather);
-
-            // Cek apakah node ini adalah Cutscene Sinematik 3D
-            if (node.type === 'cutscene') {
-                startCutscene(node);
-                return;
-            }
-
-            // Cek apakah node ini adalah Gameplay Real-Time (Karakter dapat dikendalikan langsung)
-            if (node.type === 'gameplay') {
-                startRealtimeGameplay(node);
-                return;
-            }
-
-            // Kembali ke mode Dialog Visual Novel
-            exitInteractiveModes();
-            document.getElementById('vn-ui').classList.remove('hidden');
-
-            // Unlock quote/item jika ada
-            if (node.unlock) unlockCollectible(node.unlock);
-
-            // Catat ke riwayat dialog (Backlog)
-            if (dialogHistory.length === 0 || dialogHistory[dialogHistory.length - 1].text !== node.text) {
-                dialogHistory.push({ speaker: node.speaker, text: node.text });
-            }
-
-            // Update lokasi, ekspresi, gestur & fokus kamera 3D
-            document.getElementById('scene-location').textContent = node.location;
-            document.getElementById('expression-badge').textContent = node.expression || '😊 Biasa';
-            currentSpeakerFocus = node.focus || "center";
-            currentGesture = node.gesture || "none";
-
-            // Update Badge Pembicara
-            const badge = document.getElementById('speaker-badge');
-            badge.textContent = node.speaker;
-            badge.className = `inline-block px-4 py-1 rounded-full text-xs sm:text-sm font-bold tracking-wide shadow-md ${node.speakerColor}`;
-
-            // Sembunyikan pilihan saat teks masih diketik
-            const choicesContainer = document.getElementById('choices-container');
-            choicesContainer.innerHTML = '';
-            choicesContainer.classList.add('hidden');
-            document.getElementById('next-indicator').classList.remove('hidden');
-
-            // Efek mengetik teks
-            typeText(node.text, () => {
-                if (node.triggerMiniGame) {
-                    document.getElementById('next-indicator').textContent = 'Klik untuk buka TTS Dilan ▾';
-                } else if (node.choices && node.choices.length > 0) {
-                    document.getElementById('next-indicator').classList.add('hidden');
-                    renderChoices(node.choices);
-                } else {
-                    document.getElementById('next-indicator').textContent = 'Klik untuk lanjut ▾';
-                    scheduleAutoNext();
-                }
-            });
-        }
-
-        function typeText(text, onComplete) {
-            clearInterval(typingInterval);
-            isTyping = true;
-            fullCurrentText = text;
-            const dialogEl = document.getElementById('dialog-text');
-            dialogEl.textContent = '';
-            dialogEl.classList.add('typing-cursor');
-
-            let i = 0;
-            typingInterval = setInterval(() => {
-                dialogEl.textContent += text.charAt(i);
-                if (i % 3 === 0) playTypeSound();
-                i++;
-                if (i >= text.length) {
-                    clearInterval(typingInterval);
-                    isTyping = false;
-                    dialogEl.classList.remove('typing-cursor');
-                    if (onComplete) onComplete();
-                }
-            }, 26);
-        }
-
-        function handleDialogClick() {
-            const node = storyNodes[currentNodeKey];
-            if (!node) return;
-
-            // Jika sedang mengetik, selesaikan langsung teksnya
-            if (isTyping) {
-                clearInterval(typingInterval);
-                isTyping = false;
-                const dialogEl = document.getElementById('dialog-text');
-                dialogEl.textContent = fullCurrentText;
-                dialogEl.classList.remove('typing-cursor');
-
-                if (node.triggerMiniGame) {
-                    document.getElementById('next-indicator').textContent = 'Klik untuk buka TTS Dilan ▾';
-                } else if (node.choices && node.choices.length > 0) {
-                    document.getElementById('next-indicator').classList.add('hidden');
-                    renderChoices(node.choices);
-                } else {
-                    document.getElementById('next-indicator').textContent = 'Klik untuk lanjut ▾';
-                    scheduleAutoNext();
-                }
-                return;
-            }
-
-            // Jika memicu mini-game TTS Dilan
-            if (node.triggerMiniGame) {
-                playChoiceSound();
-                document.getElementById('minigame-modal').classList.remove('hidden');
-                return;
-            }
-
-            // Jika tidak ada pilihan, lanjut ke node berikutnya
-            if (!node.choices && node.next) {
-                playChoiceSound();
-                loadNode(node.next);
-            }
-        }
-
-        function exitInteractiveModes() {
-            gameMode = 'vn';
-            activeMission = null;
-            cutsceneState = null;
-            moveInput = { up: false, down: false, left: false, right: false };
-            document.getElementById('gameplay-hud').classList.add('hidden');
-            document.getElementById('realtime-controls').classList.add('hidden');
-            document.getElementById('cutscene-bars').classList.add('hidden');
-            document.getElementById('mission-progress-wrap').classList.add('hidden');
-            if (targetRingMesh) targetRingMesh.visible = false;
-            if (targetBeaconMesh) targetBeaconMesh.visible = false;
-
-            // Kembalikan posisi karakter & motor ke formasi dialog standar
-            if (dilanGroup && mileaGroup && motorcycleGroup) {
-                dilanGroup.visible = true;
-                mileaGroup.visible = true;
-                dilanGroup.position.set(-0.85, 0, 0.3);
-                dilanGroup.rotation.y = 0.35;
-                mileaGroup.position.set(0.85, 0, 0.3);
-                mileaGroup.rotation.y = -0.35;
-                motorcycleGroup.position.set(-2.3, 0, -0.6);
-                motorcycleGroup.rotation.y = 0.5;
-            }
-        }
-
-        function startCutscene(node) {
-            exitInteractiveModes();
-            gameMode = 'cutscene';
-            document.getElementById('vn-ui').classList.add('hidden');
-            document.getElementById('cutscene-bars').classList.remove('hidden');
-            document.getElementById('scene-location').textContent = node.location;
-
-            cutsceneState = {
-                id: node.cutsceneId,
-                elapsed: 0,
-                duration: node.duration || 3.5,
-                next: node.next
-            };
-
-            if (node.cutsceneId === 'motor_entrance') {
-                // Dilan melaju dengan motor CB100 mendekati Milea
-                motorcycleGroup.position.set(-6.5, 0, 0.6);
-                motorcycleGroup.rotation.y = 0;
-                dilanGroup.position.set(-6.3, 0.25, 0.6);
-                dilanGroup.rotation.y = Math.PI / 2;
-                mileaGroup.position.set(0.85, 0, 0.3);
-                mileaGroup.rotation.y = -0.5;
-            } else if (node.cutsceneId === 'rain_jacket') {
-                // Dilan mendekat memberi jaket saat hujan
-                dilanGroup.position.set(-1.6, 0, 0.4);
-                mileaGroup.position.set(0.6, 0, 0.4);
-            }
-        }
-
-        function startRealtimeGameplay(node) {
-            exitInteractiveModes();
-            gameMode = node.mode;
-            activeMission = node;
-            document.getElementById('vn-ui').classList.add('hidden');
-            document.getElementById('gameplay-hud').classList.remove('hidden');
-            document.getElementById('realtime-controls').classList.remove('hidden');
-            document.getElementById('scene-location').textContent = node.location;
-
-            document.getElementById('mission-tag').textContent = node.tag;
-            document.getElementById('mission-text').textContent = node.instruction;
-            document.getElementById('btn-action').textContent = node.actionLabel || '✨ Interaksi';
-
-            if (node.mode === 'walk') {
-                // Pemain mengendalikan Milea berjalan menuju titik tujuan
-                dilanGroup.visible = (node.location !== 'Jalanan Depan SMA');
-                mileaGroup.position.set(-1.8, 0, 1.8);
-                mileaGroup.rotation.y = Math.PI;
-
-                targetRingMesh.position.set(node.targetPos.x, 0.04, node.targetPos.z);
-                targetBeaconMesh.position.set(node.targetPos.x, 1.1, node.targetPos.z);
-                targetRingMesh.visible = true;
-                targetBeaconMesh.visible = true;
-            } else if (node.mode === 'ride') {
-                // Pemain mengendarai motor CB100 bersama Dilan & Milea keliling Bandung
-                rideDistance = 0;
-                document.getElementById('mission-progress-wrap').classList.remove('hidden');
-                document.getElementById('mission-progress-bar').style.width = '0%';
-
-                motorcycleGroup.position.set(0, 0, 1.5);
-                motorcycleGroup.rotation.y = Math.PI / 2;
-                dilanGroup.position.set(0.15, 0.25, 1.5);
-                dilanGroup.rotation.y = Math.PI;
-                mileaGroup.position.set(-0.28, 0.28, 1.5);
-                mileaGroup.rotation.y = Math.PI;
-            }
-        }
-
-        function triggerRealtimeAction() {
-            if (!activeMission) return;
-            if (gameMode === 'walk') {
-                const dist = Math.hypot(
-                    mileaGroup.position.x - activeMission.targetPos.x,
-                    mileaGroup.position.z - activeMission.targetPos.z
-                );
-                if (dist < 1.35) {
-                    playChoiceSound();
-                    affectionScore += 10;
-                    updateAffectionUI();
-                    showToast('🎯', 'Tujuan tercapai! +10% Baper Milea');
-                    loadNode(activeMission.next);
-                } else {
-                    showToast('👣', 'Dekati lingkaran cahaya kuning terlebih dahulu!');
-                }
-            } else if (gameMode === 'ride') {
-                // Boost kecepatan motor CB100
-                rideDistance = Math.min(100, rideDistance + 18);
-                playChoiceSound();
-                document.getElementById('mission-progress-bar').style.width = rideDistance + '%';
-                if (rideDistance >= 100) {
-                    affectionScore += 15;
-                    updateAffectionUI();
-                    showToast('🏍️', 'Perjalanan Romantis Selesai! +15% Baper');
-                    loadNode(activeMission.next);
-                }
-            }
-        }
-
-        function answerMiniGame(ans) {
-            document.getElementById('minigame-modal').classList.add('hidden');
-            unlockCollectible('item_tts');
-            if (ans === 'Rindu') {
-                affectionScore += 20;
-                showToast('🎉', 'Jawaban Tepat! +20% Baper Milea!');
-            } else {
-                affectionScore += 10;
-                showToast('😄', 'Dilan tertawa: "Jawabannya RINDU, Milea!"');
-            }
-            updateAffectionUI();
-            playChoiceSound();
-            loadNode('gameplay_ride_bandung');
-        }
-
-        function renderChoices(choices) {
-            const container = document.getElementById('choices-container');
-            container.innerHTML = '';
-            choices.forEach((choice) => {
-                const btn = document.createElement('button');
-                btn.className = 'choice-btn w-full text-left px-5 py-3.5 rounded-xl text-sm sm:text-base font-semibold text-slate-100 shadow-lg';
-                btn.textContent = choice.text;
-                btn.onclick = (e) => {
-                    e.stopPropagation();
-                    playChoiceSound();
-                    affectionScore += choice.affectionDelta;
-                    updateAffectionUI();
-                    loadNode(choice.next);
-                };
-                container.appendChild(btn);
-            });
-            container.classList.remove('hidden');
-        }
-
-        function showEnding() {
-            autoPlayEnabled = false;
-            document.getElementById('vn-ui').classList.add('hidden');
-            const endingScreen = document.getElementById('ending-screen');
-            endingScreen.classList.remove('hidden');
-
-            document.getElementById('final-score').textContent = affectionScore + '%';
-            document.getElementById('final-collectibles').textContent = `${unlockedCollectibles.size}/${collectiblesData.length}`;
-
-            if (affectionScore >= 80) {
-                document.getElementById('ending-badge').textContent = "💖 True Ending";
-                document.getElementById('ending-title').textContent = "Proklamasi Cinta di Bandung";
-                document.getElementById('ending-desc').textContent =
-                    "Ramalan Dilan menjadi kenyataan! Di atas materai dan di bawah langit senja Bandung, kisah cinta paling ikonik tahun 1990 resmi dimulai.";
-            } else {
-                document.getElementById('ending-badge').textContent = "✨ Sweet Ending";
-                document.getElementById('ending-title').textContent = "Awal dari Sebuah Rindu";
-                document.getElementById('ending-desc').textContent =
-                    "Meski awalnya penuh rasa malu dan ragu, cara unik Dilan perlahan berhasil membuat Milea selalu menantikan hari esok di sekolah.";
-            }
-        }
-
-        function openHistoryModal() {
-            const list = document.getElementById('history-list');
-            if (dialogHistory.length === 0) {
-                list.innerHTML = '<p class="text-slate-500 text-center py-6">Belum ada percakapan yang tercatat.</p>';
-            } else {
-                list.innerHTML = dialogHistory.map(item => `
-                    <div class="bg-slate-950/70 p-3 rounded-xl border border-slate-800">
-                        <span class="text-xs font-bold text-amber-400">${item.speaker}</span>
-                        <p class="text-slate-200 mt-1 leading-relaxed">${item.text}</p>
-                    </div>
-                `).join('');
-            }
-            document.getElementById('history-modal').classList.remove('hidden');
-        }
-
-        function openDiaryModal() {
-            const list = document.getElementById('diary-list');
-            list.innerHTML = collectiblesData.map(item => {
-                const isUnlocked = unlockedCollectibles.has(item.id);
-                return `
-                    <div class="p-3.5 rounded-2xl border ${isUnlocked ? 'bg-slate-950/80 border-amber-400/40' : 'bg-slate-950/40 border-slate-800 opacity-60'}">
-                        <div class="flex justify-between items-center">
-                            <span class="font-bold ${isUnlocked ? 'text-amber-300' : 'text-slate-500'}">
-                                ${isUnlocked ? '✨ ' + item.title : '🔒 Kenangan Terkunci'}
-                            </span>
-                            <span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">${item.type}</span>
-                        </div>
-                        <p class="mt-1.5 text-slate-300 italic">
-                            ${isUnlocked ? item.desc : 'Lanjutkan cerita & pilih dialog untuk membuka kenangan ini.'}
-                        </p>
-                    </div>
-                `;
-            }).join('');
-            document.getElementById('diary-modal').classList.remove('hidden');
-        }
-
-        function closeModal(id) {
-            document.getElementById(id).classList.add('hidden');
-        }
-
-        function openCreditsModal() {
-            document.getElementById('credits-modal').classList.remove('hidden');
-        }
-
-        function closeCreditsModal() {
-            document.getElementById('credits-modal').classList.add('hidden');
-        }
-
-        function animate() {
-            requestAnimationFrame(animate);
-            const delta = Math.min(clock.getDelta(), 0.05);
-            const elapsed = clock.elapsedTime;
-
-            // ================================================================
-            // A. LOGIKA CUTSCENE SINEMATIK 3D REAL-TIME
-            // ================================================================
-            if (gameMode === 'cutscene' && cutsceneState) {
-                cutsceneState.elapsed += delta;
-                const progress = Math.min(1, cutsceneState.elapsed / cutsceneState.duration);
-
-                if (cutsceneState.id === 'motor_entrance') {
-                    // Motor CB100 Dilan melaju dari kiri lalu mengerem mulus di dekat Milea
-                    const ease = 1 - Math.pow(1 - progress, 3);
-                    const curX = -6.5 + ease * 5.2;
-                    motorcycleGroup.position.x = curX;
-                    dilanGroup.position.x = curX + 0.15;
-                    dilanGroup.position.y = 0.25 + Math.sin(elapsed * 25) * 0.015;
-
-                    camera.position.lerp(new THREE.Vector3(curX * 0.4, 2.0, 4.8), 0.1);
-                    camera.lookAt(0, 1.4, 0.4);
-                } else if (cutsceneState.id === 'rain_jacket') {
-                    // Dilan berjalan mendekati Milea di tengah rintik hujan
-                    const ease = 1 - Math.pow(1 - progress, 2);
-                    dilanGroup.position.x = -1.6 + ease * 1.15;
-                    dilanGroup.position.y = Math.abs(Math.sin(elapsed * 9)) * 0.05;
-                    camera.position.lerp(new THREE.Vector3(0, 1.9, 4.3), 0.08);
-                    camera.lookAt(0, 1.5, 0.4);
-                } else if (cutsceneState.id === 'proklamasi_orbit') {
-                    // Kamera berputar sinematik mengelilingi Dilan & Milea
-                    const orbitAngle = progress * Math.PI * 1.2 - 0.6;
-                    camera.position.set(Math.sin(orbitAngle) * 4.5, 2.1, Math.cos(orbitAngle) * 4.5);
-                    camera.lookAt(0, 1.5, 0.3);
-                    if (dilanGroup.userData.rightArm) {
-                        dilanGroup.userData.rightArm.rotation.z = -2.4 + Math.sin(elapsed * 8) * 0.3;
-                    }
-                }
-
-                if (progress >= 1) {
-                    const nextKey = cutsceneState.next;
-                    loadNode(nextKey);
-                }
-            }
-
-            // ================================================================
-            // B. LOGIKA GAMEPLAY INTERAKTIF (JALAN KAKI & BONCENGAN CB100)
-            // ================================================================
-            if (gameMode === 'walk' && activeMission) {
-                const speed = 3.2 * delta;
-                let dx = 0, dz = 0;
-                if (moveInput.up) dz -= speed;
-                if (moveInput.down) dz += speed;
-                if (moveInput.left) dx -= speed;
-                if (moveInput.right) dx += speed;
-
-                if (dx !== 0 || dz !== 0) {
-                    mileaGroup.position.x = Math.max(-4.5, Math.min(4.5, mileaGroup.position.x + dx));
-                    mileaGroup.position.z = Math.max(-2.6, Math.min(3.5, mileaGroup.position.z + dz));
-                    mileaGroup.rotation.y = Math.atan2(dx, dz);
-                    // Animasi langkah kaki/badan memantul
-                    mileaGroup.position.y = Math.abs(Math.sin(elapsed * 12)) * 0.08;
-                } else {
-                    mileaGroup.position.y = Math.sin(elapsed * 2.2) * 0.03;
-                }
-
-                // Animasi beacon tujuan
-                if (targetRingMesh && targetRingMesh.visible) {
-                    targetRingMesh.scale.setScalar(1 + Math.sin(elapsed * 5) * 0.12);
-                    targetBeaconMesh.rotation.y = elapsed * 1.5;
-                }
-
-                // Otomatis selesai jika pemain sudah tepat di atas lingkaran tujuan
-                const dist = Math.hypot(
-                    mileaGroup.position.x - activeMission.targetPos.x,
-                    mileaGroup.position.z - activeMission.targetPos.z
-                );
-                if (dist < 0.75) {
-                    triggerRealtimeAction();
-                }
-
-                // Kamera mengikuti Milea secara dinamis (Third-Person Follow)
-                camera.position.lerp(new THREE.Vector3(mileaGroup.position.x, 2.7, mileaGroup.position.z + 4.4), 0.1);
-                camera.lookAt(mileaGroup.position.x, 1.4, mileaGroup.position.z);
-            }
-
-            if (gameMode === 'ride' && activeMission) {
-                // Kendali Motor CB100 (Gas & Belok Kiri/Kanan)
-                const steerSpeed = 3.5 * delta;
-                if (moveInput.left) motorcycleGroup.position.x = Math.max(-3.2, motorcycleGroup.position.x - steerSpeed);
-                if (moveInput.right) motorcycleGroup.position.x = Math.min(3.2, motorcycleGroup.position.x + steerSpeed);
-
-                const gasActive = moveInput.up ? 28 : 10;
-                rideDistance = Math.min(100, rideDistance + gasActive * delta);
-                document.getElementById('mission-progress-bar').style.width = Math.floor(rideDistance) + '%';
-
-                // Sinkronkan posisi Dilan & Milea di atas motor CB100
-                const mx = motorcycleGroup.position.x;
-                const vibration = Math.sin(elapsed * 30) * 0.015;
-                motorcycleGroup.position.y = vibration;
-                motorcycleGroup.rotation.z = moveInput.left ? 0.12 : (moveInput.right ? -0.12 : 0);
-
-                dilanGroup.position.set(mx, 0.25 + vibration, 1.35);
-                dilanGroup.rotation.y = Math.PI;
-                mileaGroup.position.set(mx, 0.28 + vibration, 1.78);
-                mileaGroup.rotation.y = Math.PI;
-
-                // Efek jalan bergerak lewat partikel daun cepat
-                if (particlesMesh) {
-                    const pos = particlesMesh.geometry.attributes.position.array;
-                    for (let i = 2; i < pos.length; i += 3) {
-                        pos[i] += (moveInput.up ? 0.25 : 0.1);
-                        if (pos[i] > 5) pos[i] = -5;
-                    }
-                    particlesMesh.geometry.attributes.position.needsUpdate = true;
-                }
-
-                camera.position.lerp(new THREE.Vector3(mx * 0.6, 2.2, 5.2), 0.1);
-                camera.lookAt(mx, 1.3, 1.2);
-
-                if (rideDistance >= 100) {
-                    affectionScore += 15;
-                    updateAffectionUI();
-                    showToast('🏍️', 'Perjalanan Romantis Selesai! +15% Baper');
-                    loadNode(activeMission.next);
-                }
-            }
-
-            // ================================================================
-            // C. ANIMASI IDLE & KAMERA MODE DIALOG VISUAL NOVEL
-            // ================================================================
-            if (gameMode === 'vn' && dilanGroup && mileaGroup) {
-                dilanGroup.position.y = Math.sin(elapsed * 2.2) * 0.03;
-                mileaGroup.position.y = Math.sin(elapsed * 2.2 + 1.2) * 0.03;
-
-                // Gestur kepala mengangguk / lengan melambai saat bicara
-                const activeGroup = currentSpeakerFocus === 'dilan' ? dilanGroup : (currentSpeakerFocus === 'milea' ? mileaGroup : null);
-                if (activeGroup && activeGroup.userData.head) {
-                    if (currentGesture === 'nod') {
-                        activeGroup.userData.head.rotation.x = Math.sin(elapsed * 6) * 0.12;
-                    } else if (currentGesture === 'wave' && activeGroup.userData.rightArm) {
-                        activeGroup.userData.rightArm.rotation.z = -2.4 + Math.sin(elapsed * 8) * 0.3;
-                    }
-                }
-                if (dilanGroup.userData.rightArm && (currentSpeakerFocus !== 'dilan' || currentGesture !== 'wave')) {
-                    dilanGroup.userData.rightArm.rotation.z = -0.15;
-                }
-
-                // Karakter yang sedang bicara sedikit membesar/condong
-                const dilanScale = currentSpeakerFocus === 'dilan' ? 1.05 : 1.0;
-                const mileaScale = currentSpeakerFocus === 'milea' ? 1.05 : 1.0;
-                dilanGroup.scale.lerp(new THREE.Vector3(dilanScale, dilanScale, dilanScale), 0.08);
-                mileaGroup.scale.lerp(new THREE.Vector3(mileaScale, mileaScale, mileaScale), 0.08);
-
-                // Update posisi kamera berdasarkan fokus pembicara & kontrol geser user
-                let focusX = 0;
-                if (currentSpeakerFocus === 'dilan') focusX = -0.55;
-                if (currentSpeakerFocus === 'milea') focusX = 0.55;
-
-                const radius = 5.4;
-                const camX = focusX + Math.sin(currentCameraAngle.theta) * radius;
-                const camZ = Math.cos(currentCameraAngle.theta) * radius;
-                const camY = 1.8 + Math.sin(currentCameraAngle.phi) * 2.5;
-
-                camera.position.lerp(new THREE.Vector3(camX, camY, camZ), 0.06);
-                camera.lookAt(focusX, 1.55, 0.2);
-            }
-
-            // Partikel Hujan Bandung saat cuaca hujan aktif
-            if (rainMesh && rainMesh.visible) {
-                const rPos = rainMesh.geometry.attributes.position.array;
-                for (let i = 1; i < rPos.length; i += 3) {
-                    rPos[i] -= 0.18;
-                    if (rPos[i] < 0) rPos[i] = 8.0;
-                }
-                rainMesh.geometry.attributes.position.needsUpdate = true;
-            }
-
-            // Daun senja berjatuhan perlahan
-            if (particlesMesh && gameMode !== 'ride') {
-                const pos = particlesMesh.geometry.attributes.position.array;
-                for (let i = 1; i < pos.length; i += 3) {
-                    pos[i] -= 0.008;
-                    if (pos[i] < 0.2) pos[i] = 6.0;
-                }
-                particlesMesh.geometry.attributes.position.needsUpdate = true;
-                particlesMesh.rotation.y = elapsed * 0.05;
-            }
-
-            renderer.render(scene, camera);
-        }
-
-        window.onload = function () {
-            checkSavedDataOnBoot();
-            init3DScene();
-            animate();
-        };
-    </script>
+        this.renderer.render(this.scene, this.camera);
+      }
+    }
+
+    // Boot Application safely on load
+    window.addEventListener("load", () => {
+      window.sanopalz = new SanopalzApp();
+    });
+  </script>
 </body>
 </html>
