@@ -260,37 +260,37 @@
     </div>
   </div>
 
-  <!-- =========================================================
-       UI LAYER 3: INFO MODALS (UNIVERSE, CHARACTERS, SETTINGS, CREDITS)
-       ========================================================= -->
-  <div id="info-modal-backdrop" class="fixed inset-0 z-40 hidden bg-black/75 backdrop-blur-md flex items-center justify-center p-4">
-    <div class="glass-panel max-w-lg w-full rounded-3xl p-6 sm:p-8 relative border border-violet-400/30">
-      <button id="btn-close-info-modal" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-white/5 hover:bg-white/15 flex items-center justify-center text-slate-300 hover:text-white cursor-pointer">
-        ✕
-      </button>
-
-      <!-- Universe Content -->
-      <div id="modal-universe" class="modal-section hidden">
-        <span class="text-xs uppercase tracking-widest text-violet-400 font-semibold">Connected World</span>
-        <h3 class="font-display text-2xl font-bold text-white mt-1 mb-3">The Arunika Universe</h3>
-        <p class="text-sm text-slate-300 leading-relaxed mb-4">
-          SANOPALZ weaves licensed Indonesian stories into a shared, living 3D world. Walk through SMA Arunika's sun-drenched courtyard, step inside bustling neighborhood cafes, and cross paths with characters from interconnected novels.
-        </p>
-        <div class="p-3.5 rounded-2xl bg-violet-950/40 border border-violet-500/20 text-xs text-violet-200">
-          <strong>Rights & Licensing Policy:</strong> Every literary adaptation on SANOPALZ is produced exclusively with written authorization from the original author or copyright holder.
-        </div>
-      </div>
-
-      <!-- Characters Content -->
-      <div id="modal-characters" class="modal-section hidden">
-        <span class="text-xs uppercase tracking-widest text-violet-400 font-semibold">Featured Cast</span>
-        <h3 class="font-display text-2xl font-bold text-white mt-1 mb-4">Senja di Arunika</h3>
-        <div class="space-y-3">
-          <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10 flex items-center gap-4">
-            <div class="w-12 h-12 rounded-xl bg-indigo-600/40 border border-indigo-400/40 flex items-center justify-center font-bold text-indigo-200">AR</div>
-            <div>
-              <h4 class="font-bold text-white text-sm">Arka Pratama</h4>
-              <p class="text-xs text-slate-300 mt-0.5">A quiet transfer student carrying a sketchbook full of unfinished twilight landscapes.</p>
+          <!-- Settings Content -->
+          <div id="modal-settings" class="modal-section hidden">
+            <span class="text-xs uppercase tracking-widest text-violet-400 font-semibold">Pengaturan Sistem</span>
+            <h3 class="font-display text-2xl font-bold text-white mt-1 mb-4">Bahasa, Audio & Grafis</h3>
+            <div class="space-y-4 text-sm">
+              <div>
+                <label class="block text-slate-300 mb-1.5 font-medium">Gaya Bahasa (Language Style)</label>
+                <select id="select-language" class="w-full bg-slate-900/90 border border-violet-500/30 rounded-xl px-3.5 py-2.5 text-white focus:outline-none">
+                  <option value="formal" selected>Bahasa Indonesia (Formal / Sastra)</option>
+                  <option value="jaksel">Bahasa Indonesia (Jaksel / Kasual)</option>
+                  <option value="jawa">Bahasa Indonesia (Logat Jawa)</option>
+                </select>
+              </div>
+              <div class="flex items-center justify-between bg-slate-900/60 border border-violet-500/20 rounded-xl px-3.5 py-2.5">
+                <span class="text-slate-300 font-medium">Suara & Musik Latar (Audio)</span>
+                <button id="btn-toggle-audio" class="px-3 py-1 rounded-lg bg-violet-600 text-xs font-bold text-white cursor-pointer">
+                  🔊 Aktif
+                </button>
+              </div>
+              <div>
+                <label class="block text-slate-300 mb-1.5 font-medium">Kualitas Grafis</label>
+                <select id="select-quality" class="w-full bg-slate-900/90 border border-violet-500/30 rounded-xl px-3.5 py-2.5 text-white focus:outline-none">
+                  <option value="high">Tinggi (Bayangan + DPR Tinggi)</option>
+                  <option value="medium" selected>Seimbang (Direkomendasikan)</option>
+                  <option value="low">Performa (Hemat Baterai / Mobile)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-slate-300 mb-1.5 font-medium">Sensitivitas Kamera</label>
+                <input id="range-sensitivity" type="range" min="0.5" max="2.5" step="0.1" value="1.2" class="w-full accent-violet-500">
+              </div>
             </div>
           </div>
           <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10 flex items-center gap-4">
@@ -343,25 +343,35 @@
        ========================================================= -->
   <div id="game-hud" class="fixed inset-0 z-20 pointer-events-none hidden">
     <!-- Top Left: Location & Story Indicator -->
-    <div class="fixed top-4 left-4 sm:top-6 sm:left-6 pointer-events-auto flex items-center gap-3">
+    <div class="fixed top-4 left-4 sm:top-6 sm:left-6 pointer-events-auto flex items-center gap-2 sm:gap-3">
       <button id="btn-pause-menu" class="glass-panel px-3.5 py-2 rounded-xl text-xs font-semibold text-white hover:border-violet-400/60 transition cursor-pointer">
         ☰ Menu
       </button>
-      <div class="glass-panel px-4 py-2 rounded-xl">
-        <div class="text-[10px] uppercase tracking-widest text-violet-400 font-bold">Chapter 01 • Senja di Arunika</div>
-        <div id="hud-zone-name" class="text-xs sm:text-sm font-semibold text-white">SMA Arunika — Courtyard</div>
+      <div class="glass-panel px-3.5 py-2 rounded-xl">
+        <div class="text-[10px] uppercase tracking-widest text-violet-400 font-bold">Bab 01 • Senja di Arunika</div>
+        <div id="hud-zone-name" class="text-xs sm:text-sm font-semibold text-white">SMA Arunika — Halaman Utama</div>
       </div>
     </div>
 
-    <!-- Top Right: Affinity & Controls Hint -->
+    <!-- Top Right: Language Quick Switcher, Audio & Affinity -->
     <div class="fixed top-4 right-4 sm:top-6 sm:right-6 flex flex-col items-end gap-2">
-      <div class="glass-panel px-3.5 py-2 rounded-xl flex items-center gap-2 text-xs">
-        <span class="text-rose-400">♥</span>
-        <span class="text-slate-300">Nara Affinity:</span>
-        <span id="hud-affinity" class="font-bold text-white">10</span>
+      <div class="flex items-center gap-2 pointer-events-auto">
+        <select id="hud-language-select" title="Ganti Gaya Bahasa" class="glass-panel px-2.5 py-2 rounded-xl text-xs font-semibold text-violet-200 bg-slate-950/80 border border-violet-500/30 focus:outline-none cursor-pointer">
+          <option value="formal">🇮🇩 Formal</option>
+          <option value="jaksel">🧋 Jaksel</option>
+          <option value="jawa">☕ Jawa</option>
+        </select>
+        <button id="hud-audio-btn" title="Suara" class="glass-panel px-3 py-2 rounded-xl text-xs font-bold text-white hover:border-violet-400/60 cursor-pointer">
+          🔊
+        </button>
+        <div class="glass-panel px-3.5 py-2 rounded-xl flex items-center gap-2 text-xs">
+          <span class="text-rose-400">♥</span>
+          <span class="text-slate-300 hidden sm:inline">Kedekatan:</span>
+          <span id="hud-affinity" class="font-bold text-white">10</span>
+        </div>
       </div>
       <div class="hidden md:block glass-panel px-3 py-1.5 rounded-lg text-[11px] text-slate-300">
-        <span class="text-violet-300 font-semibold">WASD</span> Move • <span class="text-violet-300 font-semibold">SPACE</span> Jump • <span class="text-violet-300 font-semibold">Drag Mouse</span> Camera • <span class="text-violet-300 font-semibold">E</span> Interact
+        <span class="text-violet-300 font-semibold">WASD</span> Jalan • <span class="text-violet-300 font-semibold">SPASI</span> Lompat • <span class="text-violet-300 font-semibold">Geser Mouse</span> Kamera • <span class="text-violet-300 font-semibold">E</span> Bicara
       </div>
     </div>
 
@@ -369,7 +379,7 @@
     <div id="interaction-prompt" class="fixed bottom-32 sm:bottom-28 left-1/2 -translate-x-1/2 pointer-events-auto hidden">
       <button id="btn-interact" class="purple-btn px-5 py-2.5 rounded-full text-sm font-semibold text-white flex items-center gap-2.5 shadow-xl cursor-pointer">
         <span class="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center text-xs font-bold">E</span>
-        <span id="interaction-label">Talk to Nara</span>
+        <span id="interaction-label">Bicara dengan Nara</span>
       </button>
     </div>
 
@@ -422,19 +432,154 @@
   <script type="module">
     /**
      * =========================================================================
-     * 1. STORY DATA DEFINITIONS (Separated from Engine Logic)
-     * Mirrors: public/stories/senja-di-arunika/metadata.json & chapter-01.json
+     * 0. PROCEDURAL AUDIO & VOICE SYNTHESIZER ENGINE (Web Audio API + Speech)
+     * Menghasilkan musik latar senja, efek klik/pilihan, & suara karakter
+     * =========================================================================
+     */
+    class SoundEngine {
+      constructor() {
+        this.enabled = true;
+        this.ctx = null;
+        this.bgmInterval = null;
+        this.isBgmPlaying = false;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          this.ctx = new AudioContext();
+        }
+        if (this.ctx.state === "suspended") {
+          this.ctx.resume();
+        }
+      }
+
+      setEnabled(val) {
+        this.enabled = val;
+        if (!this.enabled) {
+          this.stopBGM();
+          if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+        } else {
+          this.startBGM();
+        }
+      }
+
+      playTone(freq, type = "sine", duration = 0.18, volume = 0.12, delay = 0) {
+        if (!this.enabled) return;
+        this.init();
+        const now = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(volume, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      }
+
+      playClick() {
+        this.playTone(620, "sine", 0.12, 0.1);
+        this.playTone(880, "triangle", 0.14, 0.06, 0.04);
+      }
+
+      playChoice() {
+        this.playTone(523.25, "sine", 0.18, 0.1);
+        this.playTone(659.25, "sine", 0.22, 0.1, 0.06);
+        this.playTone(783.99, "triangle", 0.28, 0.08, 0.12);
+      }
+
+      playJump() {
+        if (!this.enabled) return;
+        this.init();
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(190, now);
+        osc.frequency.exponentialRampToValueAtTime(420, now + 0.16);
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.19);
+      }
+
+      // Melodi Ambient Senja Lo-Fi lembut menggunakan Web Audio
+      startBGM() {
+        if (!this.enabled || this.isBgmPlaying) return;
+        this.init();
+        this.isBgmPlaying = true;
+        // Progresi akor hangat: Fmaj7 -> Em7 -> Dm7 -> Cmaj7
+        const chords = [
+          [349.23, 440.00, 523.25, 659.25],
+          [329.63, 392.00, 493.88, 587.33],
+          [293.66, 349.23, 440.00, 523.25],
+          [261.63, 329.63, 392.00, 493.88]
+        ];
+        let step = 0;
+
+        const playStep = () => {
+          if (!this.enabled || !this.isBgmPlaying) return;
+          const chord = chords[step % chords.length];
+          chord.forEach((freq, idx) => {
+            this.playTone(freq, "sine", 2.4, 0.028, idx * 0.18);
+          });
+          step++;
+        };
+
+        playStep();
+        this.bgmInterval = setInterval(playStep, 3200);
+      }
+
+      stopBGM() {
+        this.isBgmPlaying = false;
+        if (this.bgmInterval) {
+          clearInterval(this.bgmInterval);
+          this.bgmInterval = null;
+        }
+      }
+
+      // Sulih suara dialog otomatis (Text-to-Speech Bahasa Indonesia + nada anime lembut)
+      speakDialogue(text, speaker, langStyle) {
+        if (!this.enabled) return;
+        // Efek blip suara karakter ringan
+        const basePitch = speaker === "Nara" ? 680 : 440;
+        this.playTone(basePitch, "triangle", 0.08, 0.06, 0);
+        this.playTone(basePitch * 1.15, "triangle", 0.08, 0.05, 0.07);
+
+        if ("speechSynthesis" in window) {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(text);
+          utter.lang = "id-ID";
+          utter.rate = langStyle === "jaksel" ? 1.08 : langStyle === "jawa" ? 0.94 : 1.0;
+          utter.pitch = speaker === "Nara" ? 1.25 : 0.95;
+          utter.volume = 0.85;
+          window.speechSynthesis.speak(utter);
+        }
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 1. STORY DATA DEFINITIONS (Multi-Dialect Indonesian: Formal, Jaksel, Jawa)
      * =========================================================================
      */
     const STORY_CATALOG = [
       {
         id: "senja-di-arunika",
         title: "SENJA DI ARUNIKA",
-        author: "Alya Prameswari (Original IP)",
-        genre: "Romance / Slice of Life Drama",
-        synopsis: "Beneath the amber skies of Arunika High, transfer student Arka crosses paths with Nara—a quiet archivist guarding an unsent letter from last summer.",
+        author: "Alya Prameswari (IP Orisinal)",
+        genre: "Romansa / Drama Kehidupan",
+        synopsis: "Di bawah langit jingga SMA Arunika, murid pindahan bernama Arka berpapasan dengan Nara—pengurus arsip sekolah yang menyimpan sepucuk surat tak terkirim dari musim panas lalu.",
         chapters: 1,
-        status: "Playable Demo",
+        status: "Demo Dapat Dimainkan",
         rating: "13+",
         accentColor: "#8b5cf6",
         featured: true
@@ -442,11 +587,11 @@
       {
         id: "jejak-kopi-mentari",
         title: "JEJAK KOPI & MENTARI",
-        author: "Raka Mahendra (Original IP)",
-        genre: "Youth / Mystery",
-        synopsis: "Every rainy Tuesday at Kedai Sudut Kota, a mysterious barista leaves a riddle written on a paper cup sleeve.",
+        author: "Raka Mahendra (IP Orisinal)",
+        genre: "Remaja / Misteri",
+        synopsis: "Setiap Selasa hujan di Kedai Sudut Kota, seorang barista misterius meninggalkan teka-teki tertulis di selongsong gelas kopi.",
         chapters: 5,
-        status: "In Production",
+        status: "Dalam Produksi",
         rating: "13+",
         accentColor: "#ec4899",
         featured: false
@@ -454,44 +599,102 @@
       {
         id: "langit-di-atas-stasiun",
         title: "LANGIT DI ATAS STASIUN",
-        author: "Nadia Kusuma (Original IP)",
-        genre: "Drama / Coming of Age",
-        synopsis: "Two childhood friends reunite on the commuter platform between Jakarta and Bogor after seven years apart.",
+        author: "Nadia Kusuma (IP Orisinal)",
+        genre: "Drama / Pendewasaan",
+        synopsis: "Dua sahabat masa kecil bertemu kembali di peron kereta komuter setelah tujuh tahun berpisah tanpa kabar.",
         chapters: 8,
-        status: "Coming Soon",
+        status: "Segera Hadir",
         rating: "15+",
         accentColor: "#06b6d4",
         featured: false
       }
     ];
 
+    const UI_STRINGS = {
+      formal: {
+        interactPrompt: "Bicara dengan Nara",
+        continueBtn: "Lanjutkan ▸",
+        finishBtn: "Selesai ✓",
+        zones: {
+          "SMA Arunika — Courtyard": "SMA Arunika — Halaman Utama",
+          "School Corridor & Classroom Wing": "Koridor & Ruang Kelas Arunika",
+          "Sudut Arunika Cafe": "Kafe Sudut Arunika",
+          "Arunika City Street": "Jalan Utama Kota Arunika",
+          "Arunika District": "Kawasan Arunika"
+        }
+      },
+      jaksel: {
+        interactPrompt: "Ngobrol sama Nara",
+        continueBtn: "Lanjut ▸",
+        finishBtn: "Kelarin Scene ✓",
+        zones: {
+          "SMA Arunika — Courtyard": "SMA Arunika — Courtyard Area",
+          "School Corridor & Classroom Wing": "Koridor & Kelas (Vibes Sore)",
+          "Sudut Arunika Cafe": "Sudut Arunika Coffee Spot",
+          "Arunika City Street": "Arunika Main Street",
+          "Arunika District": "Arunika District"
+        }
+      },
+      jawa: {
+        interactPrompt: "Ngendikan kalih Nara",
+        continueBtn: "Lajengaken ▸",
+        finishBtn: "Rampung ✓",
+        zones: {
+          "SMA Arunika — Courtyard": "SMA Arunika — Pelataran Sekolah",
+          "School Corridor & Classroom Wing": "Selasar & Ruang Kelas",
+          "Sudut Arunika Cafe": "Warung Kopi Pojok Arunika",
+          "Arunika City Street": "Margi Ageng Kutha Arunika",
+          "Arunika District": "Tlatah Arunika"
+        }
+      }
+    };
+
     const CHAPTER_01_DATA = {
       storyId: "senja-di-arunika",
       chapter: 1,
-      title: "Twilight at the Courtyard",
       initialAffinity: 10,
       nodes: {
         start: {
           speaker: "Nara",
-          text: "You're Arka, right? The new transfer student from Bandung. I noticed you sketching the school clocktower earlier.",
+          text: {
+            formal: "Kamu Arka, bukan? Murid pindahan baru dari Bandung. Tadi aku melihatmu menggambar sketsa menara jam sekolah.",
+            jaksel: "Eh, lo Arka kan? Anak pindahan dari Bandung itu? Tadi gue sempet liat lo lagi nge-sketch clocktower sekolah, aesthetic banget sih.",
+            jawa: "Sampeyan Arka nggih? Murid enggal pindahan saking Bandung. Wau kula ningali sampeyan lagi nggambar menara jam sekolah."
+          },
           next: "nara_2"
         },
         nara_2: {
           speaker: "Nara",
-          text: "Most people rush straight to the cafe or the station once the bell rings. What made you stay in the courtyard?",
+          text: {
+            formal: "Kebanyakan siswa langsung bergegas menuju kafe atau stasiun begitu bel pulang berbunyi. Apa yang membuatmu tetap tinggal di halaman ini?",
+            jaksel: "Biasanya anak-anak tuh begitu bel bunyi langsung cabut ke cafe atau stasiun. Kok lo malah masih stay di courtyard sore-sore gini?",
+            jawa: "Biasane lare-lare nek bel sampun muni langsung enggal-enggal dateng kafe utawi stasiun. Wonten napa sampeyan taksih teng pelataran ngriki?"
+          },
           choices: [
             {
-              label: "“The golden hour light here feels like a painting.”",
+              label: {
+                formal: "“Cahaya senja di tempat ini terasa begitu indah, seperti sebuah lukisan.”",
+                jaksel: "“Jujurly, golden hour di sini tuh vibes-nya kayak lukisan banget sih.”",
+                jawa: "“Cahya surup teng ngriki endah sanget, kados lukisan ingkang urip.”"
+              },
               affinityDelta: 5,
               next: "choice_art"
             },
             {
-              label: "“Honestly, I got lost looking for the main street.”",
+              label: {
+                formal: "“Sejujurnya, aku sedikit tersesat saat mencari jalan keluar menuju jalan utama.”",
+                jaksel: "“Honestly, gue agak nyasar sih nyari jalan keluar ke main street.”",
+                jawa: "“Sejatosipun, kula radi kesasar madosi dalan medal dateng margi ageng.”"
+              },
               affinityDelta: 3,
               next: "choice_lost"
             },
             {
-              label: "“I prefer quiet places over crowded hallways.”",
+              label: {
+                formal: "“Aku lebih menyukai suasana yang tenang dibandingkan lorong yang ramai.”",
+                jaksel: "“Gue lebih prefer tempat yang chill dan quiet aja daripada koridor yang crowded.”",
+                jawa: "“Kula langkung remen panggenan ingkang ayem lan sepi tinimbang selasar ingkang rame.”"
+              },
               affinityDelta: 2,
               next: "choice_quiet"
             }
@@ -499,27 +702,47 @@
         },
         choice_art: {
           speaker: "Nara",
-          text: "A painting... I like that. Arunika really does glow differently right before dusk. Want to walk over to the corner cafe together?",
+          text: {
+            formal: "Seperti lukisan... Aku menyukai perumpamaan itu. Arunika memang memancarkan cahaya yang berbeda menjelang petang. Maukah kamu berjalan bersama menuju kafe di sudut jalan?",
+            jaksel: "Like a painting... suka banget sama pov lo. Arunika emang punya sunset vibes yang beda. Mau jalan bareng ke coffee shop di sudut jalan nggak?",
+            jawa: "Kados lukisan... Kula remen kalih ukara niku. Arunika pancen gadhah cahya ingkang benten yen sampun surup. Kersa mlampah sesarengan dateng kafe pojok?"
+          },
           next: "ending_warm"
         },
         choice_lost: {
           speaker: "Nara",
-          text: "Haha, the campus corridors can be a maze on your first week! Come on, I'll show you the shortcut toward the cafe.",
+          text: {
+            formal: "Haha, lorong kampus ini memang membingungkan pada minggu pertamamu! Mari, kutunjukkan jalan pintas menuju arah kafe.",
+            jaksel: "Haha, koridor kampus ini emang agak confusing sih buat first timer! Yuk, gue tunjukin shortcut ke arah cafe.",
+            jawa: "Haha, selasar sekolah niki pancen damel bingung kangge minggu sepisan! Mangga, kula tedahi dalan pintas dateng kafe."
+          },
           next: "ending_warm"
         },
         choice_quiet: {
           speaker: "Nara",
-          text: "I understand. Sometimes silence says more than a noisy classroom. I'll be near the fountain if you ever want company.",
+          text: {
+            formal: "Aku mengerti. Terkadang keheningan berbicara lebih banyak daripada ruang kelas yang bising. Aku akan berada di dekat air mancur jika kamu butuh teman berbincang.",
+            jaksel: "I feel you. Kadang silence tuh lebih meaningful daripada kelas yang noisy. Gue bakal ada di deket fountain kalau lo butuh temen ngobrol.",
+            jawa: "Kula mangertos. Kadhangkala sepi niku langkung kathah maknane tinimbang kelas ingkang rame. Kula teng caket air mancur menawi sampeyan betah kanca."
+          },
           next: "ending_calm"
         },
         ending_warm: {
-          speaker: "System",
-          text: "Chapter 1 Outcome: [Shared Twilight] — Nara invited you to explore the Arunika Cafe district. Feel free to keep exploring the 3D campus!",
+          speaker: "Sistem",
+          text: {
+            formal: "Hasil Bab 1: [Senja Bersama] — Nara mengajakmu menjelajahi kawasan Kafe Arunika. Silakan lanjutkan menjelajahi dunia 3D!",
+            jaksel: "Chapter 1 Outcome: [Shared Twilight] — Nara ngajak lo explore area Cafe Arunika. Silakan lanjut jalan-jalan di dunia 3D!",
+            jawa: "Asil Bab 1: [Surup Sesarengan] — Nara ngajak sampeyan mlampah dateng Kafe Arunika. Mangga dipun lajengaken njelajah jagad 3D!"
+          },
           end: true
         },
         ending_calm: {
-          speaker: "System",
-          text: "Chapter 1 Outcome: [Quiet Understanding] — A subtle bond formed in the courtyard. Feel free to keep exploring the 3D campus!",
+          speaker: "Sistem",
+          text: {
+            formal: "Hasil Bab 1: [Pengertian dalam Diam] — Ikatan halus terjalin di halaman sekolah. Silakan lanjutkan menjelajahi dunia 3D!",
+            jaksel: "Chapter 1 Outcome: [Quiet Understanding] — Ada koneksi tipis-tipis yang kebangun di courtyard. Silakan lanjut explore dunia 3D!",
+            jawa: "Asil Bab 1: [Pangertosan Wonten Ing Sepi] — Sesambetan alus kawangun teng pelataran. Mangga dipun lajengaken njelajah jagad 3D!"
+          },
           end: true
         }
       }
@@ -532,7 +755,7 @@
      */
     class SaveSystem {
       constructor() {
-        this.storageKey = "sanopalz_save_v1";
+        this.storageKey = "sanopalz_save_v2";
         this.state = this.load();
       }
 
@@ -547,7 +770,9 @@
           affinity: CHAPTER_01_DATA.initialAffinity,
           completedChapters: [],
           quality: "medium",
-          sensitivity: 1.2
+          sensitivity: 1.2,
+          language: "formal",
+          audioEnabled: true
         };
       }
 
@@ -562,18 +787,18 @@
 
     /**
      * =========================================================================
-     * 3. 3D WORLD & ENVIRONMENT BUILDER (SMA Arunika Campus + Cafe + Street)
+     * 3. 3D WORLD & ENVIRONMENT BUILDER
      * =========================================================================
      */
     class ArunikaWorld {
       constructor(scene) {
         this.scene = scene;
-        this.colliders = []; // AABB bounding boxes { minX, maxX, minZ, maxZ }
+        this.colliders = [];
         this.zones = [
-          { name: "SMA Arunika — Courtyard", minX: -18, maxX: 18, minZ: -18, maxZ: 18 },
-          { name: "School Corridor & Classroom Wing", minX: -24, maxX: 24, minZ: -36, maxZ: -18 },
-          { name: "Sudut Arunika Cafe", minX: 18, maxX: 38, minZ: -10, maxZ: 14 },
-          { name: "Arunika City Street", minX: -35, maxX: 35, minZ: 18, maxZ: 36 }
+          { key: "SMA Arunika — Courtyard", minX: -18, maxX: 18, minZ: -18, maxZ: 18 },
+          { key: "School Corridor & Classroom Wing", minX: -24, maxX: 24, minZ: -36, maxZ: -18 },
+          { key: "Sudut Arunika Cafe", minX: 18, maxX: 38, minZ: -10, maxZ: 14 },
+          { key: "Arunika City Street", minX: -35, maxX: 35, minZ: 18, maxZ: 36 }
         ];
         this.buildAtmosphere();
         this.buildTerrain();
@@ -584,17 +809,14 @@
       }
 
       buildAtmosphere() {
-        // Warm Indonesian twilight ("Senja") sky & fog
         const skyColor = new THREE.Color(0x1b1530);
         this.scene.background = skyColor;
         this.scene.fog = new THREE.FogExp2(0x1e1836, 0.014);
 
-        // Ambient hemisphere light (violet zenith, warm sunset horizon)
         const hemiLight = new THREE.HemisphereLight(0xc4b5fd, 0xf59e0b, 0.75);
         hemiLight.position.set(0, 40, 0);
         this.scene.add(hemiLight);
 
-        // Golden hour directional sun light
         const dirLight = new THREE.DirectionalLight(0xffb76b, 1.35);
         dirLight.position.set(28, 36, 22);
         dirLight.castShadow = true;
@@ -639,112 +861,82 @@
       }
 
       buildTerrain() {
-        // Main Ground Plane
         const groundGeo = new THREE.PlaneGeometry(110, 110);
-        const groundMat = new THREE.MeshStandardMaterial({
-          color: 0x262936,
-          roughness: 0.9
-        });
+        const groundMat = new THREE.MeshStandardMaterial({ color: 0x262936, roughness: 0.9 });
         const ground = new THREE.Mesh(groundGeo, groundMat);
         ground.rotation.x = -Math.PI / 2;
         ground.receiveShadow = true;
         this.scene.add(ground);
 
-        // Courtyard Central Plaza Tiles
         this.addBox(28, 0.08, 28, 0, 0.04, 0, 0x3b3852, false);
-        // Grass Lawns
         this.addBox(10, 0.12, 10, -11, 0.06, -9, 0x2d4a3e, false);
         this.addBox(10, 0.12, 10, 11, 0.06, -9, 0x2d4a3e, false);
       }
 
       buildSchoolBuilding() {
-        // SMA Arunika Main Wing (North side: z = -26)
-        // Left Classroom Block
         this.addBox(14, 7, 10, -13, 3.5, -27, 0xe2e8f0, true);
-        // Right Classroom Block
         this.addBox(14, 7, 10, 13, 3.5, -27, 0xe2e8f0, true);
-        // Open Corridor Connecting Roof
         this.addBox(42, 0.6, 12, 0, 7.2, -26, 0x7c2d12, false);
-        // Back Wall of Corridor
         this.addBox(12, 7, 1, 0, 3.5, -31.5, 0xcbd5e1, true);
 
-        // Classroom Glowing Windows
         for (let x of [-16, -10, 10, 16]) {
           this.addBox(3.2, 2.2, 0.2, x, 3.8, -21.9, 0xfef08a, false, 0xf59e0b);
         }
-
-        // School Signboard
         this.addBox(8, 1.2, 0.3, 0, 5.8, -20.2, 0x312e81, false, 0x6366f1);
       }
 
       buildCourtyardProps() {
-        // Central Fountain Base
         this.addBox(4.8, 0.7, 4.8, 0, 0.35, -3, 0x94a3b8, true);
-        // Fountain Water
         this.addBox(4.0, 0.75, 4.0, 0, 0.38, -3, 0x38bdf8, false, 0x0284c7);
-        // Fountain Pillar
         this.addBox(1.0, 2.2, 1.0, 0, 1.1, -3, 0xcbd5e1, false);
 
-        // Stylized Sakura / Tabebuia Trees
-        const treeCoords = [
-          [-11, -9], [11, -9], [-13, 8], [13, 8]
-        ];
+        const treeCoords = [[-11, -9], [11, -9], [-13, 8], [13, 8]];
         treeCoords.forEach(([tx, tz]) => {
-          // Trunk
           this.addBox(0.7, 3.4, 0.7, tx, 1.7, tz, 0x5c4033, true);
-          // Foliage Canopy (Anime layered blocks)
           this.addBox(3.8, 2.2, 3.8, tx, 4.2, tz, 0xf472b6, false, 0x9d174d);
           this.addBox(2.6, 1.6, 2.6, tx, 5.4, tz, 0xfbcfe8, false);
         });
 
-        // Wooden Benches
         this.addBox(2.8, 0.5, 0.9, -6, 0.25, 4, 0x92400e, true);
         this.addBox(2.8, 0.5, 0.9, 6, 0.25, 4, 0x92400e, true);
       }
 
       buildCafeArea() {
-        // East Side: Sudut Arunika Cafe (x = 26)
         this.addBox(10, 5.5, 12, 27, 2.75, 2, 0x451a03, true);
-        // Cafe Awning
         this.addBox(3.2, 0.25, 11, 20.8, 3.4, 2, 0x8b5cf6, false);
-        // Warm Cafe Window
         this.addBox(0.2, 2.4, 7, 21.9, 2.2, 2, 0xfde68a, false, 0xf59e0b);
-        // Outdoor Cafe Tables
         this.addBox(1.4, 0.8, 1.4, 19.5, 0.4, -1, 0xf8fafc, true);
         this.addBox(1.4, 0.8, 1.4, 19.5, 0.4, 5, 0xf8fafc, true);
       }
 
       buildCityStreet() {
-        // South Side: Asphalt Road (z = 23)
         this.addBox(80, 0.06, 9, 0, 0.03, 23, 0x18181b, false);
-        // Dashed Road Markings
         for (let x = -32; x <= 32; x += 8) {
           this.addBox(3.5, 0.08, 0.3, x, 0.04, 23, 0xeab308, false);
         }
-        // Street Lamps
         for (let x of [-18, 0, 18]) {
           this.addBox(0.3, 5.5, 0.3, x, 2.75, 17.5, 0x334155, true);
           this.addBox(0.9, 0.3, 0.9, x, 5.5, 17.5, 0xfef08a, false, 0xfacc15);
         }
-        // Perimeter Boundary Walls (Prevent falling off world)
         this.addBox(80, 3, 1, 0, 1.5, 32, 0x334155, true);
         this.addBox(1, 3, 70, -36, 1.5, 0, 0x334155, true);
         this.addBox(1, 3, 70, 36, 1.5, 0, 0x334155, true);
       }
 
-      getZoneAt(x, z) {
+      getZoneAt(x, z, langStyle = "formal") {
+        const dict = UI_STRINGS[langStyle]?.zones || UI_STRINGS.formal.zones;
         for (const zone of this.zones) {
           if (x >= zone.minX && x <= zone.maxX && z >= zone.minZ && z <= zone.maxZ) {
-            return zone.name;
+            return dict[zone.key] || zone.key;
           }
         }
-        return "Arunika District";
+        return dict["Arunika District"];
       }
     }
 
     /**
      * =========================================================================
-     * 4. STYLIZED 3D ANIME CHARACTER GENERATOR (Player & NPCs)
+     * 4. STYLIZED 3D ANIME CHARACTER GENERATOR
      * =========================================================================
      */
     function createAnimeCharacter({ hairColor, outfitColor, accentColor, isFemale = false }) {
@@ -755,7 +947,6 @@
       const outfitMat = new THREE.MeshStandardMaterial({ color: outfitColor, roughness: 0.65 });
       const accentMat = new THREE.MeshStandardMaterial({ color: accentColor, roughness: 0.5 });
 
-      // Legs
       const legGeo = new THREE.BoxGeometry(0.24, 0.75, 0.24);
       const leftLeg = new THREE.Mesh(legGeo, isFemale ? skinMat : outfitMat);
       leftLeg.position.set(-0.16, 0.375, 0);
@@ -765,17 +956,14 @@
       rightLeg.position.set(0.16, 0.375, 0);
       rightLeg.castShadow = true;
 
-      // Torso (School Uniform Blazer)
       const torsoGeo = new THREE.BoxGeometry(0.62, 0.78, 0.34);
       const torso = new THREE.Mesh(torsoGeo, outfitMat);
       torso.position.set(0, 1.12, 0);
       torso.castShadow = true;
 
-      // Uniform Tie / Ribbon
       const tie = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.28, 0.06), accentMat);
       tie.position.set(0, 1.32, 0.18);
 
-      // Skirt for female uniform
       if (isFemale) {
         const skirt = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.44, 0.36, 12), accentMat);
         skirt.position.set(0, 0.68, 0);
@@ -783,7 +971,6 @@
         group.add(skirt);
       }
 
-      // Arms
       const armGeo = new THREE.BoxGeometry(0.18, 0.68, 0.18);
       const leftArm = new THREE.Mesh(armGeo, outfitMat);
       leftArm.position.set(-0.43, 1.12, 0);
@@ -793,12 +980,10 @@
       rightArm.position.set(0.43, 1.12, 0);
       rightArm.castShadow = true;
 
-      // Head
       const head = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.52, 0.50), skinMat);
       head.position.set(0, 1.82, 0);
       head.castShadow = true;
 
-      // Stylized Anime Hair Crown & Bangs
       const hairTop = new THREE.Mesh(new THREE.BoxGeometry(0.60, 0.24, 0.58), hairMat);
       hairTop.position.set(0, 2.04, -0.02);
       const hairBack = new THREE.Mesh(
@@ -807,7 +992,6 @@
       );
       hairBack.position.set(0, isFemale ? 1.68 : 1.82, -0.24);
 
-      // Anime Eyes
       const eyeMat = new THREE.MeshBasicMaterial({ color: 0x1e1b4b });
       const leftEye = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.10, 0.04), eyeMat);
       leftEye.position.set(-0.13, 1.80, 0.25);
@@ -828,8 +1012,9 @@
      * =========================================================================
      */
     class PlayerController {
-      constructor(scene, world) {
+      constructor(scene, world, soundEngine) {
         this.world = world;
+        this.soundEngine = soundEngine;
         this.character = createAnimeCharacter({
           hairColor: 0x1e1b4b,
           outfitColor: 0x1e293b,
@@ -840,19 +1025,17 @@
         this.mesh.position.set(0, 0, 8);
         scene.add(this.mesh);
 
-        // Physics state
         this.velocity = new THREE.Vector3();
         this.speed = 7.5;
         this.jumpForce = 9.5;
         this.gravity = 24.0;
         this.isGrounded = true;
         this.walkCycle = 0;
+        this.lastStepSign = 1;
 
-        // Input state
         this.keys = {};
         this.joystick = { x: 0, y: 0 };
 
-        // Camera Orbit angles
         this.camYaw = 0;
         this.camPitch = 0.32;
         this.camDistance = 6.2;
@@ -862,6 +1045,7 @@
         if (this.isGrounded) {
           this.velocity.y = this.jumpForce;
           this.isGrounded = false;
+          this.soundEngine.playJump();
         }
       }
 
@@ -877,7 +1061,6 @@
       update(dt, camera, isDialogueActive) {
         if (isDialogueActive) return;
 
-        // Gather movement direction
         let forwardInput = 0;
         let rightInput = 0;
 
@@ -886,7 +1069,6 @@
         if (this.keys["KeyD"] || this.keys["ArrowRight"]) rightInput += 1;
         if (this.keys["KeyA"] || this.keys["ArrowLeft"]) rightInput -= 1;
 
-        // Merge mobile virtual joystick
         if (Math.abs(this.joystick.x) > 0.05 || Math.abs(this.joystick.y) > 0.05) {
           rightInput = this.joystick.x;
           forwardInput = -this.joystick.y;
@@ -901,14 +1083,12 @@
           moveDir.addScaledVector(rightVec, rightInput);
           if (moveDir.lengthSq() > 1) moveDir.normalize();
 
-          // Smooth character rotation toward movement direction
           const targetAngle = Math.atan2(moveDir.x, moveDir.z);
           let diff = targetAngle - this.mesh.rotation.y;
           while (diff < -Math.PI) diff += Math.PI * 2;
           while (diff > Math.PI) diff -= Math.PI * 2;
           this.mesh.rotation.y += diff * Math.min(1, dt * 12);
 
-          // Apply X and Z movement separately for smooth wall sliding
           const stepX = moveDir.x * this.speed * dt;
           const stepZ = moveDir.z * this.speed * dt;
 
@@ -919,22 +1099,26 @@
             this.mesh.position.z += stepZ;
           }
 
-          // Animate limbs
           this.walkCycle += dt * 11;
           const swing = Math.sin(this.walkCycle) * 0.55;
+          // Efek suara langkah kaki lembut saat berlari di tanah
+          const currentSign = Math.sign(swing);
+          if (this.isGrounded && currentSign !== 0 && currentSign !== this.lastStepSign) {
+            this.lastStepSign = currentSign;
+            this.soundEngine.playTone(145, "sine", 0.05, 0.025);
+          }
+
           this.character.limbs.leftLeg.rotation.x = swing;
           this.character.limbs.rightLeg.rotation.x = -swing;
           this.character.limbs.leftArm.rotation.x = -swing * 0.7;
           this.character.limbs.rightArm.rotation.x = swing * 0.7;
         } else {
-          // Return limbs to idle pose
           this.character.limbs.leftLeg.rotation.x *= 0.8;
           this.character.limbs.rightLeg.rotation.x *= 0.8;
           this.character.limbs.leftArm.rotation.x *= 0.8;
           this.character.limbs.rightArm.rotation.x *= 0.8;
         }
 
-        // Gravity & Jump Physics
         this.velocity.y -= this.gravity * dt;
         this.mesh.position.y += this.velocity.y * dt;
 
@@ -944,7 +1128,6 @@
           this.isGrounded = true;
         }
 
-        // Smooth Third-Person Camera Follow
         const targetFocus = new THREE.Vector3(
           this.mesh.position.x,
           this.mesh.position.y + 1.55,
@@ -968,12 +1151,13 @@
 
     /**
      * =========================================================================
-     * 6. VISUAL NOVEL ENGINE (Dialogue, Branching Choices, Relationship)
+     * 6. VISUAL NOVEL ENGINE (Multi-Language Dialogue + Voice Synthesis)
      * =========================================================================
      */
     class VisualNovelEngine {
-      constructor(saveSystem, onAffinityChange) {
+      constructor(saveSystem, soundEngine, onAffinityChange) {
         this.saveSystem = saveSystem;
+        this.soundEngine = soundEngine;
         this.onAffinityChange = onAffinityChange;
         this.active = false;
         this.currentNodeKey = null;
@@ -986,7 +1170,10 @@
         this.progressEl = document.getElementById("dialogue-progress");
         this.nextBtn = document.getElementById("btn-dialogue-next");
 
-        this.nextBtn.addEventListener("click", () => this.advance());
+        this.nextBtn.addEventListener("click", () => {
+          this.soundEngine.playClick();
+          this.advance();
+        });
       }
 
       startChapter(nodeKey = "start") {
@@ -996,24 +1183,41 @@
         this.renderNode(nodeKey);
       }
 
+      refreshCurrentNode() {
+        if (this.active && this.currentNodeKey) {
+          this.stepCount = Math.max(0, this.stepCount - 1);
+          this.renderNode(this.currentNodeKey);
+        }
+      }
+
       renderNode(key) {
         const node = CHAPTER_01_DATA.nodes[key];
         if (!node) return this.close();
 
+        const lang = this.saveSystem.state.language || "formal";
+        const ui = UI_STRINGS[lang] || UI_STRINGS.formal;
+
         this.currentNodeKey = key;
         this.stepCount++;
         this.speakerEl.textContent = node.speaker;
-        this.textEl.textContent = node.text;
-        this.progressEl.textContent = `Scene ${this.stepCount}`;
+
+        const localizedText = typeof node.text === "object" ? (node.text[lang] || node.text.formal) : node.text;
+        this.textEl.textContent = localizedText;
+        this.progressEl.textContent = `Adegan ${this.stepCount}`;
         this.choicesEl.innerHTML = "";
+
+        // Mainkan sulih suara (TTS + nada karakter)
+        this.soundEngine.speakDialogue(localizedText, node.speaker, lang);
 
         if (node.choices && node.choices.length > 0) {
           this.nextBtn.classList.add("hidden");
           node.choices.forEach((choice) => {
+            const labelText = typeof choice.label === "object" ? (choice.label[lang] || choice.label.formal) : choice.label;
             const btn = document.createElement("button");
             btn.className = "glass-panel hover:bg-violet-900/50 hover:border-violet-400 text-left px-5 py-3.5 rounded-2xl text-sm font-medium text-white transition cursor-pointer flex items-center justify-between";
-            btn.innerHTML = `<span>${choice.label}</span><span class="text-xs text-violet-300 font-semibold">+${choice.affinityDelta} ♥</span>`;
+            btn.innerHTML = `<span>${labelText}</span><span class="text-xs text-violet-300 font-semibold">+${choice.affinityDelta} ♥</span>`;
             btn.addEventListener("click", () => {
+              this.soundEngine.playChoice();
               this.saveSystem.state.affinity += choice.affinityDelta;
               this.saveSystem.save();
               this.onAffinityChange(this.saveSystem.state.affinity);
@@ -1023,7 +1227,7 @@
           });
         } else {
           this.nextBtn.classList.remove("hidden");
-          this.nextBtn.textContent = node.end ? "Finish Scene ✓" : "Continue ▸";
+          this.nextBtn.textContent = node.end ? ui.finishBtn : ui.continueBtn;
         }
       }
 
@@ -1041,6 +1245,7 @@
       close() {
         this.active = false;
         this.overlay.classList.add("hidden");
+        if ("speechSynthesis" in window) window.speechSynthesis.cancel();
       }
     }
 
@@ -1051,10 +1256,11 @@
      */
     class SanopalzApp {
       constructor() {
-        this.mode = "MENU"; // "MENU" | "PLAYING"
+        this.mode = "MENU";
         this.saveSystem = new SaveSystem();
+        this.soundEngine = new SoundEngine();
+        this.soundEngine.enabled = this.saveSystem.state.audioEnabled !== false;
 
-        // Setup Three.js Renderer
         this.canvas = document.getElementById("game-canvas");
         this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: true });
         this.renderer.setSize(window.innerWidth, window.innerHeight);
@@ -1062,15 +1268,12 @@
         this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
         this.applyQuality(this.saveSystem.state.quality);
 
-        // Scene & Camera
         this.scene = new THREE.Scene();
         this.camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 200);
 
-        // Build World & Characters
         this.world = new ArunikaWorld(this.scene);
-        this.player = new PlayerController(this.scene, this.world);
+        this.player = new PlayerController(this.scene, this.world, this.soundEngine);
 
-        // Spawn NPC: Nara near Courtyard Fountain
         this.nara = createAnimeCharacter({
           hairColor: 0x4c1d95,
           outfitColor: 0xf8fafc,
@@ -1081,8 +1284,7 @@
         this.nara.mesh.rotation.y = -0.4;
         this.scene.add(this.nara.mesh);
 
-        // Visual Novel Engine
-        this.vnEngine = new VisualNovelEngine(this.saveSystem, (val) => {
+        this.vnEngine = new VisualNovelEngine(this.saveSystem, this.soundEngine, (val) => {
           document.getElementById("hud-affinity").textContent = val;
         });
         document.getElementById("hud-affinity").textContent = this.saveSystem.state.affinity;
@@ -1091,9 +1293,38 @@
         this.menuAngle = 0;
         this.canInteract = false;
 
+        this.syncLanguageAndAudioUI();
         this.renderStoryLibrary();
         this.bindEvents();
         this.animate();
+      }
+
+      syncLanguageAndAudioUI() {
+        const lang = this.saveSystem.state.language || "formal";
+        const ui = UI_STRINGS[lang] || UI_STRINGS.formal;
+        document.getElementById("select-language").value = lang;
+        document.getElementById("hud-language-select").value = lang;
+        document.getElementById("interaction-label").textContent = ui.interactPrompt;
+
+        const audioOn = this.soundEngine.enabled;
+        document.getElementById("btn-toggle-audio").textContent = audioOn ? "🔊 Aktif" : "🔇 Mati";
+        document.getElementById("hud-audio-btn").textContent = audioOn ? "🔊" : "🔇";
+      }
+
+      setLanguage(lang) {
+        this.saveSystem.state.language = lang;
+        this.saveSystem.save();
+        this.syncLanguageAndAudioUI();
+        this.vnEngine.refreshCurrentNode();
+      }
+
+      toggleAudio() {
+        const nextState = !this.soundEngine.enabled;
+        this.soundEngine.setEnabled(nextState);
+        this.saveSystem.state.audioEnabled = nextState;
+        this.saveSystem.save();
+        this.syncLanguageAndAudioUI();
+        if (nextState) this.soundEngine.playClick();
       }
 
       applyQuality(level) {
@@ -1119,7 +1350,6 @@
           
           card.innerHTML = `
             <div>
-              <!-- Stylized Cover Banner -->
               <div class="h-44 relative p-5 flex flex-col justify-between overflow-hidden" style="background: linear-gradient(135deg, #1e1b4b 0%, ${story.accentColor}55 100%);">
                 <div class="flex items-center justify-between">
                   <span class="px-2.5 py-1 rounded-lg bg-black/50 backdrop-blur-md text-[11px] font-semibold text-violet-200 border border-white/10">
@@ -1137,8 +1367,8 @@
 
               <div class="p-5">
                 <div class="flex items-center justify-between text-xs text-slate-400 mb-3">
-                  <span>By <strong class="text-slate-200">${story.author}</strong></span>
-                  <span>${story.chapters} Chapter${story.chapters > 1 ? "s" : ""}</span>
+                  <span>Karya <strong class="text-slate-200">${story.author}</strong></span>
+                  <span>${story.chapters} Bab</span>
                 </div>
                 <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
                   ${story.synopsis}
@@ -1148,18 +1378,18 @@
 
             <div class="px-5 pb-5">
               <button data-story="${story.id}" class="story-play-btn w-full py-3 rounded-xl font-semibold text-sm text-white transition cursor-pointer ${story.featured ? 'purple-btn' : 'bg-white/10 hover:bg-white/15 text-slate-300'}">
-                ${story.featured ? "▶ Play Chapter 1" : "Coming Soon"}
+                ${story.featured ? "▶ Mainkan Bab 1" : "Segera Hadir"}
               </button>
             </div>
           `;
           container.appendChild(card);
         });
 
-        // Bind play buttons inside library
         document.querySelectorAll(".story-play-btn").forEach((btn) => {
           btn.addEventListener("click", (e) => {
             const id = e.currentTarget.getAttribute("data-story");
             if (id === "senja-di-arunika") {
+              this.soundEngine.playChoice();
               this.startGameplay();
             }
           });
@@ -1168,11 +1398,11 @@
 
       startGameplay() {
         this.mode = "PLAYING";
+        this.soundEngine.startBGM();
         document.getElementById("main-menu").classList.add("hidden");
         document.getElementById("story-library").classList.add("hidden");
         document.getElementById("game-hud").classList.remove("hidden");
 
-        // Trigger introductory dialogue on first launch
         gsap.to(this.camera.position, {
           duration: 1.1,
           ease: "power2.out"
@@ -1187,27 +1417,49 @@
       }
 
       bindEvents() {
-        // Window Resize
         window.addEventListener("resize", () => {
           this.camera.aspect = window.innerWidth / window.innerHeight;
           this.camera.updateProjectionMatrix();
           this.renderer.setSize(window.innerWidth, window.innerHeight);
         });
 
-        // Menu Navigation
-        document.getElementById("btn-quick-play").addEventListener("click", () => this.startGameplay());
+        // Menu Navigation + Audio triggers
+        document.getElementById("btn-quick-play").addEventListener("click", () => {
+          this.soundEngine.playChoice();
+          this.startGameplay();
+        });
         document.getElementById("btn-open-library").addEventListener("click", () => {
+          this.soundEngine.playClick();
+          this.soundEngine.startBGM();
           document.getElementById("story-library").classList.remove("hidden");
         });
         document.getElementById("btn-close-library").addEventListener("click", () => {
+          this.soundEngine.playClick();
           document.getElementById("story-library").classList.add("hidden");
         });
-        document.getElementById("btn-pause-menu").addEventListener("click", () => this.returnToMenu());
+        document.getElementById("btn-pause-menu").addEventListener("click", () => {
+          this.soundEngine.playClick();
+          this.returnToMenu();
+        });
+
+        // Language & Audio Controls
+        document.getElementById("select-language").addEventListener("change", (e) => {
+          this.soundEngine.playClick();
+          this.setLanguage(e.target.value);
+        });
+        document.getElementById("hud-language-select").addEventListener("change", (e) => {
+          this.soundEngine.playClick();
+          this.setLanguage(e.target.value);
+        });
+        document.getElementById("btn-toggle-audio").addEventListener("click", () => this.toggleAudio());
+        document.getElementById("hud-audio-btn").addEventListener("click", () => this.toggleAudio());
 
         // Info Modals
         const backdrop = document.getElementById("info-modal-backdrop");
         document.querySelectorAll("[data-modal]").forEach((btn) => {
           btn.addEventListener("click", () => {
+            this.soundEngine.playClick();
+            this.soundEngine.startBGM();
             const targetId = btn.getAttribute("data-modal");
             document.querySelectorAll(".modal-section").forEach((s) => s.classList.add("hidden"));
             document.getElementById(targetId).classList.remove("hidden");
@@ -1216,10 +1468,10 @@
         });
 
         document.getElementById("btn-close-info-modal").addEventListener("click", () => {
+          this.soundEngine.playClick();
           backdrop.classList.add("hidden");
         });
 
-        // Graphics Settings
         document.getElementById("select-quality").addEventListener("change", (e) => {
           this.saveSystem.state.quality = e.target.value;
           this.saveSystem.save();
@@ -1231,8 +1483,8 @@
           this.saveSystem.save();
         });
 
-        // Fullscreen Toggle
         document.getElementById("btn-fullscreen-menu").addEventListener("click", () => {
+          this.soundEngine.playClick();
           if (!document.fullscreenElement) {
             document.documentElement.requestFullscreen().catch(() => {});
           } else {
@@ -1240,7 +1492,6 @@
           }
         });
 
-        // Keyboard Movement & Interaction
         window.addEventListener("keydown", (e) => {
           this.player.keys[e.code] = true;
           if (e.code === "Space" && this.mode === "PLAYING" && !this.vnEngine.active) {
@@ -1255,7 +1506,6 @@
           this.player.keys[e.code] = false;
         });
 
-        // Mouse Camera Orbit (Drag on canvas)
         let isDragging = false;
         let prevX = 0;
         let prevY = 0;
@@ -1279,7 +1529,6 @@
           prevY = e.clientY;
         });
 
-        // Touch Camera Orbit (Right side of screen)
         let touchCamId = null;
         let lastTouchX = 0;
         let lastTouchY = 0;
@@ -1313,7 +1562,6 @@
           }
         });
 
-        // Mobile Virtual Joystick
         const joyZone = document.getElementById("joystick-zone");
         const joyKnob = document.getElementById("joystick-knob");
         const maxRadius = 38;
@@ -1357,7 +1605,6 @@
         joyZone.addEventListener("touchend", resetJoystick);
         joyZone.addEventListener("touchcancel", resetJoystick);
 
-        // Mobile & Desktop Interaction Buttons
         document.getElementById("btn-interact").addEventListener("click", () => {
           if (this.canInteract && !this.vnEngine.active) this.vnEngine.startChapter("start");
         });
@@ -1374,7 +1621,6 @@
         const dt = Math.min(this.clock.getDelta(), 0.05);
 
         if (this.mode === "MENU") {
-          // Cinematic slow orbit around SMA Arunika Courtyard
           this.menuAngle += dt * 0.14;
           this.camera.position.set(
             Math.sin(this.menuAngle) * 18,
@@ -1385,18 +1631,16 @@
         } else if (this.mode === "PLAYING") {
           this.player.update(dt, this.camera, this.vnEngine.active);
 
-          // Update Current Zone HUD
-          const zoneName = this.world.getZoneAt(this.player.mesh.position.x, this.player.mesh.position.z);
+          const lang = this.saveSystem.state.language || "formal";
+          const zoneName = this.world.getZoneAt(this.player.mesh.position.x, this.player.mesh.position.z, lang);
           document.getElementById("hud-zone-name").textContent = zoneName;
 
-          // Check Proximity to Nara NPC
           const distToNara = this.player.mesh.position.distanceTo(this.nara.mesh.position);
           const promptEl = document.getElementById("interaction-prompt");
 
           if (distToNara < 3.4 && !this.vnEngine.active) {
             this.canInteract = true;
             promptEl.classList.remove("hidden");
-            // Gently turn Nara toward Arka
             const angleToPlayer = Math.atan2(
               this.player.mesh.position.x - this.nara.mesh.position.x,
               this.player.mesh.position.z - this.nara.mesh.position.z
@@ -1412,7 +1656,6 @@
       }
     }
 
-    // Boot Application safely on load
     window.addEventListener("load", () => {
       window.sanopalz = new SanopalzApp();
     });
