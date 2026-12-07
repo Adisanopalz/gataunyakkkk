@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visual Novel 3D - Dilan: Dia adalah Dilanku Tahun 1990</title>
+    <!-- Tailwind CSS untuk UI yang responsif dan modern -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Three.js untuk lingkungan 3D -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- Tone.js untuk efek suara & musik latar prosedural -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #0f172a;
+            user-select: none;
+        }
+
+        .handwriting {
+            font-family: 'Patrick Hand', cursive;
+        }
+
+        /* Animasi melayang untuk UI */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+        .animate-float {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        /* Efek kaca (Glassmorphism) untuk kotak dialog */
+        .vn-dialog-box {
+            background: rgba(15, 23, 42, 0.82);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Kursor berkedip untuk teks ketikan */
+        .typing-cursor::after {
+            content: '▋';
+            animation: blink 1s step-start infinite;
+            color: #fbbf24;
+            margin-left: 2px;
+        }
+
+        @keyframes blink {
+            50% { opacity: 0; }
+        }
+
+        /* Tombol pilihan dengan efek hover */
+        .choice-btn {
+            background: linear-gradient(135deg, rgba(30, 41, 59, 0.9), rgba(15, 23, 42, 0.95));
+            border: 1px solid rgba(251, 191, 36, 0.4);
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .choice-btn:hover {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: #0f172a;
+            transform: translateY(-2px) scale(1.01);
+            box-shadow: 0 10px 25px -5px rgba(245, 158, 11, 0.5);
+            border-color: #fef3c7;
+        }
+
+        canvas {
+            display: block;
+            width: 100vw;
+            height: 100vh;
+            cursor: grab;
+        }
+        canvas:active {
+            cursor: grabbing;
+        }
+    </style>
+</head>
+<body class="text-slate-100">
+
+    <!-- Canvas 3D Three.js -->
+    <div id="canvas-container" class="fixed inset-0 z-0"></div>
+
+    <!-- Header / Top Bar: Status Cinta & Kontrol -->
+    <div id="top-bar" class="fixed top-0 left-0 right-0 z-20 p-4 flex flex-wrap justify-between items-center pointer-events-none hidden">
+        <!-- Indikator Romansa / Baper Meter -->
+        <div class="pointer-events-auto bg-slate-900/80 backdrop-blur-md border border-slate-700/70 rounded-full px-4 py-2 flex items-center gap-3 shadow-lg">
+            <span class="text-rose-400 text-lg animate-pulse">❤️</span>
+            <div class="flex flex-col">
+                <span class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Tingkat Baper Milea</span>
+                <div class="w-32 sm:w-44 h-2.5 bg-slate-800 rounded-full overflow-hidden mt-0.5">
+                    <div id="affection-bar" class="h-full bg-gradient-to-r from-rose-500 to-amber-400 transition-all duration-500" style="width: 30%;"></div>
+                </div>
+            </div>
+            <span id="affection-text" class="text-xs font-bold text-amber-300">30%</span>
+        </div>
+
+        <!-- Lokasi & Waktu Cerita -->
+        <div class="pointer-events-auto bg-slate-900/80 backdrop-blur-md border border-slate-700/70 rounded-full px-4 py-1.5 text-xs sm:text-sm text-amber-200 font-medium shadow-lg hidden md:flex items-center gap-2">
+            <span>📍 Bandung, September 1990</span>
+            <span class="text-slate-500">•</span>
+            <span id="scene-location" class="text-slate-300">Gerbang SMA</span>
+        </div>
+
+        <!-- Tombol Audio & Kredit -->
+        <div class="pointer-events-auto flex items-center gap-2">
+            <button id="btn-audio" onclick="toggleAudio()" class="bg-slate-900/80 hover:bg-slate-800 backdrop-blur-md border border-slate-700 rounded-full p-2.5 text-amber-300 transition shadow-lg" title="Suara / Musik">
+                🔊
+            </button>
+            <button onclick="openCreditsModal()" class="bg-slate-900/80 hover:bg-slate-800 backdrop-blur-md border border-slate-700 rounded-full px-3.5 py-2 text-xs font-semibold text-slate-200 transition shadow-lg">
+                ℹ️ Kredit
+            </button>
+        </div>
+    </div>
+
+    <!-- Petunjuk Kamera 3D -->
+    <div id="camera-hint" class="fixed top-20 left-1/2 -translate-x-1/2 z-10 pointer-events-none opacity-80 transition-opacity duration-500 hidden">
+        <span class="bg-black/50 backdrop-blur-sm text-slate-300 text-[11px] px-3 py-1 rounded-full border border-white/10">
+            🖱️ Geser layar untuk memutar sudut kamera 3D
+        </span>
+    </div>
+
+    <!-- Layar Judul (Main Menu) -->
+    <div id="title-screen" class="fixed inset-0 z-30 flex flex-col items-center justify-center p-4 bg-gradient-to-b from-slate-950/75 via-slate-900/60 to-slate-950/90 backdrop-blur-[3px]">
+        <div class="max-w-xl w-full text-center space-y-6 animate-float">
+            <div class="inline-block px-4 py-1.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 text-xs font-bold tracking-widest uppercase">
+                Adaptasi Cerita Populer Wattpad
+            </div>
+            
+            <h1 class="text-4xl sm:text-6xl font-extrabold tracking-tight text-white drop-shadow-[0_4px_20px_rgba(251,191,36,0.3)]">
+                DILAN <span class="text-amber-400 handwriting font-normal">1990</span>
+            </h1>
+            
+            <p class="text-slate-300 text-sm sm:text-base max-w-md mx-auto leading-relaxed">
+                "Jangan rindu. Berat. Kamu gak akan kuat, biar aku saja." — Rasakan kembali kisah romansa klasik Bandung tahun 90-an dalam dunia 3D interaktif.
+            </p>
+
+            <div class="pt-4 flex flex-col sm:flex-row items-center justify-center gap-3">
+                <button onclick="startGame()" class="w-full sm:w-auto px-8 py-3.5 rounded-full bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-bold text-base shadow-[0_0_30px_rgba(245,158,11,0.4)] transition transform hover:scale-105 active:scale-95">
+                    ▶ Mulai Cerita
+                </button>
+                <button onclick="openCreditsModal()" class="w-full sm:w-auto px-6 py-3.5 rounded-full bg-slate-800/80 hover:bg-slate-700/80 border border-slate-600 text-slate-200 font-semibold text-sm transition">
+                    📜 Kredit & Info Novel
+                </button>
+            </div>
+        </div>
+
+        <!-- Watermark Pembuat di Layar Awal -->
+        <div class="absolute bottom-6 text-center space-y-1">
+            <p class="text-xs sm:text-sm font-medium text-amber-300/90 tracking-wide">
+                ✨ Made with love by <span class="font-bold text-white">sanopalz</span> ✨
+            </p>
+            <p class="text-[11px] text-slate-400">
+                Cerita Asli Wattpad & Novel oleh <span class="text-slate-200 font-semibold">Pidi Baiq</span>
+            </p>
+        </div>
+    </div>
+
+    <!-- Area Interaksi Visual Novel (Pilihan & Kotak Dialog) -->
+    <div id="vn-ui" class="fixed inset-x-0 bottom-0 z-20 p-3 sm:p-6 flex flex-col items-center pointer-events-none hidden">
+        
+        <!-- Container Pilihan Cabang Cerita -->
+        <div id="choices-container" class="w-full max-w-2xl mb-4 flex flex-col gap-2.5 pointer-events-auto hidden">
+            <!-- Tombol pilihan diisi lewat JavaScript -->
+        </div>
+
+        <!-- Kotak Dialog Utama -->
+        <div id="dialog-box" onclick="handleDialogClick()" class="w-full max-w-3xl vn-dialog-box rounded-2xl p-5 sm:p-6 pointer-events-auto cursor-pointer relative transition-all hover:border-amber-400/40">
+            
+            <!-- Tag Nama Karakter -->
+            <div id="speaker-badge" class="inline-block px-4 py-1 rounded-full text-xs sm:text-sm font-bold tracking-wide mb-2.5 shadow-md bg-amber-500 text-slate-950">
+                Dilan
+            </div>
+
+            <!-- Teks Dialog -->
+            <p id="dialog-text" class="text-slate-100 text-base sm:text-lg leading-relaxed min-h-[3.5rem] sm:min-h-[4rem]">
+                <!-- Teks ketikan muncul di sini -->
+            </p>
+
+            <!-- Footer Kotak Dialog -->
+            <div class="flex justify-between items-center mt-3 pt-2 border-t border-white/10 text-[11px] text-slate-400">
+                <span>made with love by <strong class="text-amber-300">sanopalz</strong></span>
+                <span id="next-indicator" class="text-amber-400 font-semibold animate-pulse">Klik untuk lanjut ▾</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Layar Akhir (Ending Screen) -->
+    <div id="ending-screen" class="fixed inset-0 z-30 flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-md hidden">
+        <div class="max-w-lg w-full vn-dialog-box rounded-3xl p-6 sm:p-8 text-center space-y-5 border border-amber-400/30">
+            <div id="ending-badge" class="inline-block px-3 py-1 rounded-full bg-rose-500/20 text-rose-300 text-xs font-bold uppercase tracking-wider">
+                Ending Tercapai
+            </div>
+            <h2 id="ending-title" class="text-2xl sm:text-3xl font-bold text-amber-300">
+                Ramalan yang Jadi Kenyataan
+            </h2>
+            <p id="ending-desc" class="text-slate-300 text-sm sm:text-base leading-relaxed">
+                Deskripsi ending...
+            </p>
+            <div class="bg-slate-900/70 rounded-xl p-4 border border-slate-700/60 text-xs text-slate-400 space-y-1">
+                <p>Skor Baper Milea: <strong id="final-score" class="text-amber-400">100%</strong></p>
+                <p>Karya Asli Wattpad: <strong class="text-slate-200">Dilan: Dia adalah Dilanku Tahun 1990 (Pidi Baiq)</strong></p>
+                <p class="text-amber-300 pt-1">Made with love by <strong>sanopalz</strong></p>
+            </div>
+            <div class="pt-2 flex flex-col sm:flex-row gap-3 justify-center">
+                <button onclick="restartGame()" class="px-6 py-3 rounded-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm transition shadow-lg">
+                    🔄 Mainkan Ulang Cerita
+                </button>
+                <button onclick="openCreditsModal()" class="px-6 py-3 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm border border-slate-600 transition">
+                    📜 Lihat Kredit
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Kredit Lengkap (Wattpad Novel & Pembuat) -->
+    <div id="credits-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm hidden">
+        <div class="max-w-md w-full bg-slate-900 border border-slate-700 rounded-3xl p-6 space-y-4 shadow-2xl relative">
+            <button onclick="closeCreditsModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center text-sm font-bold">
+                ✕
+            </button>
+
+            <div class="text-center space-y-1">
+                <span class="text-2xl">📖</span>
+                <h3 class="text-xl font-bold text-white">Kredit & Apresiasi Karya</h3>
+                <p class="text-xs text-amber-400 font-medium">Made with love by sanopalz</p>
+            </div>
+
+            <div class="space-y-3 text-xs sm:text-sm text-slate-300 bg-slate-950/60 p-4 rounded-2xl border border-slate-800">
+                <div>
+                    <h4 class="font-bold text-amber-300 uppercase text-[11px] tracking-wider">Sumber Cerita Asli (Wattpad & Novel)</h4>
+                    <p class="mt-1"><strong>Judul:</strong> Dilan: Dia adalah Dilanku Tahun 1990</p>
+                    <p><strong>Penulis Asli:</strong> Pidi Baiq (Ayah Pidi)</p>
+                    <p class="text-slate-400 text-xs mt-1">
+                        Cerita ini pertama kali dipublikasikan secara bersambung di platform Wattpad oleh akun resmi Pidi Baiq dan menjadi fenomena sastra remaja Indonesia sebelum diterbitkan menjadi novel best-seller dan film layar lebar.
+                    </p>
+                </div>
+                <hr class="border-slate-800">
+                <div>
+                    <h4 class="font-bold text-rose-400 uppercase text-[11px] tracking-wider">Pengembang Visual Novel 3D</h4>
+                    <p class="mt-1">Konsep, Pemrograman 3D (Three.js), Audio Interaktif (Tone.js), & Desain UI:</p>
+                    <p class="text-base font-bold text-white mt-0.5">💖 Made with love by sanopalz</p>
+                </div>
+            </div>
+
+            <button onclick="closeCreditsModal()" class="w-full py-2.5 rounded-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm transition">
+                Tutup
+            </button>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * ============================================================================
+         * 1. SISTEM AUDIO PROSEDURAL (TONE.JS)
+         * Tanpa URL eksternal, menghasilkan efek suara ketikan, klik, & nada romantis
+         * ============================================================================
+         */
+        let audioEnabled = true;
+        let synth, bgmLoop;
+        let audioInitialized = false;
+
+        async function initAudio() {
+            if (audioInitialized) return;
+            try {
+                await Tone.start();
+                synth = new Tone.PolySynth(Tone.Synth, {
+                    oscillator: { type: "triangle" },
+                    envelope: { attack: 0.05, decay: 0.2, sustain: 0.2, release: 0.8 }
+                }).toDestination();
+                synth.volume.value = -14;
+
+                // Melodi nostalgia lembut ala Bandung 1990
+                const notes = ["C4", "E4", "G4", "B4", "A4", "G4", "E4", "D4"];
+                let idx = 0;
+                bgmLoop = new Tone.Loop((time) => {
+                    if (audioEnabled && synth) {
+                        synth.triggerAttackRelease(notes[idx % notes.length], "4n", time);
+                        idx++;
+                    }
+                }, "2n");
+
+                Tone.Transport.bpm.value = 72;
+                bgmLoop.start(0);
+                Tone.Transport.start();
+                audioInitialized = true;
+            } catch (e) {
+                console.warn("Audio menunggu interaksi user:", e);
+            }
+        }
+
+        function playTypeSound() {
+            if (!audioEnabled || !synth) return;
+            try {
+                synth.triggerAttackRelease("G5", "32n", undefined, 0.15);
+            } catch (e) {}
+        }
+
+        function playChoiceSound() {
+            if (!audioEnabled || !synth) return;
+            try {
+                synth.triggerAttackRelease(["C5", "E5", "G5"], "8n", undefined, 0.4);
+            } catch (e) {}
+        }
+
+        function toggleAudio() {
+            audioEnabled = !audioEnabled;
+            const btn = document.getElementById('btn-audio');
+            btn.textContent = audioEnabled ? "🔊" : "🔇";
+            if (audioEnabled && !audioInitialized) initAudio();
+        }
+
+        /**
+         * ============================================================================
+         * 2. DUNIA 3D VISUAL NOVEL (THREE.JS)
+         * Membangun latar sekolah Bandung 90-an, pohon sakura/flamboyan, motor klasik,
+         * serta karakter 3D Dilan & Milea yang ekspresif.
+         * ============================================================================
+         */
+        let scene, camera, renderer;
+        let dilanGroup, mileaGroup, motorcycleGroup;
+        let particlesMesh;
+        let targetCameraPos = { x: 0, y: 2.3, z: 5.8 };
+        let currentCameraAngle = { theta: 0, phi: 0.15 };
+        let isDragging = false;
+        let prevMouse = { x: 0, y: 0 };
+        let clock = new THREE.Clock();
+
+        function init3DScene() {
+            const container = document.getElementById('canvas-container');
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x1e293b);
+            scene.fog = new THREE.FogExp2(0x1e293b, 0.035);
+
+            camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
+            camera.position.set(0, 2.3, 5.8);
+
+            renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            container.appendChild(renderer.domElement);
+
+            // Pencahayaan Hangat Senja Bandung
+            const ambientLight = new THREE.AmbientLight(0xffe4e6, 0.65);
+            scene.add(ambientLight);
+
+            const sunLight = new THREE.DirectionalLight(0xfbbf24, 1.2);
+            sunLight.position.set(6, 10, 7);
+            sunLight.castShadow = true;
+            sunLight.shadow.mapSize.width = 1024;
+            sunLight.shadow.mapSize.height = 1024;
+            scene.add(sunLight);
+
+            const rimLight = new THREE.PointLight(0x38bdf8, 0.8, 15);
+            rimLight.position.set(-4, 3, -3);
+            scene.add(rimLight);
+
+            buildEnvironment();
+            buildCharacters();
+            buildMotorcycle();
+            buildFloatingLeaves();
+            setupCameraControls();
+        }
+
+        function buildEnvironment() {
+            // Jalan Aspal Bandung
+            const roadGeo = new THREE.PlaneGeometry(40, 40);
+            const roadMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.85 });
+            const road = new THREE.Mesh(roadGeo, roadMat);
+            road.rotation.x = -Math.PI / 2;
+            road.receiveShadow = true;
+            scene.add(road);
+
+            // Trotoar & Rumput Sekolah
+            const sidewalkGeo = new THREE.BoxGeometry(40, 0.2, 8);
+            const sidewalkMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.9 });
+            const sidewalk = new THREE.Mesh(sidewalkGeo, sidewalkMat);
+            sidewalk.position.set(0, 0.1, -4.5);
+            sidewalk.receiveShadow = true;
+            scene.add(sidewalk);
+
+            // Dinding & Gerbang SMA Negeri Bandung
+            const wallMat = new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.7 });
+            const leftWall = new THREE.Mesh(new THREE.BoxGeometry(8, 2.5, 0.5), wallMat);
+            leftWall.position.set(-6, 1.35, -3.5);
+            leftWall.castShadow = true;
+            leftWall.receiveShadow = true;
+            scene.add(leftWall);
+
+            const rightWall = new THREE.Mesh(new THREE.BoxGeometry(8, 2.5, 0.5), wallMat);
+            rightWall.position.set(6, 1.35, -3.5);
+            rightWall.castShadow = true;
+            rightWall.receiveShadow = true;
+            scene.add(rightWall);
+
+            // Pilar Gerbang
+            const pillarMat = new THREE.MeshStandardMaterial({ color: 0x92400e });
+            const p1 = new THREE.Mesh(new THREE.BoxGeometry(0.7, 3.0, 0.7), pillarMat);
+            p1.position.set(-1.8, 1.5, -3.5);
+            p1.castShadow = true;
+            scene.add(p1);
+
+            const p2 = new THREE.Mesh(new THREE.BoxGeometry(0.7, 3.0, 0.7), pillarMat);
+            p2.position.set(1.8, 1.5, -3.5);
+            p2.castShadow = true;
+            scene.add(p2);
+
+            // Pohon Rindang Bandung
+            createTree(-4.2, -2.5);
+            createTree(4.5, -2.2);
+        }
+
+        function createTree(x, z) {
+            const tree = new THREE.Group();
+            const trunk = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.2, 0.35, 2.5, 8),
+                new THREE.MeshStandardMaterial({ color: 0x5c4033 })
+            );
+            trunk.position.y = 1.25;
+            trunk.castShadow = true;
+            tree.add(trunk);
+
+            const leafColors = [0x15803d, 0x16a34a, 0xf59e0b];
+            for (let i = 0; i < 3; i++) {
+                const crown = new THREE.Mesh(
+                    new THREE.DodecahedronGeometry(1.1 - i * 0.2, 1),
+                    new THREE.MeshStandardMaterial({ color: leafColors[i], roughness: 0.8 })
+                );
+                crown.position.set((i - 1) * 0.4, 2.6 + i * 0.4, (i % 2) * 0.3);
+                crown.castShadow = true;
+                tree.add(crown);
+            }
+            tree.position.set(x, 0, z);
+            scene.add(tree);
+        }
+
+        // Membuat Karakter 3D Stylized (Dilan & Milea)
+        function createCharacterMesh(options) {
+            const group = new THREE.Group();
+
+            // Badan / Seragam Putih Abu-abu atau Jaket Jeans
+            const torsoGeo = new THREE.CylinderGeometry(0.28, 0.34, 0.95, 16);
+            const torsoMat = new THREE.MeshStandardMaterial({ color: options.topColor, roughness: 0.6 });
+            const torso = new THREE.Mesh(torsoGeo, torsoMat);
+            torso.position.y = 1.35;
+            torso.castShadow = true;
+            group.add(torso);
+
+            // Bawahan (Celana Abu-abu / Rok Abu-abu)
+            const bottomGeo = new THREE.CylinderGeometry(0.32, 0.38, 0.85, 16);
+            const bottomMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.7 });
+            const bottom = new THREE.Mesh(bottomGeo, bottomMat);
+            bottom.position.y = 0.55;
+            bottom.castShadow = true;
+            group.add(bottom);
+
+            // Kepala
+            const headGeo = new THREE.SphereGeometry(0.32, 24, 24);
+            const skinMat = new THREE.MeshStandardMaterial({ color: 0xfde68a, roughness: 0.5 });
+            const head = new THREE.Mesh(headGeo, skinMat);
+            head.position.y = 2.12;
+            head.castShadow = true;
+            group.add(head);
+
+            // Rambut
+            const hairMat = new THREE.MeshStandardMaterial({ color: 0x1e1b18, roughness: 0.9 });
+            const hairTop = new THREE.Mesh(new THREE.SphereGeometry(0.34, 20, 20, 0, Math.PI * 2, 0, Math.PI * 0.55), hairMat);
+            hairTop.position.y = 2.15;
+            group.add(hairTop);
+
+            if (options.isLongHair) {
+                const backHair = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.75, 0.25), hairMat);
+                backHair.position.set(0, 1.85, -0.2);
+                group.add(backHair);
+            }
+
+            // Mata
+            const eyeGeo = new THREE.SphereGeometry(0.035, 10, 10);
+            const eyeMat = new THREE.MeshBasicMaterial({ color: 0x0f172a });
+            const leftEye = new THREE.Mesh(eyeGeo, eyeMat);
+            leftEye.position.set(-0.11, 2.14, 0.29);
+            const rightEye = new THREE.Mesh(eyeGeo, eyeMat);
+            rightEye.position.set(0.11, 2.14, 0.29);
+            group.add(leftEye, rightEye);
+
+            // Lengan
+            const armGeo = new THREE.CylinderGeometry(0.08, 0.08, 0.75, 10);
+            const leftArm = new THREE.Mesh(armGeo, torsoMat);
+            leftArm.position.set(-0.38, 1.35, 0);
+            leftArm.rotation.z = 0.15;
+            const rightArm = new THREE.Mesh(armGeo, torsoMat);
+            rightArm.position.set(0.38, 1.35, 0);
+            rightArm.rotation.z = -0.15;
+            group.add(leftArm, rightArm);
+
+            return group;
+        }
+
+        function buildCharacters() {
+            // Dilan (Jaket Jeans Biru Khas Dilan)
+            dilanGroup = createCharacterMesh({ topColor: 0x2563eb, isLongHair: false });
+            dilanGroup.position.set(-0.85, 0, 0.3);
+            dilanGroup.rotation.y = 0.35;
+            scene.add(dilanGroup);
+
+            // Milea (Seragam SMA Putih dengan Dasi/Aksen)
+            mileaGroup = createCharacterMesh({ topColor: 0xf8fafc, isLongHair: true });
+            mileaGroup.position.set(0.85, 0, 0.3);
+            mileaGroup.rotation.y = -0.35;
+            scene.add(mileaGroup);
+        }
+
+        // Motor CB100 Klasik Dilan di latar samping
+        function buildMotorcycle() {
+            motorcycleGroup = new THREE.Group();
+
+            const wheelMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.8 });
+            const chromeMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.8, roughness: 0.2 });
+            const tankMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.3 });
+
+            const frontWheel = new THREE.Mesh(new THREE.TorusGeometry(0.35, 0.09, 10, 24), wheelMat);
+            frontWheel.position.set(0.75, 0.44, 0);
+            const backWheel = new THREE.Mesh(new THREE.TorusGeometry(0.35, 0.09, 10, 24), wheelMat);
+            backWheel.position.set(-0.75, 0.44, 0);
+
+            const body = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.3, 0.35), chromeMat);
+            body.position.set(0, 0.65, 0);
+
+            const tank = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.25, 0.38), tankMat);
+            tank.position.set(0.2, 0.9, 0);
+
+            const seat = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.16, 0.36), wheelMat);
+            seat.position.set(-0.35, 0.88, 0);
+
+            motorcycleGroup.add(frontWheel, backWheel, body, tank, seat);
+            motorcycleGroup.position.set(-2.3, 0, -0.6);
+            motorcycleGroup.rotation.y = 0.5;
+            scene.add(motorcycleGroup);
+        }
+
+        function buildFloatingLeaves() {
+            const count = 80;
+            const geo = new THREE.BufferGeometry();
+            const positions = new Float32Array(count * 3);
+            for (let i = 0; i < count * 3; i += 3) {
+                positions[i] = (Math.random() - 0.5) * 14;
+                positions[i + 1] = Math.random() * 6 + 0.5;
+                positions[i + 2] = (Math.random() - 0.5) * 10;
+            }
+            geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+            const mat = new THREE.PointsMaterial({ color: 0xfbbf24, size: 0.09, transparent: true, opacity: 0.75 });
+            particlesMesh = new THREE.Points(geo, mat);
+            scene.add(particlesMesh);
+        }
+
+        function setupCameraControls() {
+            const canvas = renderer.domElement;
+
+            const onDown = (x, y) => {
+                isDragging = true;
+                prevMouse = { x, y };
+            };
+
+            const onMove = (x, y) => {
+                if (!isDragging) return;
+                const dx = x - prevMouse.x;
+                const dy = y - prevMouse.y;
+                currentCameraAngle.theta -= dx * 0.005;
+                currentCameraAngle.phi = Math.max(0.05, Math.min(0.65, currentCameraAngle.phi + dy * 0.004));
+                prevMouse = { x, y };
+            };
+
+            const onUp = () => { isDragging = false; };
+
+            canvas.addEventListener('mousedown', (e) => onDown(e.clientX, e.clientY));
+            window.addEventListener('mousemove', (e) => onMove(e.clientX, e.clientY));
+            window.addEventListener('mouseup', onUp);
+
+            canvas.addEventListener('touchstart', (e) => {
+                if (e.touches.length === 1) onDown(e.touches[0].clientX, e.touches[0].clientY);
+            }, { passive: true });
+            window.addEventListener('touchmove', (e) => {
+                if (e.touches.length === 1) onMove(e.touches[0].clientX, e.touches[0].clientY);
+            }, { passive: true });
+            window.addEventListener('touchend', onUp);
+
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+        }
+
+        /**
+         * ============================================================================
+         * 3. NASKAH CERITA VISUAL NOVEL (ADAPTASI ADEGAN IKONIK DILAN 1990)
+         * ============================================================================
+         */
+        const storyNodes = {
+            start: {
+                location: "Trotoar Depan SMA",
+                speaker: "Narator (Milea)",
+                speakerColor: "bg-rose-400 text-slate-950",
+                focus: "center",
+                text: "Bandung, September 1990. Pagi itu udara terasa sejuk. Aku sedang berjalan kaki menuju gerbang sekolah baruku, sampai tiba-tiba sebuah motor CB100 melambat tepat di sampingku...",
+                next: "dilan_greet"
+            },
+            dilan_greet: {
+                location: "Trotoar Depan SMA",
+                speaker: "Dilan",
+                speakerColor: "bg-amber-400 text-slate-950",
+                focus: "dilan",
+                text: "Selamat pagi, Milea. Kamu Milea, ya?",
+                next: "milea_shock"
+            },
+            milea_shock: {
+                location: "Trotoar Depan SMA",
+                speaker: "Milea",
+                speakerColor: "bg-sky-300 text-slate-950",
+                focus: "milea",
+                text: "(Aku menoleh kaget. Anak laki-laki berjaket jeans lusuh itu tersenyum percaya diri seolah kami sudah kenal lama.) Iya... Kok kamu tahu namaku?",
+                next: "dilan_ramal"
+            },
+            dilan_ramal: {
+                location: "Trotoar Depan SMA",
+                speaker: "Dilan",
+                speakerColor: "bg-amber-400 text-slate-950",
+                focus: "dilan",
+                text: "Aku ramal, nanti kita akan bertemu di kantin.",
+                choices: [
+                    {
+                        text: "😄 Tertawa kecil: 'Kamu peramal, ya?'",
+                        affectionDelta: 25,
+                        next: "branch_laugh"
+                    },
+                    {
+                        text: "🤨 Pura-pura cuek: 'Enggak ah, aku bawa bekal.'",
+                        affectionDelta: 15,
+                        next: "branch_shy"
+                    },
+                    {
+                        text: "🙄 Ketus: 'Apaan sih, sok kenal banget.'",
+                        affectionDelta: -10,
+                        next: "branch_cold"
+                    }
+                ]
+            },
+            branch_laugh: {
+                location: "Trotoar Depan SMA",
+                speaker: "Dilan",
+                speakerColor: "bg-amber-400 text-slate-950",
+                focus: "dilan",
+                text: "Iya, peramal dari Buah Batu. Tapi ramalanku jarang meleset, soalnya aku sendiri yang bakal nyamperin kamu ke kantin nanti.",
+                next: "scene_kantin"
+            },
+            branch_shy: {
+                location: "Trotoar Depan SMA",
+                speaker: "Dilan",
+                speakerColor: "bg-amber-400 text-slate-950",
+                focus: "dilan",
+                text: "Wah, kebetulan. Aku juga lagi laper, boleh dong aku nemenin kamu makan bekal di kantin? Biar ramalanku tetap sah.",
+                next: "scene_kantin"
+            },
+            branch_cold: {
+                location: "Trotoar Depan SMA",
+                speaker: "Dilan",
+                speakerColor: "bg-amber-400 text-slate-950",
+                focus: "dilan",
+                text: "Jangan galak-galak pagi-pagi, Milea. Nanti cantiknya luntur, padahal aku baru mau muji.",
+                next: "scene_kantin"
+            },
+            scene_kantin: {
+                location: "Kantin Sekolah",
+                speaker: "Narator (Milea)",
+                speakerColor: "bg-rose-400 text-slate-950",
+                focus: "center",
+                text: "Jam istirahat tiba. Benar saja, Dilan muncul membawa secangkir teh manis dan duduk di depan mejaku tanpa ragu sedikit pun.",
+                next: "dilan_rindu"
+            },
+            dilan_rindu: {
+                location: "Kantin Sekolah",
+                speaker: "Dilan",
+                speakerColor: "bg-amber-400 text-slate-950",
+                focus: "dilan",
+                text: "Milea, nanti kalau kamu pulang ke Jakarta pas libur... jangan rindu, ya.",
+                next: "milea_why"
+            },
+            milea_why: {
+                location: "Kantin Sekolah",
+                speaker: "Milea",
+                speakerColor: "bg-sky-300 text-slate-950",
+                focus: "milea",
+                text: "Kenapa memangnya kalau aku rindu?",
+                next: "dilan_quote"
+            },
+            dilan_quote: {
+                location: "Kantin Sekolah",
+                speaker: "Dilan",
+                speakerColor: "bg-amber-400 text-slate-950",
+                focus: "dilan",
+                text: "Jangan rindu. Berat. Kamu gak akan kuat, biar aku saja.",
+                choices: [
+                    {
+                        text: "😊 Tersenyum tersipu: 'Bisa aja gombalnya...'",
+                        affectionDelta: 35,
+                        next: "check_ending"
+                    },
+                    {
+                        text: "🤭 'Emang seberat apa sih rindu itu, Dilan?'",
+                        affectionDelta: 25,
+                        next: "check_ending"
+                    }
+                ]
+            }
+        };
+
+        /**
+         * ============================================================================
+         * 4. LOGIKA GAMEPLAY, ANIMASI KETIKAN & STATE CERITA
+         * ============================================================================
+         */
+        let currentNodeKey = 'start';
+        let affectionScore = 30;
+        let isTyping = false;
+        let fullCurrentText = "";
+        let typingInterval = null;
+        let currentSpeakerFocus = "center";
+
+        function startGame() {
+            initAudio();
+            playChoiceSound();
+            document.getElementById('title-screen').classList.add('hidden');
+            document.getElementById('top-bar').classList.remove('hidden');
+            document.getElementById('vn-ui').classList.remove('hidden');
+            document.getElementById('camera-hint').classList.remove('hidden');
+
+            setTimeout(() => {
+                document.getElementById('camera-hint').classList.add('opacity-0');
+            }, 6000);
+
+            affectionScore = 30;
+            updateAffectionUI();
+            loadNode('start');
+        }
+
+        function restartGame() {
+            playChoiceSound();
+            document.getElementById('ending-screen').classList.add('hidden');
+            document.getElementById('vn-ui').classList.remove('hidden');
+            affectionScore = 30;
+            updateAffectionUI();
+            loadNode('start');
+        }
+
+        function updateAffectionUI() {
+            affectionScore = Math.max(0, Math.min(100, affectionScore));
+            document.getElementById('affection-bar').style.width = affectionScore + '%';
+            document.getElementById('affection-text').textContent = affectionScore + '%';
+        }
+
+        function loadNode(key) {
+            if (key === 'check_ending') {
+                showEnding();
+                return;
+            }
+
+            currentNodeKey = key;
+            const node = storyNodes[key];
+            if (!node) return;
+
+            // Update lokasi & fokus kamera 3D
+            document.getElementById('scene-location').textContent = node.location;
+            currentSpeakerFocus = node.focus || "center";
+
+            // Update Badge Pembicara
+            const badge = document.getElementById('speaker-badge');
+            badge.textContent = node.speaker;
+            badge.className = `inline-block px-4 py-1 rounded-full text-xs sm:text-sm font-bold tracking-wide mb-2.5 shadow-md ${node.speakerColor}`;
+
+            // Sembunyikan pilihan saat teks masih diketik
+            const choicesContainer = document.getElementById('choices-container');
+            choicesContainer.innerHTML = '';
+            choicesContainer.classList.add('hidden');
+            document.getElementById('next-indicator').classList.remove('hidden');
+
+            // Efek mengetik teks
+            typeText(node.text, () => {
+                if (node.choices && node.choices.length > 0) {
+                    document.getElementById('next-indicator').classList.add('hidden');
+                    renderChoices(node.choices);
+                }
+            });
+        }
+
+        function typeText(text, onComplete) {
+            clearInterval(typingInterval);
+            isTyping = true;
+            fullCurrentText = text;
+            const dialogEl = document.getElementById('dialog-text');
+            dialogEl.textContent = '';
+            dialogEl.classList.add('typing-cursor');
+
+            let i = 0;
+            typingInterval = setInterval(() => {
+                dialogEl.textContent += text.charAt(i);
+                if (i % 3 === 0) playTypeSound();
+                i++;
+                if (i >= text.length) {
+                    clearInterval(typingInterval);
+                    isTyping = false;
+                    dialogEl.classList.remove('typing-cursor');
+                    if (onComplete) onComplete();
+                }
+            }, 26);
+        }
+
+        function handleDialogClick() {
+            const node = storyNodes[currentNodeKey];
+            if (!node) return;
+
+            // Jika sedang mengetik, selesaikan langsung teksnya
+            if (isTyping) {
+                clearInterval(typingInterval);
+                isTyping = false;
+                const dialogEl = document.getElementById('dialog-text');
+                dialogEl.textContent = fullCurrentText;
+                dialogEl.classList.remove('typing-cursor');
+
+                if (node.choices && node.choices.length > 0) {
+                    document.getElementById('next-indicator').classList.add('hidden');
+                    renderChoices(node.choices);
+                }
+                return;
+            }
+
+            // Jika tidak ada pilihan, lanjut ke node berikutnya
+            if (!node.choices && node.next) {
+                playChoiceSound();
+                loadNode(node.next);
+            }
+        }
+
+        function renderChoices(choices) {
+            const container = document.getElementById('choices-container');
+            container.innerHTML = '';
+            choices.forEach((choice) => {
+                const btn = document.createElement('button');
+                btn.className = 'choice-btn w-full text-left px-5 py-3.5 rounded-xl text-sm sm:text-base font-semibold text-slate-100 shadow-lg';
+                btn.textContent = choice.text;
+                btn.onclick = (e) => {
+                    e.stopPropagation();
+                    playChoiceSound();
+                    affectionScore += choice.affectionDelta;
+                    updateAffectionUI();
+                    loadNode(choice.next);
+                };
+                container.appendChild(btn);
+            });
+            container.classList.remove('hidden');
+        }
+
+        function showEnding() {
+            document.getElementById('vn-ui').classList.add('hidden');
+            const endingScreen = document.getElementById('ending-screen');
+            endingScreen.classList.remove('hidden');
+
+            document.getElementById('final-score').textContent = affectionScore + '%';
+
+            if (affectionScore >= 75) {
+                document.getElementById('ending-badge').textContent = "💖 True Ending";
+                document.getElementById('ending-title').textContent = "Proklamasi Cinta di Bandung";
+                document.getElementById('ending-desc').textContent =
+                    "Ramalan Dilan menjadi kenyataan! Sejak hari itu, jalanan Bandung dan deru motor CB100 menjadi saksi kisah cinta paling ikonik tahun 1990.";
+            } else {
+                document.getElementById('ending-badge').textContent = "✨ Sweet Ending";
+                document.getElementById('ending-title').textContent = "Awal dari Sebuah Rindu";
+                document.getElementById('ending-desc').textContent =
+                    "Meski awalnya penuh rasa malu dan ragu, cara unik Dilan perlahan berhasil membuat Milea selalu menantikan hari esok di sekolah.";
+            }
+        }
+
+        function openCreditsModal() {
+            document.getElementById('credits-modal').classList.remove('hidden');
+        }
+
+        function closeCreditsModal() {
+            document.getElementById('credits-modal').classList.add('hidden');
+        }
+
+        /**
+         * ============================================================================
+         * 5. ANIMATION LOOP THREE.JS
+         * ============================================================================
+         */
+        function animate() {
+            requestAnimationFrame(animate);
+            const elapsed = clock.getElapsedTime();
+
+            // Animasi idle lembut untuk Dilan & Milea
+            if (dilanGroup && mileaGroup) {
+                dilanGroup.position.y = Math.sin(elapsed * 2.2) * 0.03;
+                mileaGroup.position.y = Math.sin(elapsed * 2.2 + 1.2) * 0.03;
+
+                // Karakter yang sedang bicara sedikit membesar/condong
+                const dilanScale = currentSpeakerFocus === 'dilan' ? 1.05 : 1.0;
+                const mileaScale = currentSpeakerFocus === 'milea' ? 1.05 : 1.0;
+                dilanGroup.scale.lerp(new THREE.Vector3(dilanScale, dilanScale, dilanScale), 0.08);
+                mileaGroup.scale.lerp(new THREE.Vector3(mileaScale, mileaScale, mileaScale), 0.08);
+            }
+
+            // Daun senja berjatuhan perlahan
+            if (particlesMesh) {
+                const pos = particlesMesh.geometry.attributes.position.array;
+                for (let i = 1; i < pos.length; i += 3) {
+                    pos[i] -= 0.008;
+                    if (pos[i] < 0.2) pos[i] = 6.0;
+                }
+                particlesMesh.geometry.attributes.position.needsUpdate = true;
+                particlesMesh.rotation.y = elapsed * 0.05;
+            }
+
+            // Update posisi kamera berdasarkan fokus pembicara & kontrol geser user
+            let focusX = 0;
+            if (currentSpeakerFocus === 'dilan') focusX = -0.55;
+            if (currentSpeakerFocus === 'milea') focusX = 0.55;
+
+            const radius = 5.4;
+            const camX = focusX + Math.sin(currentCameraAngle.theta) * radius;
+            const camZ = Math.cos(currentCameraAngle.theta) * radius;
+            const camY = 1.8 + Math.sin(currentCameraAngle.phi) * 2.5;
+
+            camera.position.lerp(new THREE.Vector3(camX, camY, camZ), 0.06);
+            camera.lookAt(focusX, 1.55, 0.2);
+
+            renderer.render(scene, camera);
+        }
+
+        window.onload = function () {
+            init3DScene();
+            animate();
+        };
+    </script>
+</body>
+</html>
